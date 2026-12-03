@@ -166,22 +166,74 @@ body.mv {
 @keyframes kb { from { transform: scale(1.04) translate3d(0, 0, 0); } to { transform: scale(1.14) translate3d(-2%, -1.5%, 0); } }
 .reel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 55%, rgba(0,0,0,.62) 100%); pointer-events: none; }
 .reel > *:not(img) { position: absolute; z-index: 2; }
-.r-top { top: 12px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; }
-.r-rail { right: 9px; bottom: 58px; display: flex; flex-direction: column; align-items: center; gap: 13px; font-size: 10.5px; font-weight: 600; }
-.r-rail div { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-.r-rail svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.3)); }
-.r-rail .heart svg { transition: transform .3s var(--ease); }
-.reel.liked .r-rail .heart svg { fill: #ff3040; stroke: #ff3040; transform: scale(1.18); }
-.r-aud { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, #444, #888); box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
-.r-meta { left: 12px; right: 48px; bottom: 16px; }
-.r-user { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 12.5px; }
-.r-ava { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 800; color: #fff; box-shadow: 0 0 0 1.5px rgba(255,255,255,.9); }
-.r-follow { margin-left: 2px; padding: 3px 9px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.75); font-size: 11px; font-weight: 700; }
-.r-cap { margin-top: 7px; font-size: 12px; opacity: .95; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.r-music { margin-top: 6px; font-size: 11px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.r-bar { left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.25); }
-.r-bar i { display: block; height: 100%; width: 100%; background: #fff; transform-origin: left; animation: rbar 9s linear infinite; }
-.reel:nth-child(odd) .r-bar i { animation-duration: 12s; animation-delay: -4s; }
+/* Phone UI overlays. Laid out on a 360x640 canvas, scaled to the card by --s (set in JS). */
+.reel .ui { position: absolute; left: 0; top: 0; width: 360px; height: 640px; transform-origin: 0 0; transform: scale(var(--s, .64)); z-index: 2;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif; color: #fff; letter-spacing: 0; line-height: 1.25;
+  text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.reel .ui > * { position: absolute; }
+.reel .ui svg { display: block; }
+.reel .heart svg { transition: transform .35s var(--ease); }
+.reel.liked .heart svg { transform: scale(1.15); }
+.reel.liked .tt .heart svg { fill: #fe2c55; }
+
+/* TikTok "For You" */
+.tt-top { top: 14px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 22px; font-size: 16px; font-weight: 600; }
+.tt-fol { color: rgba(255,255,255,.72); position: relative; }
+.tt-fol i { position: absolute; top: -2px; right: -8px; width: 6px; height: 6px; border-radius: 50%; background: #fe2c55; }
+.tt-fy { font-weight: 700; position: relative; }
+.tt-fy::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 24px; height: 2.5px; margin-left: -12px; border-radius: 2px; background: #fff; }
+.tt-search { position: absolute; right: 16px; top: -2px; width: 24px; height: 24px; }
+.tt-rail { right: 8px; bottom: 76px; width: 56px; display: flex; flex-direction: column; align-items: center; gap: 14px; font-size: 12px; font-weight: 600; }
+.tt-rail > div { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.tt-rail svg { width: 36px; height: 36px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+.tt-ava { position: relative; width: 46px; height: 46px; border-radius: 50%; display: grid !important; place-items: center; font-size: 15px; font-weight: 800; box-shadow: 0 0 0 1.5px #fff; margin-bottom: 8px; }
+.tt-ava b { position: absolute; left: 50%; bottom: -9px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: #fe2c55; display: grid; place-items: center; font-size: 16px; line-height: 1; font-weight: 600; text-shadow: none; }
+.tt-disc { width: 42px; height: 42px; border-radius: 50%; background: radial-gradient(circle, #333 0 38%, #111 39% 100%); margin-top: 4px; animation: spin 6s linear infinite; }
+.tt-disc span { width: 22px; height: 22px; border-radius: 50%; background-size: cover; background-position: center; margin-top: 10px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.tt-meta { left: 12px; right: 78px; bottom: 64px; font-size: 14px; }
+.tt-meta b { font-size: 15.5px; font-weight: 700; display: block; margin-bottom: 5px; }
+.tt-meta p { margin: 0; font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tt-meta em { font-style: normal; font-weight: 600; }
+.tt-meta small { display: block; font-size: 11.5px; font-weight: 600; margin-top: 4px; opacity: .9; }
+.tt-music { margin-top: 8px; font-size: 13px; display: flex; gap: 6px; white-space: nowrap; overflow: hidden; }
+.tt-music span { overflow: hidden; text-overflow: ellipsis; }
+.tt-prog { left: 0; right: 0; bottom: 52px; height: 2px; background: rgba(255,255,255,.25); }
+.tt-prog i { display: block; height: 100%; background: #fff; transform-origin: left; animation: rbar 11s linear infinite; }
+.tt-nav { left: 0; right: 0; bottom: 0; height: 52px; background: #000; display: flex; justify-content: space-around; align-items: center; padding: 0 6px; font-size: 9.5px; color: rgba(255,255,255,.62); text-shadow: none; }
+.tt-nav span { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 56px; }
+.tt-nav span.on { color: #fff; }
+.tt-nav svg { width: 24px; height: 24px; }
+.tt-plus i { position: relative; width: 44px; height: 28px; border-radius: 8px; background: #fff; color: #000; font-style: normal; font-size: 22px; font-weight: 700; display: grid; place-items: center; line-height: 1; box-shadow: -3px 0 0 #25f4ee, 3px 0 0 #fe2c55; }
+
+/* Instagram Reels */
+.ig-top { top: 14px; left: 16px; right: 16px; display: flex; align-items: center; gap: 0; font-size: 20px; font-weight: 700; }
+.ig-new { font-size: 34px; font-weight: 300; line-height: 1; width: 52px; margin-top: -4px; }
+.ig-top b { display: flex; align-items: center; gap: 4px; margin-left: 30px; }
+.ig-top b svg { width: 16px; height: 16px; }
+.ig-fr { color: rgba(255,255,255,.6); margin-left: 22px; }
+.ig-fav { display: flex; margin-left: 8px; }
+.ig-fav span { width: 22px; height: 22px; border-radius: 50%; background-size: cover; background-position: center; box-shadow: 0 0 0 2px #111; margin-left: -6px; }
+.ig-fav span:first-child { margin-left: 0; }
+.ig-rail { right: 10px; bottom: 96px; width: 48px; display: flex; flex-direction: column; align-items: center; gap: 15px; font-size: 12.5px; font-weight: 600; }
+.ig-rail > div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ig-rail svg { width: 29px; height: 29px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+.ig-rail .heart svg { width: 31px; height: 31px; }
+.ig-menu { gap: 6px !important; margin-top: 2px; }
+.ig-menu i { display: block; width: 24px; height: 2.6px; border-radius: 2px; background: #fff; }
+.ig-menu i + i { width: 16px; margin-left: 8px; }
+.ig-aud { width: 28px; height: 28px; border-radius: 6px; background-size: cover; background-position: center; box-shadow: 0 0 0 2px #fff; }
+.ig-meta { left: 14px; right: 70px; bottom: 60px; }
+.ig-user { display: flex; align-items: center; gap: 10px; }
+.ig-ring { flex: none; width: 42px; height: 42px; border-radius: 50%; padding: 2.5px; background: conic-gradient(from 200deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75); }
+.ig-ring span { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; box-shadow: 0 0 0 2px #111; text-shadow: none; }
+.ig-name { min-width: 0; flex: 1; }
+.ig-name b { display: block; font-size: 15px; }
+.ig-name small { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .95; }
+.ig-follow { flex: none; padding: 6px 14px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.85); font-size: 13.5px; font-weight: 600; }
+.ig-meta p { margin: 10px 0 0; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ig-btns { left: 14px; right: 14px; bottom: 12px; display: flex; gap: 8px; }
+.ig-btns span { flex: 1; height: 34px; border-radius: 8px; background: rgba(54,54,54,.82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); display: grid; place-items: center; font-size: 13px; font-weight: 500; text-shadow: none; }
 @keyframes rbar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .r-burst { left: 50%; top: 46%; width: 92px; height: 92px; margin: -46px 0 0 -46px; opacity: 0; transform: scale(.3); pointer-events: none; }
 .r-burst svg { width: 100%; height: 100%; fill: #fff; filter: drop-shadow(0 6px 18px rgba(0,0,0,.35)); }
@@ -218,21 +270,13 @@ body.mv {
 
 @media (max-width: 720px) {
   .wall { --card-w: 150px; --card-h: 266px; perspective: 560px; height: clamp(400px, calc(100svh - 420px), 520px); }
-  .reel { border-radius: 18px; font-size: 9px; }
-  .r-top { font-size: 12px; top: 9px; left: 10px; right: 10px; }
-  .r-rail { right: 6px; bottom: 46px; gap: 9px; font-size: 8.5px; }
-  .r-rail svg { width: 17px; height: 17px; }
-  .r-aud { width: 16px; height: 16px; }
-  .r-meta { left: 9px; right: 34px; bottom: 11px; }
-  .r-user { font-size: 10px; gap: 5px; } .r-ava { width: 19px; height: 19px; font-size: 8px; }
-  .r-follow { display: none; }
-  .r-cap { font-size: 9.5px; } .r-music { font-size: 8.5px; }
+  .reel { border-radius: 18px; }
   .pilot { --pw: 196px; border-radius: 26px; box-shadow: 0 40px 70px -26px rgba(0,0,0,.6), 0 18px 30px -14px rgba(0,0,0,.35), 0 0 0 7px #fff; }
   .pilot-play { width: 62px; height: 62px; margin: -31px 0 0 -31px; }
   .pilot-cap b { font-size: 14px; } .pilot-cap span { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .reel img, .r-bar i, .pilot-play::before { animation: none !important; }
+  .reel img, .tt-prog i, .tt-disc, .pilot-play::before { animation: none !important; }
   .rv, .rv-scale { opacity: 1; transform: none; transition: none; }
 }
 
