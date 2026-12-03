@@ -33,6 +33,11 @@
   }
   // UTMs from the first landing are attached by js/analytics.js.
   hidden('referrer', document.referrer);
+  // The plan chosen on the landing page (?plan=monthly-series), for the team and the next step.
+  var PLANS = { 'story-spot': 'Story Spot (GHS 1,500)', 'signature-film': 'Signature Film (GHS 2,700)', 'monthly-series': 'Monthly Series (GHS 5,500 / month)', 'studio-partner': 'Studio Partner (GHS 9,000 / month)' };
+  var planKey = (new URLSearchParams(window.location.search).get('plan') || '').toLowerCase();
+  var plan = PLANS[planKey] || '';
+  hidden('plan', plan || 'Not chosen');
 
   function stepName(i) { return steps[i].getAttribute('data-step'); }
 
@@ -125,7 +130,7 @@
   function submit() {
     var sc = score();
     var biz = form.querySelector('[name=business]').value.trim();
-    form.querySelector('[name=subject]').value = '[' + sc.tier + ' ' + sc.total + '/12] Micro-drama application: ' + biz;
+    form.querySelector('[name=subject]').value = '[' + sc.tier + ' ' + sc.total + '/12] Micro-drama application: ' + biz + (plan ? ' · ' + plan : '');
     var fd = new FormData(form);
     if (skipBudget()) fd.set('budget', 'No budget set');
     fd.append('lead_score', sc.total + ' / 12');

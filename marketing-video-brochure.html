@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<title>Conversing AI Micro-Dramas</title>
+<style>
+/* VOICE: a producer talking to a brand owner, plainly
+   IDEA: an Apple product page for one thing: micro-dramas
+   PICTURE: real frames from our dramas in phone screens, and a drawn path from story to sale
+   COLOUR and TYPE: white and #f5f5f7, ink #1d1d1f, grey #6e6e73, blue #2563eb; SF Pro / Inter
+   LAYOUT: full-width bands, one idea each, centred headings, generous air */
+:root{color-scheme:light;--ink:#1d1d1f;--ink2:#424245;--grey:#6e6e73;--alt:#f5f5f7;--line:#d2d2d7;--blue:#2563eb;--blue-d:#1d4ed8;--soft:#eef3ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Helvetica Neue",Arial,sans-serif;margin:0;letter-spacing:-.025em;text-wrap:balance}
+p{margin:0}img{display:block;max-width:100%}a{color:inherit}
+.band{padding:clamp(64px,9vw,120px) max(5vw,20px)}.alt{background:var(--alt)}.wrap{max-width:1120px;margin:0 auto}.center{text-align:center}
+.eyebrow{color:var(--blue);font-weight:600;font-size:15px;margin-bottom:12px}
+.h2{font-size:clamp(34px,5vw,56px);line-height:1.06;font-weight:600}
+.lede{font-size:clamp(19px,2.1vw,21px);line-height:1.45;color:var(--grey);max-width:660px;margin:18px auto 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 28px;border-radius:999px;background:var(--blue);color:#fff;text-decoration:none;font-weight:600;font-size:17px}
+.btn.dark{background:var(--ink)}.tlink{color:var(--blue);text-decoration:none;font-weight:500}
+.phone{border-radius:34px;padding:8px;background:#0b0b0c;box-shadow:0 30px 60px -28px rgba(0,0,0,.45)}.phone img{border-radius:27px;aspect-ratio:9/16;object-fit:cover;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.band{padding:48px 32px;break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px max(5vw,20px);font-size:14px}
+.top b{font-size:16px}.top span{color:var(--grey)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:center}
+.hero h1{font-size:clamp(44px,6.4vw,76px);line-height:1.02;font-weight:600}
+.hero h1 span{color:var(--grey)}
+.hero p{font-size:clamp(19px,2.1vw,22px);color:var(--grey);margin:24px 0 32px;max-width:520px}
+.fan{position:relative;height:clamp(420px,52vw,600px)}
+.fan .phone{position:absolute;width:44%;top:50%;left:50%}
+.fan .p1{transform:translate(-118%,-46%) rotate(-7deg)}
+.fan .p2{transform:translate(-50%,-54%);z-index:2;width:48%}
+.fan .p3{transform:translate(18%,-46%) rotate(7deg)}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.fan{height:clamp(380px,110vw,520px)}}
+</style>
+<div class="top"><b>Conversing AI</b><span>Micro-drama studio · Accra</span></div>
+<section class="band" style="padding-top:clamp(24px,4vw,48px)">
+  <div class="wrap hero">
+    <div>
+      <p class="eyebrow">Micro-dramas for brands</p>
+      <h1>Stories they stop for.<br><span>A brand they buy from.</span></h1>
+      <p>We write and produce short vertical dramas where your product is the turning point. People watch to the end, follow your page for the next episode, and remember who made the difference.</p>
+      <a class="btn" href="https://conversingai.com/marketing-video-apply">Apply for your film</a>
+    </div>
+    <div class="fan" aria-label="Frames from our micro-dramas">
+      <div class="phone p1"><img src="images/marketing-video/reel-01.webp" alt="A woman holding a serum bottle, smiling"></div>
+      <div class="phone p2"><img src="images/marketing-video/reel-08.webp" alt="A grandmother and child baking bread together"></div>
+      <div class="phone p3"><img src="images/marketing-video/reel-05.webp" alt="A woman in a red sweater holding a cup"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:52px;padding-bottom:6px}
+.strip figure{margin:0;scroll-snap-align:start}
+.strip img{border-radius:18px;aspect-ratio:9/16;object-fit:cover;width:100%}
+.strip figcaption{font-size:14px;color:var(--grey);margin-top:10px}
+</style>
+<section class="band alt">
+  <div class="wrap">
+    <div class="center">
+      <p class="eyebrow">What we make</p>
+      <h2 class="h2">Micro-dramas. Episodes people wait for.</h2>
+      <p class="lede">Thirty to ninety seconds each, shot vertical and paced for the feed. Real characters, a moment that hurts, and an ending your product makes possible. It works for a kitchen, a clinic, a jeweller or a skincare shelf.</p>
+    </div>
+    <div class="strip">
+      <figure><img src="images/marketing-video/reel-00.webp" alt="" loading="lazy"><figcaption>The chef who nearly lost the night</figcaption></figure>
+      <figure><img src="images/marketing-video/reel-03.webp" alt="" loading="lazy"><figcaption>The suit for the day that mattered</figcaption></figure>
+      <figure><img src="images/marketing-video/reel-02.webp" alt="" loading="lazy"><figcaption>The keys to a home of their own</figcaption></figure>
+      <figure><img src="images/marketing-video/reel-09.webp" alt="" loading="lazy"><figcaption>The deal that finally came through</figcaption></figure>
+      <figure><img src="images/marketing-video/reel-10.webp" alt="" loading="lazy"><figcaption>The dress fitting before the yes</figcaption></figure>
+      <figure><img src="images/marketing-video/reel-06.webp" alt="" loading="lazy"><figcaption>The mechanic nobody believed</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<style>
+.split{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0;align-items:center;margin-top:60px}
+.node{background:var(--alt);border-radius:26px;padding:30px}
+.node h3{font-size:24px;margin-bottom:8px}.node p{color:var(--grey);font-size:16px}
+.node .out{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.node .out span{background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:500}
+.core{display:flex;flex-direction:column;align-items:center;padding:0 clamp(14px,3vw,36px)}
+.core .phone{width:clamp(150px,17vw,190px)}
+.core b{margin-top:16px;font-size:17px}
+.arm{display:flex;align-items:center;gap:0}
+.split .l{display:flex;align-items:center}.split .r{display:flex;align-items:center}
+.line{flex:1;height:2px;background:var(--blue);min-width:24px;position:relative}
+.line::after{content:"";position:absolute;top:-5px;width:0;height:0;border:6px solid transparent}
+.l .line::after{left:-2px;border-right-color:var(--blue);border-left:0}
+.r .line::after{right:-2px;border-left-color:var(--blue);border-right:0}
+@media(max-width:860px){.split{grid-template-columns:1fr;gap:18px}.line{display:none}.core{order:-1}}
+</style>
+<section class="band">
+  <div class="wrap">
+    <div class="center">
+      <p class="eyebrow">One story, two jobs</p>
+      <h2 class="h2">The series builds your audience.<br>The ad drama sells.</h2>
+      <p class="lede">Every story we write for you is split two ways. The episodes go on your page, where they keep people coming back. A tighter ad drama stands on its own, so it can run as a paid ad to people who have never heard of you.</p>
+    </div>
+    <div class="split">
+      <div class="l"><div class="node"><h3>Episodes on your page</h3><p>Released one by one, each ending on a hook that sends viewers to your profile for the next.</p><div class="out"><span>Views</span><span>Followers</span><span>Trust</span></div></div><div class="line"></div></div>
+      <div class="core"><div class="phone"><img src="images/marketing-video/reel-11.webp" alt="A woman presenting to a room"></div><b>Your story</b></div>
+      <div class="r"><div class="line"></div><div class="node"><h3>The ad drama</h3><p>A 15 to 30 second cut that makes sense on its own, built to stop a stranger and send them to buy.</p><div class="out"><span>Paid reach</span><span>Clicks</span><span>Sales</span></div></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:64px;position:relative}
+.flow::before{content:"";position:absolute;top:27px;left:12%;right:12%;height:2px;background:linear-gradient(90deg,var(--blue),var(--line))}
+.st{position:relative;text-align:center}
+.dot{width:56px;height:56px;border-radius:50%;background:#fff;border:2px solid var(--blue);display:grid;place-items:center;margin:0 auto 22px;position:relative;z-index:1}
+.dot svg{width:24px;height:24px;stroke:var(--blue);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.st.go .dot{background:var(--blue)}.st.go .dot svg{stroke:#fff}
+.when{display:inline-block;background:var(--soft);color:var(--blue-d);font-size:13px;font-weight:600;border-radius:999px;padding:5px 12px;margin-bottom:12px}
+.st h3{font-size:21px;margin-bottom:8px}.st p{color:var(--grey);font-size:15.5px;max-width:240px;margin:0 auto}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-width:170px;margin:18px auto 0}
+.board img{border-radius:7px;aspect-ratio:9/16;object-fit:cover}
+@media(max-width:860px){.flow{grid-template-columns:1fr;gap:34px}.flow::before{top:0;bottom:0;left:27px;right:auto;width:2px;height:auto;background:var(--line)}.st{text-align:left;display:grid;grid-template-columns:56px 1fr;column-gap:20px}.dot{margin:0;grid-row:span 4}.st p{margin:0}.board{margin:14px 0 0}}
+</style>
+<section class="band alt">
+  <div class="wrap">
+    <div class="center">
+      <p class="eyebrow">How it works</p>
+      <h2 class="h2">You read the whole story<br>before you pay for anything.</h2>
+    </div>
+    <div class="flow">
+      <div class="st">
+        <div class="dot"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+        <span class="when">Within 48 hours · free</span>
+        <h3>Your story mock</h3>
+        <p>The plot, a storyboard of the key scenes and the dialogue, written around your product and your customer.</p>
+        <div class="board"><img src="images/marketing-video/reel-07.webp" alt=""><img src="images/marketing-video/reel-04.webp" alt=""><img src="images/marketing-video/reel-10.webp" alt=""></div>
+      </div>
+      <div class="st">
+        <div class="dot"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></div>
+        <span class="when">You decide</span>
+        <h3>Approve or adjust</h3>
+        <p>Change a line, a character or the ending. When it feels like your brand, approve it and pay 50% on Paystack to start.</p>
+      </div>
+      <div class="st">
+        <div class="dot"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="m21 9-5 3.5 5 3.5z"/></svg></div>
+        <span class="when">5 to 10 days</span>
+        <h3>We produce it</h3>
+        <p>Cast, scenes, voices, music and edit. You watch the full draft and send one round of notes before the final.</p>
+      </div>
+      <div class="st go">
+        <div class="dot"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div>
+        <span class="when">Ready to post</span>
+        <h3>It goes live</h3>
+        <p>Vertical files for Reels, TikTok and Shorts. Post them yourself, or we post the episodes and tell you how they did.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:56px;align-items:start}
+.plan{background:var(--alt);border-radius:24px;padding:28px 24px;display:flex;flex-direction:column}
+.plan.feat{background:var(--ink);color:#f5f5f7}
+.tag{color:#7fa7ff;font-size:13px;font-weight:600;margin-bottom:8px}
+.plan h3{font-size:23px}
+.who{color:var(--grey);font-size:15px;margin:8px 0 18px;min-height:4.5em}.plan.feat .who,.plan.feat li{color:#a1a1a6}
+.price{font-size:31px;font-weight:600;letter-spacing:-.025em;white-space:nowrap;margin-bottom:18px}.price small{font-size:15px;font-weight:400;color:var(--grey)}
+.plan .btn{height:46px;font-size:16px;width:100%}.plan:not(.feat) .btn{background:var(--ink)}
+.plan ul{list-style:none;padding:0;margin:20px 0 0;font-size:15px}
+.plan li{padding:8px 0 8px 26px;position:relative;color:var(--ink2)}
+.plan li::before{content:"";position:absolute;left:2px;top:13px;width:11px;height:6px;border-left:2px solid var(--blue);border-bottom:2px solid var(--blue);transform:rotate(-45deg)}
+.feat li::before{border-color:#7fa7ff}
+.note{text-align:center;color:var(--grey);font-size:15px;max-width:640px;margin:30px auto 0}
+@media(max-width:1060px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.plans{grid-template-columns:1fr}.who{min-height:0}}
+</style>
+<section class="band" id="plans">
+  <div class="wrap">
+    <div class="center">
+      <p class="eyebrow">Plans</p>
+      <h2 class="h2">Pick how your story runs.</h2>
+      <p class="lede">Most brands choose a monthly series, because a story that keeps going is what turns viewers into followers, and followers into buyers.</p>
+    </div>
+    <div class="plans">
+      <div class="plan feat">
+        <span class="tag">Most brands start here</span>
+        <h3>Monthly Series</h3>
+        <p class="who">Your brand becomes a show your followers come back to, every week.</p>
+        <p class="price">GHS 5,500 <small>/ month</small></p>
+        <a class="btn" href="https://conversingai.com/marketing-video-apply?plan=monthly-series">Choose this plan</a>
+        <ul><li>4 micro-drama episodes a month, same characters</li><li>1 ad drama that works on its own in paid ads</li><li>Plots, storyboards and dialogue for every episode</li><li>A month-by-month story plan and release schedule</li><li>Video files as each episode is ready</li><li>We can post the episodes and report their views</li></ul>
+      </div>
+      <div class="plan">
+        <h3>Studio Partner</h3>
+        <p class="who">For brands that also run paid ads and want the story to sell harder.</p>
+        <p class="price">GHS 9,000 <small>/ month</small></p>
+        <a class="btn" href="https://conversingai.com/marketing-video-apply?plan=studio-partner">Choose this plan</a>
+        <ul><li>Everything in Monthly Series</li><li>2 paid-ad versions built to convert, in 9:16 and 1:1</li><li>Your own recurring character, exclusive to your brand</li><li>Priority production: episodes 3 days faster</li><li>Full HD finals and extra cut-downs</li><li>A monthly story-planning call with your producer</li></ul>
+      </div>
+      <div class="plan">
+        <h3>Signature Film</h3>
+        <p class="who">One complete micro-drama for a launch, a season or your brand story.</p>
+        <p class="price">GHS 2,700</p>
+        <a class="btn" href="https://conversingai.com/marketing-video-apply?plan=signature-film">Choose this plan</a>
+        <ul><li>One 60 to 90 second micro-drama</li><li>Plot, storyboard and dialogue for your approval</li><li>Ad cut-downs at 30 and 15 seconds</li><li>One round of notes on the draft</li></ul>
+      </div>
+      <div class="plan">
+        <h3>Story Spot</h3>
+        <p class="who">One short scene with a twist, to stop the scroll and sell one product.</p>
+        <p class="price">GHS 1,500</p>
+        <a class="btn" href="https://conversingai.com/marketing-video-apply?plan=story-spot">Choose this plan</a>
+        <ul><li>A 20 to 30 second drama scene</li><li>A short plot for you to approve</li><li>The finished video file</li><li>Ready in about 5 days</li></ul>
+      </div>
+    </div>
+    <p class="note">Prices in Ghana cedis, paid on Paystack: 50% to start production and the rest when you approve the draft. Monthly plans run month to month. Every file is yours to keep and use anywhere.</p>
+  </div>
+</section>
+
+<style>
+.pilot{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6vw,90px);align-items:center}
+.pilot .phone{width:min(300px,70vw);margin:0 auto}
+.facts{display:flex;gap:40px;margin:28px 0 30px;flex-wrap:wrap}.facts b{display:block;font-size:30px;letter-spacing:-.02em}.facts span{color:var(--grey);font-size:14px}
+@media(max-width:800px){.pilot{grid-template-columns:1fr}}
+</style>
+<section class="band alt">
+  <div class="wrap pilot">
+    <div class="phone"><img src="images/marketing-video/pilot-poster.webp" alt="The opening frame of our pilot micro-drama"></div>
+    <div>
+      <p class="eyebrow">The pilot</p>
+      <h2 class="h2">Watch one before you decide.</h2>
+      <p class="lede" style="margin-left:0">We made our pilot for a beauty brand to show what the format does in a minute and a half. Watch it the way your customers would: on your phone, with the sound on.</p>
+      <div class="facts"><div><b>9:16</b><span>Native vertical</span></div><div><b>1:35</b><span>Running time</span></div><div><b>Yours</b><span>Every file you own</span></div></div>
+      <a class="btn dark" href="https://conversingai.com/marketing-video-production#pilot">Watch the pilot</a>
+    </div>
+  </div>
+</section>
+
+<style>
+.cta{background:#1d1d1f;color:#f5f5f7;text-align:center}
+.cta .h2{max-width:780px;margin:0 auto}.cta .lede{color:#a1a1a6}
+.cta .row{display:flex;gap:22px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:34px}
+.cta .tlink{color:#7fa7ff}
+.contacts{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 48px;margin-top:56px;padding-top:30px;border-top:1px solid #424245}
+.contacts span{display:block;color:#86868b;font-size:13px;margin-bottom:2px}.contacts a{text-decoration:none;font-size:17px}
+.first{color:#a1a1a6;font-size:15px;max-width:600px;margin:30px auto 0}.first b{color:#f5f5f7}
+</style>
+<section class="band cta">
+  <div class="wrap">
+    <h2 class="h2">Tell us what you sell.<br>In 48 hours, read its story.</h2>
+    <p class="lede">The application takes about two minutes. If we are a fit, your free story mock follows within two days, and you decide from there.</p>
+    <div class="row">
+      <a class="btn" href="https://conversingai.com/marketing-video-apply">Apply for your film</a>
+      <a class="tlink" href="https://conversingai.com/marketing-video-production#plans">Compare plans online</a>
+    </div>
+    <p class="first"><b>Founding brands:</b> our first five clients get 30% off their first month or film, in return for a short review and permission to show the work.</p>
+    <div class="contacts">
+      <div><span>Email</span><a href="mailto:info@conversingai.com">info@conversingai.com</a></div>
+      <div><span>WhatsApp</span><a href="https://conversingai.com/contact">+233 ·· ··· ····</a></div>
+      <div><span>Website</span><a href="https://conversingai.com/marketing-video-production">conversingai.com</a></div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
