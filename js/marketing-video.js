@@ -73,6 +73,7 @@
       var pilotH = Math.min(H * (mobile ? 0.8 : 0.86), mobile ? 360 : 540);
       wall.style.setProperty('--card-h', cardH.toFixed(0) + 'px');
       wall.style.setProperty('--card-w', (cardH * 0.5625).toFixed(0) + 'px');
+      wall.style.setProperty('--s', (cardH * 0.5625 / 360).toFixed(4));
       if (heroPilot) heroPilot.style.setProperty('--pw', (pilotH * 0.5625).toFixed(0) + 'px');
       var k = cardH / (mobile ? 266 : 412);
       if (mobile) { P = 560; R = 640 * k; maxA = 58; fadeA = 34; }
