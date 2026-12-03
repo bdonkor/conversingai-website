@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Apply for Your Micro-Drama Film | Conversing AI</title>
+  <meta name="description" content="Apply for a micro-drama marketing film from Conversing AI. A few quick questions, about two minutes. We review every application personally.">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#f5f5f7">
+  <link rel="canonical" href="https://conversingai.com/marketing-video-apply">
+  <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./images/favicon-192.png">
+  <link rel="apple-touch-icon" href="./images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/marketing-video.css?v=20261203">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Conversing AI">
+  <meta property="og:url" content="https://conversingai.com/marketing-video-apply">
+  <meta property="og:title" content="Apply for your micro-drama film">
+  <meta property="og:description" content="A few quick questions to see if a micro-drama campaign is right for your brand.">
+  <meta property="og:image" content="https://conversingai.com/images/marketing-video/og-marketing-video.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Apply for your micro-drama film">
+  <meta name="twitter:description" content="A few quick questions to see if a micro-drama campaign is right for your brand.">
+  <meta name="twitter:image" content="https://conversingai.com/images/marketing-video/og-marketing-video.jpg">
+
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('consent', 'default', {
+      analytics_storage: 'denied', ad_storage: 'denied',
+      ad_user_data: 'denied', ad_personalization: 'denied', wait_for_update: 500
+    });
+    gtag('config', 'G-LQKGQXKE92');
+    window.__GA_ID = 'G-LQKGQXKE92';
+  </script>
+</head>
+
+<body class="mv">
+  <header class="mv-nav">
+    <div class="mv-wrap">
+      <a href="marketing-video-production" class="mv-brand" aria-label="Back to micro-drama films">
+        <img src="./images/conversing-ai-logo.webp" alt="" width="335" height="167">
+        <span>Conversing AI<small>Micro-drama films</small></span>
+      </a>
+      <a href="marketing-video-production" class="btn-text" style="height:36px;font-size:15px;">Back to films</a>
+    </div>
+  </header>
+
+  <main class="apply">
+    <div class="apply-shell">
+      <div class="apply-top">
+        <button type="button" class="apply-back" id="back" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>Back</button>
+        <span class="count" id="count" aria-live="polite"></span>
+      </div>
+      <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+
+      <form class="card-q" id="apply" novalidate>
+        <input type="hidden" name="access_key" value="a85ff556-2a00-4660-87fd-89e12fb5d3b4">
+        <input type="hidden" name="from_name" value="Conversing AI - Micro-drama application">
+        <input type="hidden" name="subject" value="Micro-drama application">
+        <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off">
+
+        <!-- 0 intro -->
+        <section class="qstep on" data-step="intro">
+          <p class="eyebrow">Micro-drama films</p>
+          <h1>Let&rsquo;s see if we&rsquo;re a fit.</h1>
+          <p class="sub">A few quick questions, about two minutes. We only take on brands we believe we can grow, and we read every application personally.</p>
+          <div class="q-actions">
+            <span class="note">Your answers stay private.</span>
+            <button type="button" class="btn-pill" data-next>Start my application</button>
+          </div>
+        </section>
+
+        <!-- 1 business -->
+        <section class="qstep" data-step="business">
+          <h2>Tell us about your business.</h2>
+          <p class="sub">So we can look you up before we talk.</p>
+          <div class="fields">
+            <div class="field"><label for="f-biz">Business name</label><input id="f-biz" name="business" autocomplete="organization" required placeholder="e.g. Dew Skincare"></div>
+            <div class="fields two" style="margin-top:0;">
+              <div class="field"><label for="f-ind">Industry</label>
+                <select id="f-ind" name="industry" required>
+                  <option value="">Choose one</option>
+                  <option>Beauty &amp; skincare</option>
+                  <option>Fashion &amp; apparel</option>
+                  <option>Food, drink &amp; restaurants</option>
+                  <option>Real estate</option>
+                  <option>Health &amp; wellness</option>
+                  <option>Education &amp; training</option>
+                  <option>Tech &amp; apps</option>
+                  <option>Retail &amp; e-commerce</option>
+                  <option>Professional services</option>
+                  <option>Other</option>
+                </select></div>
+              <div class="field"><label for="f-web">Website or Instagram</label><input id="f-web" name="website_or_social" placeholder="@yourbrand or yourbrand.com"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2 goal -->
+        <section class="qstep" data-step="goal">
+          <h2>What should these films do for you?</h2>
+          <p class="sub">Pick the one that matters most right now.</p>
+          <div class="opts" role="radiogroup">
+            <label class="opt"><input type="radio" name="goal" value="Grow followers who buy" required><span class="dot"></span><span>Grow a following that buys from us</span></label>
+            <label class="opt"><input type="radio" name="goal" value="Launch a product"><span class="dot"></span><span>Launch a new product or service</span></label>
+            <label class="opt"><input type="radio" name="goal" value="Sell more of what we have"><span class="dot"></span><span>Sell more of what we already sell</span></label>
+            <label class="opt"><input type="radio" name="goal" value="Stand out and build trust"><span class="dot"></span><span>Stand out and build trust in a crowded market</span></label>
+          </div>
+        </section>
+
+        <!-- 3 audience -->
+        <section class="qstep" data-step="audience">
+          <h2>How big is your audience today?</h2>
+          <p class="sub">Across Instagram, TikTok, Facebook and YouTube.</p>
+          <div class="opts two" role="radiogroup">
+            <label class="opt"><input type="radio" name="audience" value="Under 1,000" required><span class="dot"></span><span>Just starting<small>Under 1,000</small></span></label>
+            <label class="opt"><input type="radio" name="audience" value="1,000 to 10,000"><span class="dot"></span><span>Growing<small>1,000 to 10,000</small></span></label>
+            <label class="opt"><input type="radio" name="audience" value="10,000 to 50,000"><span class="dot"></span><span>Established<small>10,000 to 50,000</small></span></label>
+            <label class="opt"><input type="radio" name="audience" value="Over 50,000"><span class="dot"></span><span>Large<small>Over 50,000</small></span></label>
+          </div>
+        </section>
+
+        <!-- 4 invest -->
+        <section class="qstep" data-step="invest">
+          <p class="eyebrow">Honest question 1 of 2</p>
+          <h2>Are you willing to invest in growing your brand&rsquo;s audience?</h2>
+          <p class="sub">Not in a single video, but in followers who will buy from you again and again.</p>
+          <div class="opts" role="radiogroup">
+            <label class="opt"><input type="radio" name="willing_to_invest" value="Yes, budget is set aside" data-score="3" required><span class="dot"></span><span>Yes. I have budget set aside for this.</span></label>
+            <label class="opt"><input type="radio" name="willing_to_invest" value="Yes, if the plan makes sense" data-score="2"><span class="dot"></span><span>Yes, if the plan makes sense.</span></label>
+            <label class="opt"><input type="radio" name="willing_to_invest" value="Not right now" data-score="0"><span class="dot"></span><span>Not right now.</span></label>
+          </div>
+        </section>
+
+        <!-- 5 budget (skipped if not investing) -->
+        <section class="qstep" data-step="budget">
+          <h2>What have you set aside for your first campaign?</h2>
+          <p class="sub">A rough range is fine. It helps us suggest the right number of episodes. Outside Ghana? Choose the closest equivalent.</p>
+          <div class="opts two" role="radiogroup">
+            <label class="opt"><input type="radio" name="budget" value="Under GHS 5,000" data-score="1" required><span class="dot"></span><span>Under GHS 5,000</span></label>
+            <label class="opt"><input type="radio" name="budget" value="GHS 5,000 to 15,000" data-score="2"><span class="dot"></span><span>GHS 5,000 to 15,000</span></label>
+            <label class="opt"><input type="radio" name="budget" value="GHS 15,000 to 40,000" data-score="3"><span class="dot"></span><span>GHS 15,000 to 40,000</span></label>
+            <label class="opt"><input type="radio" name="budget" value="Over GHS 40,000" data-score="4"><span class="dot"></span><span>Over GHS 40,000</span></label>
+          </div>
+        </section>
+
+        <!-- 6 start -->
+        <section class="qstep" data-step="start">
+          <p class="eyebrow">Honest question 2 of 2</p>
+          <h2>If we could start, when would you start?</h2>
+          <p class="sub">Be honest. It helps us plan our production calendar.</p>
+          <div class="opts two" role="radiogroup">
+            <label class="opt"><input type="radio" name="start_when" value="This week" data-score="3" required><span class="dot"></span><span>This week</span></label>
+            <label class="opt"><input type="radio" name="start_when" value="Within 2 weeks" data-score="3"><span class="dot"></span><span>Within two weeks</span></label>
+            <label class="opt"><input type="radio" name="start_when" value="Within a month" data-score="2"><span class="dot"></span><span>Within a month</span></label>
+            <label class="opt"><input type="radio" name="start_when" value="Just exploring" data-score="0"><span class="dot"></span><span>I&rsquo;m just exploring</span></label>
+          </div>
+        </section>
+
+        <!-- 7 decision -->
+        <section class="qstep" data-step="decision">
+          <h2>Who makes the final decision?</h2>
+          <p class="sub">So we know who should be on the call.</p>
+          <div class="opts" role="radiogroup">
+            <label class="opt"><input type="radio" name="decision_maker" value="Me" data-score="2" required><span class="dot"></span><span>I do</span></label>
+            <label class="opt"><input type="radio" name="decision_maker" value="Me and a partner" data-score="1"><span class="dot"></span><span>Me, together with a partner</span></label>
+            <label class="opt"><input type="radio" name="decision_maker" value="Someone else" data-score="0"><span class="dot"></span><span>Someone else. I&rsquo;m researching for them.</span></label>
+          </div>
+        </section>
+
+        <!-- 8 contact -->
+        <section class="qstep" data-step="contact">
+          <h2>Where should we reach you?</h2>
+          <p class="sub">If we&rsquo;re a fit, we&rsquo;ll message you to book a short call.</p>
+          <div class="fields">
+            <div class="fields two" style="margin-top:0;">
+              <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required></div>
+              <div class="field"><label for="f-email">Email</label><input id="f-email" type="email" name="email" autocomplete="email" required></div>
+            </div>
+            <div class="field"><label for="f-wa">WhatsApp number</label><input id="f-wa" type="tel" name="whatsapp" autocomplete="tel" required placeholder="+233 24 000 0000"><div class="hint">Include your country code. We reply fastest on WhatsApp.</div></div>
+            <div class="field"><label for="f-note">Anything we should know? <span class="grey">(optional)</span></label><textarea id="f-note" name="message" placeholder="Your product, a story idea, a launch date..."></textarea></div>
+          </div>
+        </section>
+
+        <!-- done -->
+        <section class="qstep done" data-step="done">
+          <div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <h2 id="done-title">You&rsquo;re in. Thank you.</h2>
+          <p class="sub" id="done-sub">We review every application personally. If we&rsquo;re a fit, we&rsquo;ll message you on WhatsApp or email to book a short call.</p>
+          <ol id="done-steps">
+            <li>We look at your brand and your audience.</li>
+            <li>We message you to book a short call.</li>
+            <li>On the call, we pitch you a story idea and a fixed quote.</li>
+          </ol>
+          <div class="cta-row">
+            <a href="marketing-video-production#pilot" class="btn-pill dark">Watch the pilot again</a>
+          </div>
+        </section>
+
+        <p class="err" id="err" role="alert"></p>
+        <div class="q-actions" id="actions" hidden>
+          <span class="note" id="hint">Press Enter &#8629;</span>
+          <button type="button" class="btn-pill" id="next">Continue</button>
+        </div>
+      </form>
+
+      <div class="apply-aside">
+        <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span>Private and secure. We never share your details.</span>
+      </div>
+    </div>
+  </main>
+
+  <script src="./js/marketing-video-apply.js?v=20261203" defer></script>
+  <script src="./js/site-config.js?v=20261026c" defer></script>
+  <script src="./js/analytics.js?v=20261104e" defer></script>
+</body>
+
+</html>
