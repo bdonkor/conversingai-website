@@ -172,10 +172,12 @@ async function runTool(name, args, ctx) {
         );
       }
       const r = await sendLeadEmail(args);
+      if (r.ok) ctx.acted = true;
       return r.ok ? `SENT. ${r.detail}` : `NOT SENT. ${r.detail}`;
     }
     case 'send_conversation_to_team': {
       const r = await sendTeamNotification(args);
+      if (r.ok) ctx.acted = true;
       return r.ok ? `SENT TO TEAM. ${r.detail}` : `NOT SENT. ${r.detail}`;
     }
     default:
@@ -190,7 +192,7 @@ async function runTool(name, args, ctx) {
  * @param {Array}    opts.messages  conversation so far, already sanitised
  * @param {Function} opts.send      (event, data) => void — the SSE writer
  * @param {Function} opts.isClosed  () => boolean — has the visitor left
- * @returns {Promise<{ok: boolean, sawText: boolean, detail?: string}>}
+ * @returns {Promise<{ok: boolean, sawText: boolean, acted?: boolean, detail?: string}>}
  */
 export async function runGroqAgent({ messages, send, isClosed }) {
   if (!process.env.GROQ_API_KEY) {
@@ -207,6 +209,7 @@ export async function runGroqAgent({ messages, send, isClosed }) {
   const ctx = {
     send,
     siteRead: false,
+    acted: false,   // an email went out; the caller must not replay this turn elsewhere
     visitorTurns: messages.filter((m) => m.role === 'user').length,
   };
 
@@ -263,7 +266,7 @@ reports a failure, say so plainly and ask for another address.`;
       });
     } catch (err) {
       console.error('groq error:', err?.status, err?.message);
-      return { ok: false, sawText, detail: `groq ${err?.status ?? ''} ${err?.message ?? ''}`.trim() };
+      return { ok: false, sawText, acted: ctx.acted, detail: `groq ${err?.status ?? ''} ${err?.message ?? ''}`.trim() };
     }
 
     let text = '';
@@ -307,7 +310,7 @@ reports a failure, say so plainly and ask for another address.`;
         sawText = true;
         send('delta', { text });
       }
-      return { ok: true, sawText };
+      return { ok: true, sawText, acted: ctx.acted };
     }
 
     // record the assistant turn exactly as the API expects it back
@@ -340,5 +343,5 @@ reports a failure, say so plainly and ask for another address.`;
     }
   }
 
-  return { ok: true, sawText };
+  return { ok: true, sawText, acted: ctx.acted };
 }

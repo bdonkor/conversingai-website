@@ -14,8 +14,14 @@
  *                    Returns an honest ok/failed result, because the prompt
  *                    forbids claiming delivery that did not happen.
  *
+ * Provider order: Groq answers first (api/_groq-agent.js); Claude takes the
+ * turn only when Groq fails or returns nothing. AGENT_PRIMARY=anthropic
+ * reverses that.
+ *
  * Environment variables:
- *   ANTHROPIC_API_KEY   required
+ *   GROQ_API_KEY        Groq, the first provider
+ *   AGENT_PRIMARY       "anthropic" to put Claude first; anything else = Groq
+ *   ANTHROPIC_API_KEY   Claude, the fallback
  *   SMTP_HOST/USER/PASS required for the lead email (your cPanel mailbox)
  *   LEAD_EMAIL_FROM     optional, defaults to SMTP_USER
  *   LEAD_EMAIL_BCC      optional, copies each demo lead to your own inbox
@@ -205,8 +211,12 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Use POST.' });
   }
 
-  if (!process.env.ANTHROPIC_API_KEY) {
-    console.error('ANTHROPIC_API_KEY is not set on this deployment.');
+  /* Which provider answers first. Groq by default; set AGENT_PRIMARY=anthropic
+   * to put Claude first again (Groq then only steps in behind GROQ_FALLBACK). */
+  const groqFirst = process.env.AGENT_PRIMARY !== 'anthropic' && Boolean(process.env.GROQ_API_KEY);
+
+  if (!process.env.ANTHROPIC_API_KEY && !groqFirst) {
+    console.error('Neither GROQ_API_KEY nor ANTHROPIC_API_KEY is set on this deployment.');
     return res.status(503).json({ error: 'Lexis is not configured yet.', code: 'not_configured' });
   }
 
@@ -228,8 +238,6 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Send a messages array ending in a user turn.' });
   }
 
-  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache, no-transform');
   res.setHeader('Connection', 'keep-alive');
@@ -246,6 +254,32 @@ export default async function handler(req, res) {
   /* Declared out here, not inside the try, because the catch needs it: a
    * fallback is only safe while nothing has been streamed yet. */
   let sawText = false;
+
+  /* Groq first. It only sends text once its reply is complete (see
+   * _groq-agent.js), so if it fails or comes back empty nothing has reached
+   * the visitor yet and Claude can take the turn cleanly. */
+  if (groqFirst) {
+    const g = await runGroqAgent({ messages, send, isClosed: () => closed }).catch((e) => ({
+      ok: false, sawText: false, detail: e?.message,
+    }));
+    if (closed) return;
+    if (g.ok && g.sawText) {
+      send('done', { stop_reason: 'groq' });
+      try { res.end(); } catch { /* already closed */ }
+      return;
+    }
+    console.warn('groq did not answer, handing to claude:', g.detail || 'empty reply');
+    /* If Groq already sent an email this turn, Claude replaying the turn
+     * could send it twice. Stop here instead. */
+    if (g.acted || !process.env.ANTHROPIC_API_KEY) {
+      send('error', { text: 'Lexis is unavailable right now. Leave your details and the team will get back to you.' });
+      send('form', { reason: 'unavailable' });
+      try { res.end(); } catch { /* already closed */ }
+      return;
+    }
+  }
+
+  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
   try {
     const runner = client.beta.messages.toolRunner({
@@ -407,8 +441,9 @@ A brief, well-judged reply is itself part of the demonstration.`,
      *
      * To re-enable: set GROQ_FALLBACK=on. Fix the interim-text streaming in
      * _groq-agent.js first - see the note there. */
+    // Skipped when Groq already went first and failed on this request.
     const fallbackEnabled =
-      process.env.GROQ_FALLBACK === 'on' && Boolean(process.env.GROQ_API_KEY);
+      !groqFirst && process.env.GROQ_FALLBACK === 'on' && Boolean(process.env.GROQ_API_KEY);
 
     const worthFallback = outOfCredit || status === 401 || status === 403;
     if (worthFallback && !sawText && !closed && fallbackEnabled) {
