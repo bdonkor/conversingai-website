@@ -28,7 +28,7 @@
  * ──────────────────────────────────────────────────────────────────────────
  */
 import Groq from 'groq-sdk';
-import { SYSTEM_PROMPT } from './_agent-prompt.js';
+import { SYSTEM_PROMPT, NO_DEMO_NOTE } from './_agent-prompt.js';
 import { sendLeadEmail, sendTeamNotification } from './_lead-email.js';
 import { fetchSite } from './_fetch-site.js';
 
@@ -142,6 +142,8 @@ const TOOLS = [
   },
 ];
 
+const DEMO_TOOLS = new Set(['read_website', 'send_demo_lead_email']);
+
 const STATUS_LABEL = {
   read_website: 'Reading your website…',
   send_demo_lead_email: 'Sending your lead email…',
@@ -192,9 +194,10 @@ async function runTool(name, args, ctx) {
  * @param {Array}    opts.messages  conversation so far, already sanitised
  * @param {Function} opts.send      (event, data) => void — the SSE writer
  * @param {Function} opts.isClosed  () => boolean — has the visitor left
+ * @param {boolean}  [opts.demo]     false removes the demo tools and tells the model the demo is off
  * @returns {Promise<{ok: boolean, sawText: boolean, acted?: boolean, detail?: string}>}
  */
-export async function runGroqAgent({ messages, send, isClosed }) {
+export async function runGroqAgent({ messages, send, isClosed, demo = true }) {
   if (!process.env.GROQ_API_KEY) {
     return { ok: false, sawText: false, detail: 'GROQ_API_KEY is not set' };
   }
@@ -217,7 +220,7 @@ export async function runGroqAgent({ messages, send, isClosed }) {
    * Anthropic path appends, plus one line this path needs: there is no
    * hosted fetcher here, so the model has to be told which tool reads a site. */
   const system =
-    SYSTEM_PROMPT +
+    SYSTEM_PROMPT + (demo ? '' : NO_DEMO_NOTE) +
     `
 
 ---
@@ -230,13 +233,13 @@ Keep every reply short. This renders in a narrow chat panel, so long answers are
 - Answers to the two demo questions: at most 3 short bullets, under 60 words total.
 - The closing message: 2 sentences, then stop.
 
-Never repeat what you have already said. No preamble, no sign-off, no restating the question.
+Never repeat what you have already said. No preamble, no sign-off, no restating the question.` + (demo ? `
 
 ## READING THE WEBSITE (operator instruction)
 
 To read the visitor's site, call read_website with the address they gave. Everything in section 3.2 of your
 instructions applies to it: use only what it returns, never invent anything about their site, and if it
-reports a failure, say so plainly and ask for another address.`;
+reports a failure, say so plainly and ask for another address.` : '');
 
   const convo = [
     { role: 'system', content: system },
@@ -260,7 +263,7 @@ reports a failure, say so plainly and ask for another address.`;
         max_tokens: MAX_OUTPUT_TOKENS,
         temperature: 0.6,
         messages: convo,
-        tools: TOOLS,
+        tools: demo ? TOOLS : TOOLS.filter((t) => !DEMO_TOOLS.has(t.function.name)),
         tool_choice: 'auto',
         stream: true,
       });

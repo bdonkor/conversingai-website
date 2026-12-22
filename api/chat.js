@@ -31,7 +31,7 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import { betaTool } from '@anthropic-ai/sdk/helpers/beta/json-schema';
-import { SYSTEM_PROMPT } from './_agent-prompt.js';
+import { SYSTEM_PROMPT, NO_DEMO_NOTE } from './_agent-prompt.js';
 import { sendLeadEmail, sendTeamNotification } from './_lead-email.js';
 import { runGroqAgent } from './_groq-agent.js';
 
@@ -259,7 +259,7 @@ export default async function handler(req, res) {
    * _groq-agent.js), so if it fails or comes back empty nothing has reached
    * the visitor yet and Claude can take the turn cleanly. */
   if (groqFirst) {
-    const g = await runGroqAgent({ messages, send, isClosed: () => closed }).catch((e) => ({
+    const g = await runGroqAgent({ messages, send, isClosed: () => closed, demo: false }).catch((e) => ({
       ok: false, sawText: false, detail: e?.message,
     }));
     if (closed) return;
@@ -292,7 +292,9 @@ export default async function handler(req, res) {
            * guidance appended after it, never edited into it. The prompt asks
            * for brevity; a concrete ceiling holds better than an adjective,
            * because a chat panel is narrow and long replies go unread. */
-          text: SYSTEM_PROMPT + `
+          /* While Groq answers first the demo is off everywhere, so Claude
+           * stepping in for one turn never restarts what Groq declined. */
+          text: SYSTEM_PROMPT + (groqFirst ? NO_DEMO_NOTE : '') + `
 
 ---
 
@@ -314,12 +316,14 @@ A brief, well-judged reply is itself part of the demonstration.`,
       // The demo is a scripted flow, not a hard reasoning problem, and it is
       // latency-sensitive. Low effort keeps replies quick.
       output_config: { effort: 'low' },
-      tools: [
-        webFetchTool,
-        showFormTool,
-        teamNotifyTool,
-        makeLeadEmailTool(messages.filter((m) => m.role === 'user').length),
-      ],
+      tools: groqFirst
+        ? [showFormTool, teamNotifyTool]
+        : [
+          webFetchTool,
+          showFormTool,
+          teamNotifyTool,
+          makeLeadEmailTool(messages.filter((m) => m.role === 'user').length),
+        ],
       messages,
       max_iterations: MAX_ITERATIONS,
       stream: true,
