@@ -1872,3 +1872,13 @@ a.back-btn:hover {
 }
 a.back-btn:hover svg { transform: translateX(-3px); }
 .post-article a.back-btn { display: flex !important; width: fit-content !important; margin-bottom: 1.25rem !important; }
+
+/* industry tabs: each its own colour (deep shades so white text stays AA) */
+.uc-tab[data-uc="service"]  { --uc-ink: #1d4ed8; }  /* blue    */
+.uc-tab[data-uc="ecom"]     { --uc-ink: #b45309; }  /* amber   */
+.uc-tab[data-uc="leads"]    { --uc-ink: #047857; }  /* emerald */
+.uc-tab[data-uc="booking"]  { --uc-ink: #0e7490; }  /* cyan    */
+.uc-tab[data-uc="property"] { --uc-ink: #6d28d9; }  /* violet  */
+.uc-tab[data-uc="school"]   { --uc-ink: #be123c; }  /* rose    */
+.uc-tab, .uc-tab:hover { color: var(--uc-ink) !important; font-weight: 600; }
+.uc-tab.is-active { background: var(--uc-ink) !important; color: #fff !important; }
