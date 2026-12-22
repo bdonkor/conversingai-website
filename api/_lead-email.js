@@ -395,7 +395,11 @@ const sentToTeam = new Map();
  */
 export async function sendTeamNotification(d) {
   const { SMTP_HOST, SMTP_USER, SMTP_PASS } = process.env;
-  const team = (process.env.LEAD_EMAIL_BCC || '').trim();
+  /* info@ is the inbox the team reads (Web3Forms sends there too). The
+   * LEAD_EMAIL_BCC address, if set, gets a copy. TEAM_EMAIL overrides info@. */
+  const team = [...new Set([process.env.TEAM_EMAIL || 'info@conversingai.com',
+    ...String(process.env.LEAD_EMAIL_BCC || '').split(',')]
+    .map((x) => x.trim().toLowerCase()).filter(Boolean))].join(', ');
 
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
     return { ok: false, detail: 'Email is not configured on this deployment, so the team was not notified. Do not tell the visitor anything was emailed.' };
