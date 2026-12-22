@@ -72,7 +72,7 @@
     },
     {
       "id": "rab-energy",
-      "hideOn": ["index.html"],
+      "hideOn": ["index.html", "website-design.html"],
       "name": "RAB Energy Solutions",
       "url": "https://rabenergysolutions.com",
       "displayUrl": "rabenergysolutions.com",
@@ -143,6 +143,7 @@
     },
     {
       "id": "lettersready",
+      "hideOn": ["index.html", "website-design.html"],
       "name": "LettersReady",
       "url": "https://lettersready.conversingai.com",
       "displayUrl": "lettersready.conversingai.com",

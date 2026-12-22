@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="./css/style.css?v=20261202">
   <link rel="stylesheet" href="./css/portfolio.css?v=20261104">
   <link rel="stylesheet" href="./css/home.css?v=20261104e">
-  <link rel="stylesheet" href="./css/chat-widget.css?v=20261109a">
+  <link rel="stylesheet" href="./css/chat-widget.css?v=20261222n">
   <link rel="stylesheet" href="./css/pages.css">
   <link rel="canonical" href="https://conversingai.com/website-design">
 
@@ -173,9 +173,10 @@
 }
   </script>
   <!-- /BUILD:schema -->
+  <link rel="stylesheet" href="./css/site-refresh.css?v=20261222a">
 </head>
 
-<body>
+<body class="wd-page">
 
   <!-- HEADER -->
   <header class="header">
@@ -209,7 +210,7 @@
             <div class="dropdown-menu-inner">
               <a href="ai-courses" class="dropdown-item"><span>AI Courses</span><span class="arrow">&rarr;</span></a>
               <a href="live-training" class="dropdown-item"><span>Live 1-on-1 Training</span><span class="arrow">&rarr;</span></a>
-              <a href="corporate-training" class="dropdown-item"><span>Corporate Training</span><span class="arrow">&rarr;</span></a>
+              <a href="corporate-ai-training" class="dropdown-item"><span>Corporate Training</span><span class="arrow">&rarr;</span></a>
             </div>
           </div>
         </div>
@@ -262,7 +263,7 @@
         <div class="dropdown-menu-inner">
           <a href="ai-courses" class="dropdown-item"><span>AI Courses</span><span class="arrow">&rarr;</span></a>
           <a href="live-training" class="dropdown-item"><span>Live 1-on-1 Training</span><span class="arrow">&rarr;</span></a>
-              <a href="corporate-training" class="dropdown-item"><span>Corporate Training</span><span class="arrow">&rarr;</span></a>
+              <a href="corporate-ai-training" class="dropdown-item"><span>Corporate Training</span><span class="arrow">&rarr;</span></a>
         </div>
       </div>
     </div>
@@ -326,10 +327,10 @@
 
         <!-- BUILD:portfolio -->
         <div class="pf-filters" role="tablist" aria-label="Filter the portfolio">
-          <button class="pf-filter is-active" data-filter="all" role="tab" aria-selected="true">All <span>8</span></button>
-          <button class="pf-filter" data-filter="website" role="tab" aria-selected="false">Websites <span>4</span></button>
-          <button class="pf-filter" data-filter="web-app" role="tab" aria-selected="false">Web apps <span>4</span></button>
-          <button class="pf-filter" data-filter="agent" role="tab" aria-selected="false">With an AI agent <span>4</span></button>
+          <button class="pf-filter is-active" data-filter="all" role="tab" aria-selected="true">All <span>6</span></button>
+          <button class="pf-filter" data-filter="website" role="tab" aria-selected="false">Websites <span>3</span></button>
+          <button class="pf-filter" data-filter="web-app" role="tab" aria-selected="false">Web apps <span>3</span></button>
+          <button class="pf-filter" data-filter="agent" role="tab" aria-selected="false">With an AI agent <span>3</span></button>
         </div>
 
         <div class="pf-grid" id="pf-grid">
@@ -414,34 +415,6 @@
               </div>
             </div>
           </article>
-          <article class="pf-card fade-up" data-category="website" data-agent="yes">
-            <div class="pf-shot">
-              <img src="./images/portfolio/rab-energy.webp" alt="Screenshot of the RAB Energy Solutions website we designed and built"
-                   width="800" height="500" loading="lazy" decoding="async">
-              <div class="pf-badges">
-                <span class="pf-badge pf-badge--live"><span class="pf-pulse"></span>Live</span>
-              <span class="pf-badge pf-badge--agent">&#128172; AI agent on site</span>
-              <span class="pf-badge pf-badge--client">Client work</span>
-              </div>
-            </div>
-            <div class="pf-body">
-              <div class="pf-head">
-                <h3>RAB Energy Solutions</h3>
-                <span class="pf-niche">Solar &amp; renewable energy</span>
-              </div>
-              <p class="pf-desc">A solar and renewable energy installer based in Takoradi, serving homes and businesses across Ghana with panels, inverters, batteries and backup power.</p>
-              <ul class="pf-list">
-                <li><svg class="pf-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Built for a local service business where most visitors arrive on a phone.</span></li>
-                <li><svg class="pf-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Presents panels, inverters, batteries and backup power for homes and businesses.</span></li>
-                <li><svg class="pf-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Runs a live chat agent that answers sizing and cost questions around the clock.</span></li>
-              </ul>
-              <p class="pf-try"><strong>Try its AI agent.</strong> Ask: what size solar system do I need?</p>
-              <div class="pf-foot">
-                <span class="pf-url">rabenergysolutions.com</span>
-                <a class="pf-link" href="https://rabenergysolutions.com" target="_blank" rel="noopener">Visit site <span aria-hidden="true">&rarr;</span></a>
-              </div>
-            </div>
-          </article>
           <article class="pf-card fade-up" data-category="website" data-agent="no">
             <div class="pf-shot">
               <img src="./images/portfolio/hydrocom.webp" alt="Screenshot of the Hydrocom Limited website we designed and built"
@@ -518,31 +491,6 @@
               </div>
             </div>
           </article>
-          <article class="pf-card fade-up" data-category="web-app" data-agent="no">
-            <div class="pf-shot">
-              <img src="./images/portfolio/lettersready.webp" alt="Screenshot of the LettersReady website we designed and built"
-                   width="800" height="500" loading="lazy" decoding="async">
-              <div class="pf-badges">
-                <span class="pf-badge pf-badge--live"><span class="pf-pulse"></span>Live</span>
-              </div>
-            </div>
-            <div class="pf-body">
-              <div class="pf-head">
-                <h3>LettersReady</h3>
-                <span class="pf-niche">AI correspondence</span>
-              </div>
-              <p class="pf-desc">A focused AI writing tool for business correspondence. Draft or reply to any professional letter in seconds, in the language your reader expects.</p>
-              <ul class="pf-list">
-                <li><svg class="pf-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Professional letters drafted and answered in seconds, not hours.</span></li>
-                <li><svg class="pf-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Writes in English, French, Spanish and Arabic.</span></li>
-                <li><svg class="pf-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Secure accounts with saved history, on a modern application stack.</span></li>
-              </ul>
-              <div class="pf-foot">
-                <span class="pf-url">lettersready.conversingai.com</span>
-                <a class="pf-link" href="https://lettersready.conversingai.com" target="_blank" rel="noopener">Visit site <span aria-hidden="true">&rarr;</span></a>
-              </div>
-            </div>
-          </article>
         </div>
 
         <p class="pf-note fade-up">Some of this is client work. The rest we built for ourselves and still run every
@@ -561,7 +509,7 @@
     <section class="section">
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title fade-up">Four of These Already Run Their <span class="highlight">Own AI Chat Agent</span></h2>
+          <h2 class="section-title fade-up"><!--n:agents-->Three<!--/n--> of These Already Run Their <span class="highlight">Own AI Chat Agent</span></h2>
           <p class="fade-up" style="max-width:46rem;margin:1rem auto 0;color:var(--muted);text-align:center;line-height:1.75;">
             Not a generic bot bolted on at the end. Each agent is trained on that specific business, so it knows the
             services, the prices and the questions customers actually ask. Open one and put it to the test.</p>
@@ -588,13 +536,6 @@
               <span class="ag-name">Yourcountant</span>
               <span class="ag-niche">Shop bookkeeping</span>
               <span class="ag-prompt">Ask: does it work offline?</span>
-              <span class="ag-go">Open and ask <span aria-hidden="true">&rarr;</span></span>
-            </a>
-            <a class="ag-card fade-up" href="https://rabenergysolutions.com" target="_blank" rel="noopener">
-              <span class="ag-live"><span class="pf-pulse"></span>Agent live</span>
-              <span class="ag-name">RAB Energy Solutions</span>
-              <span class="ag-niche">Solar &amp; renewable energy</span>
-              <span class="ag-prompt">Ask: what size solar system do I need?</span>
               <span class="ag-go">Open and ask <span aria-hidden="true">&rarr;</span></span>
             </a>
           </div>

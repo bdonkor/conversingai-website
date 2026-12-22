@@ -654,3 +654,33 @@ body:has(.wa-float:not([hidden])) .cw-launcher { bottom: 5rem; }
 @media (max-width: 768px) {
   .cw-sub, .cw-foot { font-size: 0.75rem; }
 }
+
+/* ---------------------------------------------- blue-black interior
+   The body, bubbles, composer and footer move from near-black to a deep
+   navy, so the panel reads less heavy. The bronze plating is unchanged. */
+.cw-root {
+  --cw-face: #13234a;
+  --cw-face-deep: #0c1834;
+}
+.cw-panel {
+  background:
+    linear-gradient(170deg, #16295a, #0e1c3d 58%, #0b1733) padding-box,
+    var(--cw-plate-duo) border-box;
+}
+.cw-msg--agent .cw-bubble {
+  background:
+    linear-gradient(165deg, #1a2f63, #11224a) padding-box,
+    var(--cw-plate-silver) border-box;
+}
+.cw-form {
+  background: var(--cw-brush), linear-gradient(180deg, #13244d, #0c1834);
+}
+.cw-input { background: linear-gradient(180deg, #081128, #0d1a3a); }
+.cw-foot { background: linear-gradient(180deg, #0c1834, #091330); }
+.cw-form-card {
+  background:
+    linear-gradient(160deg, #1b3168, #10204a 70%) padding-box,
+    var(--cw-plate-duo) border-box;
+}
+.cw-cf-in { background: linear-gradient(180deg, #081128, #0d1a3a); }
+.cw-log::-webkit-scrollbar-track { background: rgba(4, 10, 30, 0.45); }
