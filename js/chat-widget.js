@@ -1,8 +1,7 @@
-/* Conversing AI — DEMO agent widget.
+/* Conversing AI — Lexis chat widget.
  *
- * Opens from the demo button (anything carrying data-opens-demo), not as a
- * floating site-wide launcher. This is the demo agent only; the
- * customer-service agent for the whole site is separate work.
+ * Opens from the floating "Chat with Lexis" launcher, or from any page
+ * element carrying data-opens-demo (the attribute name predates Lexis).
  *
  * Talks to /api/chat, which holds the API key server-side and streams the
  * reply over Server-Sent Events.
@@ -19,8 +18,6 @@
   var STORAGE_KEY = 'cai_demo_v1';
   var MAX_STORED = 30;
   var OPENER = '[The visitor has just opened the chat with Lexis.]';
-  // Sent instead when they open the chat from a "demo" button on the page.
-  var DEMO_OPENER = '[The visitor clicked a demo button on the page and wants the live demo. Skip the greeting question and go straight to asking for their website address.]';
 
   var state = { open: false, busy: false, built: false, messages: [] };
   var el = {};
@@ -297,7 +294,7 @@
   }
 
   /* ------------------------------------------------------------ open/close */
-  function open(wantsDemo) {
+  function open() {
     if (!state.built) build();
     if (state.open) return;
     state.open = true;
@@ -313,7 +310,7 @@
 
     // The agent speaks first. Hidden opener turn, so its reply is the
     // opening question the prompt requires.
-    if (!state.messages.length) send(wantsDemo ? DEMO_OPENER : OPENER, { hidden: true });
+    if (!state.messages.length) send(OPENER, { hidden: true });
   }
 
   function close() {
@@ -445,7 +442,7 @@
     var t = e.target.closest('[data-opens-demo]');
     if (!t) return;
     e.preventDefault();
-    open(true);
+    open();
   });
 
   // showForm is exposed so a page button can also surface the form, and so

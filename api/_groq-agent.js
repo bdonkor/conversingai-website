@@ -1,5 +1,5 @@
 /**
- * The demo agent, on Groq.
+ * Lexis, on Groq.
  *
  * ──────────────────────────────────────────────────────────────────────────
  * This is the fallback, not the main path. api/chat.js tries Anthropic first
@@ -28,9 +28,8 @@
  * ──────────────────────────────────────────────────────────────────────────
  */
 import Groq from 'groq-sdk';
-import { SYSTEM_PROMPT, NO_DEMO_NOTE } from './_agent-prompt.js';
-import { sendLeadEmail, sendTeamNotification } from './_lead-email.js';
-import { fetchSite } from './_fetch-site.js';
+import { SYSTEM_PROMPT } from './_agent-prompt.js';
+import { sendTeamNotification } from './_lead-email.js';
 
 /* openai/gpt-oss-120b is Groq's current Production model for this job.
  *
@@ -48,7 +47,6 @@ import { fetchSite } from './_fetch-site.js';
 const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
 const MAX_OUTPUT_TOKENS = 700;
 const MAX_ITERATIONS = 12;
-const MIN_VISITOR_TURNS_BEFORE_EMAIL = 5;
 
 /* OpenAI-shaped tool definitions. Same names, descriptions and fields as the
  * Anthropic ones in chat.js, so the prompt needs no variant: it refers to
@@ -57,33 +55,15 @@ const TOOLS = [
   {
     type: 'function',
     function: {
-      name: 'read_website',
-      description:
-        "Read the visitor's website so you can answer questions from it. Pass the address exactly as the " +
-        'visitor gave it. Call this once you have their website address, before starting the demo. The result ' +
-        'is the page text, or a sentence explaining why it could not be read — if it failed, say so and ask ' +
-        'for another address. Never invent anything about a site you could not read.',
-      parameters: {
-        type: 'object',
-        properties: {
-          url: { type: 'string', description: 'The website address the visitor gave.' },
-        },
-        required: ['url'],
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
       name: 'show_contact_form',
       description:
         'Display the contact request form inside the chat so the visitor can send their details to the team. ' +
-        'Use it when the visitor declines the demo, when the demo has finished, or when they ask about ' +
-        'anything outside the demo. Say one short sentence pointing at the form.',
+        'Use it when the visitor wants a quote, wants the team to contact them, or the conversation is ending. ' +
+        'Say one short sentence pointing at the form.',
       parameters: {
         type: 'object',
         properties: {
-          reason: { type: 'string', description: 'declined, demo_complete, or off_topic.' },
+          reason: { type: 'string', description: 'quote, contact, or closing.' },
         },
         required: [],
       },
@@ -92,38 +72,11 @@ const TOOLS = [
   {
     type: 'function',
     function: {
-      name: 'send_demo_lead_email',
-      description:
-        'Send the HOT LEAD notification email to the visitor, showing them what their own business would ' +
-        'receive when a website visitor becomes a potential customer. Call EXACTLY ONCE per demo, and only ' +
-        'AFTER the second demo question has been answered. The result says whether delivery was accepted. ' +
-        'If it reports a failure you MUST tell the visitor, and must not claim it was sent.',
-      parameters: {
-        type: 'object',
-        properties: {
-          name: { type: 'string', description: "The visitor's name." },
-          email: { type: 'string', description: 'Where to send the lead notification.' },
-          phone: { type: 'string', description: 'Telephone number, for direct calling.' },
-          whatsapp: { type: 'string', description: 'WhatsApp number, for the Chat with Lead button.' },
-          website: { type: 'string', description: 'The website the demo ran against.' },
-          enquiry: { type: 'string', description: 'The questions the visitor asked.' },
-          responses: { type: 'string', description: 'The answers you gave.' },
-          conversation: { type: 'string', description: 'The relevant conversation.' },
-          recommended_action: { type: 'string', description: 'Recommended next action for the team.' },
-        },
-        required: ['email'],
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
       name: 'send_conversation_to_team',
       description:
-        'Send this conversation to the Conversing AI team. For any conversation that is NOT a demo: general ' +
-        'questions, enquiries, or a visitor who declined. Call at most once per conversation. It goes to the ' +
-        'team only, never to the visitor, so do not tell the visitor you have emailed them. Do NOT use this ' +
-        'for a demo — send_demo_lead_email already copies the team.',
+        'Send this conversation to the Conversing AI team: questions, enquiries, existing clients with a problem. ' +
+        'Call at most once per conversation. It goes to the team only, never to the visitor, so do not tell ' +
+        'the visitor you have emailed them.',
       parameters: {
         type: 'object',
         properties: {
@@ -142,41 +95,16 @@ const TOOLS = [
   },
 ];
 
-const DEMO_TOOLS = new Set(['read_website', 'send_demo_lead_email']);
-
 const STATUS_LABEL = {
-  read_website: 'Reading your website…',
-  send_demo_lead_email: 'Sending your lead email…',
   send_conversation_to_team: 'Passing this to the team…',
 };
 
 /** Run one tool. Never throws: the model gets a sentence either way. */
 async function runTool(name, args, ctx) {
   switch (name) {
-    case 'read_website': {
-      const r = await fetchSite(String(args.url || ''));
-      if (!r.ok) return `COULD NOT READ. ${r.detail}`;
-      ctx.siteRead = true;
-      return (
-        `READ ${r.url}\nTitle: ${r.title || '(none)'}\n\n` +
-        `Answer the visitor's questions using ONLY what follows.\n\n${r.text}`
-      );
-    }
     case 'show_contact_form':
       ctx.send('form', { reason: args.reason || 'agent' });
       return 'The contact form is now displayed in the chat. Tell the visitor it is there, in one short sentence.';
-    case 'send_demo_lead_email': {
-      if (ctx.visitorTurns < MIN_VISITOR_TURNS_BEFORE_EMAIL) {
-        return (
-          'NOT SENT. It is too early in the demo to send the lead email. Finish the demonstration first: ' +
-          'read the website, answer the first question, then the second. Send the email only after the ' +
-          'second answer. Do not tell the visitor an email has been sent.'
-        );
-      }
-      const r = await sendLeadEmail(args);
-      if (r.ok) ctx.acted = true;
-      return r.ok ? `SENT. ${r.detail}` : `NOT SENT. ${r.detail}`;
-    }
     case 'send_conversation_to_team': {
       const r = await sendTeamNotification(args);
       if (r.ok) ctx.acted = true;
@@ -194,10 +122,9 @@ async function runTool(name, args, ctx) {
  * @param {Array}    opts.messages  conversation so far, already sanitised
  * @param {Function} opts.send      (event, data) => void — the SSE writer
  * @param {Function} opts.isClosed  () => boolean — has the visitor left
- * @param {boolean}  [opts.demo]     false removes the demo tools and tells the model the demo is off
  * @returns {Promise<{ok: boolean, sawText: boolean, acted?: boolean, detail?: string}>}
  */
-export async function runGroqAgent({ messages, send, isClosed, demo = true }) {
+export async function runGroqAgent({ messages, send, isClosed }) {
   if (!process.env.GROQ_API_KEY) {
     return { ok: false, sawText: false, detail: 'GROQ_API_KEY is not set' };
   }
@@ -211,7 +138,6 @@ export async function runGroqAgent({ messages, send, isClosed, demo = true }) {
 
   const ctx = {
     send,
-    siteRead: false,
     acted: false,   // an email went out; the caller must not replay this turn elsewhere
     visitorTurns: messages.filter((m) => m.role === 'user').length,
   };
@@ -220,7 +146,7 @@ export async function runGroqAgent({ messages, send, isClosed, demo = true }) {
    * Anthropic path appends, plus one line this path needs: there is no
    * hosted fetcher here, so the model has to be told which tool reads a site. */
   const system =
-    SYSTEM_PROMPT + (demo ? '' : NO_DEMO_NOTE) +
+    SYSTEM_PROMPT +
     `
 
 ---
@@ -230,16 +156,9 @@ export async function runGroqAgent({ messages, send, isClosed, demo = true }) {
 Keep every reply short. This renders in a narrow chat panel, so long answers are not read.
 
 - Normal replies: at most 2 short sentences.
-- Answers to the two demo questions: at most 3 short bullets, under 60 words total.
 - The closing message: 2 sentences, then stop.
 
-Never repeat what you have already said. No preamble, no sign-off, no restating the question.` + (demo ? `
-
-## READING THE WEBSITE (operator instruction)
-
-To read the visitor's site, call read_website with the address they gave. Everything in section 3.2 of your
-instructions applies to it: use only what it returns, never invent anything about their site, and if it
-reports a failure, say so plainly and ask for another address.` : '');
+Never repeat what you have already said. No preamble, no sign-off, no restating the question.`;
 
   const convo = [
     { role: 'system', content: system },
@@ -263,7 +182,7 @@ reports a failure, say so plainly and ask for another address.` : '');
         max_tokens: MAX_OUTPUT_TOKENS,
         temperature: 0.6,
         messages: convo,
-        tools: demo ? TOOLS : TOOLS.filter((t) => !DEMO_TOOLS.has(t.function.name)),
+        tools: TOOLS,
         tool_choice: 'auto',
         stream: true,
       });

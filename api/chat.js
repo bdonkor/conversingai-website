@@ -1,12 +1,12 @@
 /**
- * Conversing AI — DEMO agent endpoint.
+ * Conversing AI — Lexis chat endpoint.
  *
  * Vercel serverless function. The browser never sees the API key: it calls
  * this endpoint, which holds ANTHROPIC_API_KEY server-side and streams the
  * reply back as Server-Sent Events.
  *
- * Two tools back the demo prompt:
- *   web_fetch        Anthropic-hosted. Reads the visitor's public website.
+ * The live demo was removed on 2026-12-22; Lexis only chats. Two tools:
+ *   show_contact_form  Renders the contact form inside the chat.
  *                    Running it server-side at Anthropic means OUR server
  *                    never fetches a visitor-supplied URL, which removes the
  *                    request-forgery risk a homemade crawler would carry.
@@ -31,8 +31,8 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import { betaTool } from '@anthropic-ai/sdk/helpers/beta/json-schema';
-import { SYSTEM_PROMPT, NO_DEMO_NOTE } from './_agent-prompt.js';
-import { sendLeadEmail, sendTeamNotification } from './_lead-email.js';
+import { SYSTEM_PROMPT } from './_agent-prompt.js';
+import { sendTeamNotification } from './_lead-email.js';
 import { runGroqAgent } from './_groq-agent.js';
 
 const MODEL = process.env.AGENT_MODEL || 'claude-opus-5-5';
@@ -86,54 +86,6 @@ function sanitise(messages) {
 }
 
 /* -------------------------------------------------------------------- tools */
-/* The demo has a fixed order: open, accept, website + details, question 1,
- * question 2, then the email. Left to instructions alone the model sometimes
- * calls the email tool while it is still reading the website, then has to
- * correct itself in front of the visitor. Counting the visitor's turns is a
- * fact the server can check, so the stage gate lives here rather than in the
- * prompt. */
-const MIN_VISITOR_TURNS_BEFORE_EMAIL = 5;
-
-const makeLeadEmailTool = (visitorTurns) => betaTool({
-  name: 'send_demo_lead_email',
-  description:
-    'Send the HOT LEAD notification email to the visitor, showing them what their own business would receive ' +
-    'when a website visitor becomes a potential customer. Call this EXACTLY ONCE per demo, and only AFTER the ' +
-    'second demo question has been answered. Do not call it while preparing the website or between questions. ' +
-    'The result tells you whether delivery was actually accepted. If it reports a failure you MUST tell the ' +
-    'visitor the email could not be sent, and you must not claim it was.',
-  inputSchema: {
-    type: 'object',
-    properties: {
-      name: { type: 'string', description: "The visitor's name." },
-      email: { type: 'string', description: 'Where to send the lead notification.' },
-      phone: { type: 'string', description: 'Telephone number, for direct calling.' },
-      whatsapp: { type: 'string', description: 'WhatsApp number, used for the Chat with Lead button.' },
-      website: { type: 'string', description: 'The website address the demo ran against.' },
-      enquiry: { type: 'string', description: 'The important questions the visitor asked during the demo.' },
-      responses: { type: 'string', description: 'The answers you gave during the demo.' },
-      conversation: { type: 'string', description: 'The relevant conversation between visitor and agent.' },
-      recommended_action: { type: 'string', description: 'The recommended next action for the sales team.' },
-    },
-    required: ['email'],
-    additionalProperties: false,
-  },
-  run: async (input) => {
-    if (visitorTurns < MIN_VISITOR_TURNS_BEFORE_EMAIL) {
-      return (
-        'NOT SENT. It is too early in the demo to send the lead email. ' +
-        'Finish the demonstration first: prepare the website, answer the '  +
-          'first question, then answer the second question. Send the email only ' +
-        'after the second answer. Do not tell the visitor an email has been sent.'
-      );
-    }
-    const result = await sendLeadEmail(input);
-    return result.ok
-      ? `SENT. ${result.detail}`
-      : `NOT SENT. ${result.detail}`;
-  },
-});
-
 /* Non-demo conversations still have to reach the team. The demo email
  * already copies them, so this covers everything else: questions, enquiries,
  * and anyone who declined the demo. It goes to the team address only — the
@@ -141,11 +93,11 @@ const makeLeadEmailTool = (visitorTurns) => betaTool({
 const teamNotifyTool = betaTool({
   name: 'send_conversation_to_team',
   description:
-    'Send this conversation to the Conversing AI team. Use it for any conversation that is NOT a demo: ' +
-    'general questions, enquiries, or a visitor who declined the demo. Call it when the conversation reaches ' +
+    'Send this conversation to the Conversing AI team: questions, enquiries, existing clients with a problem. ' +
+    'Call it when the conversation reaches ' +
     'a natural end, when the visitor shares contact details, or when they show real buying intent. ' +
     'Call it at most once per conversation. It goes to the team only, never to the visitor, so do not tell ' +
-    'the visitor you have emailed them. Do NOT use this for a demo: send_demo_lead_email already copies the team.',
+    'the visitor you have emailed them.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -175,14 +127,14 @@ const showFormTool = betaTool({
   name: 'show_contact_form',
   description:
     'Display the contact request form inside the chat so the visitor can send their details to the team. ' +
-    'Use it when the visitor declines the demo, when the demo has finished, or when they ask about anything ' +
-    'outside the demo. Say one short sentence pointing at the form; the form itself is rendered for you.',
+    'Use it when the visitor wants a quote, wants the team to contact them, or the conversation is ending. ' +
+    'Say one short sentence pointing at the form; the form itself is rendered for you.',
   inputSchema: {
     type: 'object',
     properties: {
       reason: {
         type: 'string',
-        description: 'Why the form is being shown: declined, demo_complete, or off_topic.',
+        description: 'Why the form is being shown: quote, contact, or closing.',
       },
     },
     required: [],
@@ -190,15 +142,6 @@ const showFormTool = betaTool({
   },
   run: async () => 'The contact form is now displayed in the chat. Tell the visitor it is there, in one short sentence. Do not repeat the form fields.',
 });
-
-// Anthropic-hosted. Only fetches URLs already present in the conversation,
-// which is exactly the visitor's pasted address.
-const webFetchTool = {
-  type: 'web_fetch_20260209',
-  name: 'web_fetch',
-  max_uses: 8,
-  max_content_tokens: 60000,
-};
 
 /* ------------------------------------------------------------------ handler */
 export default async function handler(req, res) {
@@ -259,7 +202,7 @@ export default async function handler(req, res) {
    * _groq-agent.js), so if it fails or comes back empty nothing has reached
    * the visitor yet and Claude can take the turn cleanly. */
   if (groqFirst) {
-    const g = await runGroqAgent({ messages, send, isClosed: () => closed, demo: false }).catch((e) => ({
+    const g = await runGroqAgent({ messages, send, isClosed: () => closed }).catch((e) => ({
       ok: false, sawText: false, detail: e?.message,
     }));
     if (closed) return;
@@ -292,9 +235,7 @@ export default async function handler(req, res) {
            * guidance appended after it, never edited into it. The prompt asks
            * for brevity; a concrete ceiling holds better than an adjective,
            * because a chat panel is narrow and long replies go unread. */
-          /* While Groq answers first the demo is off everywhere, so Claude
-           * stepping in for one turn never restarts what Groq declined. */
-          text: SYSTEM_PROMPT + (groqFirst ? NO_DEMO_NOTE : '') + `
+          text: SYSTEM_PROMPT + `
 
 ---
 
@@ -303,27 +244,19 @@ export default async function handler(req, res) {
 Keep every reply short. This renders in a narrow chat panel, so long answers are not read.
 
 - Normal replies: at most 2 short sentences.
-- Answers to the two demo questions: at most 3 short bullets, under 60 words total.
 - The closing message: 2 sentences, then stop.
 
 Never repeat what you have already said. No preamble, no sign-off, no restating the question.
-A brief, well-judged reply is itself part of the demonstration.`,
+A brief, well-judged reply is itself part of what the visitor is judging.`,
           // Identical on every request, so cache it: the first call writes
           // the cache and every later message reads it cheaply.
           cache_control: { type: 'ephemeral' },
         },
       ],
-      // The demo is a scripted flow, not a hard reasoning problem, and it is
+      // Lexis is a short consulting chat, not a hard reasoning problem, and it is
       // latency-sensitive. Low effort keeps replies quick.
       output_config: { effort: 'low' },
-      tools: groqFirst
-        ? [showFormTool, teamNotifyTool]
-        : [
-          webFetchTool,
-          showFormTool,
-          teamNotifyTool,
-          makeLeadEmailTool(messages.filter((m) => m.role === 'user').length),
-        ],
+      tools: [showFormTool, teamNotifyTool],
       messages,
       max_iterations: MAX_ITERATIONS,
       stream: true,
@@ -369,7 +302,7 @@ A brief, well-judged reply is itself part of the demonstration.`,
       }
       if (message.stop_reason === 'refusal') {
         send('refusal', {
-          text: 'I am not able to help with that one. If you would like a demo, share your website address and we can carry on.',
+          text: 'I am not able to help with that one. Ask me about Conversing AI and I will do my best.',
         });
         break;
       }
@@ -414,7 +347,7 @@ A brief, well-judged reply is itself part of the demonstration.`,
     if (status === 429 || status === 529 || outOfCredit) {
       // Out of credit reads to the visitor exactly like the service being
       // busy, and that is all they need to know.
-      text = 'Lots of people are trying the demo right now. Give it about thirty seconds and ask me again.';
+      text = 'Lexis is busy right now. Give it about thirty seconds and ask again.';
     } else if (status === 401 || status === 403) {
       text = 'Lexis is not set up correctly right now. We have been alerted.';
     }
