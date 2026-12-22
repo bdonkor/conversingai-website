@@ -18,7 +18,9 @@
   var ENDPOINT = '/api/chat';
   var STORAGE_KEY = 'cai_demo_v1';
   var MAX_STORED = 30;
-  var OPENER = '[The visitor has just opened the demo agent.]';
+  var OPENER = '[The visitor has just opened the chat with Lexis.]';
+  // Sent instead when they open the chat from a "demo" button on the page.
+  var DEMO_OPENER = '[The visitor clicked a demo button on the page and wants the live demo. Skip the greeting question and go straight to asking for their website address.]';
 
   var state = { open: false, busy: false, built: false, messages: [] };
   var el = {};
@@ -111,13 +113,13 @@
 
       var data = new FormData();
       data.append('access_key', FORM_KEY);
-      data.append('from_name', 'Conversing AI — Demo agent enquiry');
-      data.append('subject', 'Demo agent enquiry: ' + name);
+      data.append('from_name', 'Conversing AI — Lexis chat enquiry');
+      data.append('subject', 'Lexis chat enquiry: ' + name);
       data.append('Name', name);
       data.append('email', email);
       data.append('Phone / WhatsApp', f.phone.value.trim() || '—');
       data.append('Message', f.message.value.trim() || '—');
-      data.append('Source', 'Demo agent chat');
+      data.append('Source', 'Lexis chat');
       // the conversation gives the team context on what was discussed
       data.append('Conversation', state.messages.filter(function (m) { return !m.hidden; })
         .map(function (m) { return (m.role === 'user' ? 'Visitor: ' : 'Agent: ') + m.content; })
@@ -221,7 +223,7 @@
       if (!res.ok || !res.body) {
         var info = {};
         try { info = await res.json(); } catch (e) {}
-        fail(info.error || 'The demo agent is unavailable right now. Email info@conversingai.com and a person will reply.');
+        fail(info.error || 'Lexis is unavailable right now. Email info@conversingai.com or WhatsApp +233 26 715 5271 and a person will reply.');
         return;
       }
 
@@ -295,7 +297,7 @@
   }
 
   /* ------------------------------------------------------------ open/close */
-  function open() {
+  function open(wantsDemo) {
     if (!state.built) build();
     if (state.open) return;
     state.open = true;
@@ -311,7 +313,7 @@
 
     // The agent speaks first. Hidden opener turn, so its reply is the
     // opening question the prompt requires.
-    if (!state.messages.length) send(OPENER, { hidden: true });
+    if (!state.messages.length) send(wantsDemo ? DEMO_OPENER : OPENER, { hidden: true });
   }
 
   function close() {
@@ -345,25 +347,25 @@
         '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
           '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/>' +
         '</svg>' +
-        '<span class="cw-launcher-label">Demo Now</span>' +
+        '<span class="cw-launcher-label">Chat with Lexis</span>' +
       '</button>' +
-      '<section class="cw-panel" id="cw-panel" hidden aria-label="Conversing AI demo agent">' +
+      '<section class="cw-panel" id="cw-panel" hidden aria-label="Chat with Lexis, Conversing AI\'s online consultant">' +
         '<header class="cw-head">' +
           '<div>' +
-            '<p class="cw-title">Demo Agent</p>' +
-            '<p class="cw-sub"><span class="cw-dot"></span>A live demo on your own website</p>' +
+            '<p class="cw-title">Lexis</p>' +
+            '<p class="cw-sub"><span class="cw-dot"></span>Customer service &amp; online consultant</p>' +
           '</div>' +
           '<div class="cw-head-actions">' +
-            '<button type="button" class="cw-restart" aria-label="Start a new demo" title="Start a new demo">' +
+            '<button type="button" class="cw-restart" aria-label="Start a new chat" title="Start a new chat">' +
               '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>' +
             '</button>' +
-            '<button type="button" class="cw-close" aria-label="Close the demo">&times;</button>' +
+            '<button type="button" class="cw-close" aria-label="Close the chat">&times;</button>' +
           '</div>' +
         '</header>' +
         '<div class="cw-log" role="log" aria-live="polite"></div>' +
         '<form class="cw-form">' +
           '<div class="cw-inputwrap">' +
-          '<textarea class="cw-input" rows="1" maxlength="2000" placeholder="Type your answer…" aria-label="Your message"></textarea>' +
+          '<textarea class="cw-input" rows="1" maxlength="2000" placeholder="Type your message…" aria-label="Your message"></textarea>' +
           '<button type="submit" class="cw-send" aria-label="Send">' +
             '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>' +
           '</button>' +
@@ -443,7 +445,7 @@
     var t = e.target.closest('[data-opens-demo]');
     if (!t) return;
     e.preventDefault();
-    open();
+    open(true);
   });
 
   // showForm is exposed so a page button can also surface the form, and so

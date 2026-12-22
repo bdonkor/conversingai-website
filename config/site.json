@@ -12,14 +12,14 @@
     "name": "Conversing AI",
     "tagline": "Websites and web apps, with AI chat agents that answer your customers 24/7",
     "email": "info@conversingai.com",
-    "phone": "",
-    "phoneDisplay": "",
-    "whatsapp": "",
+    "phone": "+233267155271",
+    "phoneDisplay": "+233 26 715 5271",
+    "whatsapp": "233267155271",
     "whatsappMessage": "Hi Conversing AI, I'd like to talk about a website and an AI chat agent.",
     "hours": "",
     "timezone": "GMT (Ghana)",
-    "location": "",
-    "registeredIn": ""
+    "location": "Accra, Ghana",
+    "registeredIn": "Ghana"
   },
   "_todo_business": "TODO(owner): phone, phoneDisplay, whatsapp (digits only, country code, no +), hours, location/registeredIn. Empty values are hidden automatically, so nothing breaks while they are blank.",
   "social": {

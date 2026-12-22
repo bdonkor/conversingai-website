@@ -207,7 +207,7 @@ export default async function handler(req, res) {
 
   if (!process.env.ANTHROPIC_API_KEY) {
     console.error('ANTHROPIC_API_KEY is not set on this deployment.');
-    return res.status(503).json({ error: 'The demo agent is not configured yet.', code: 'not_configured' });
+    return res.status(503).json({ error: 'Lexis is not configured yet.', code: 'not_configured' });
   }
 
   const ip = clientIp(req);
@@ -378,7 +378,7 @@ A brief, well-judged reply is itself part of the demonstration.`,
       // busy, and that is all they need to know.
       text = 'Lots of people are trying the demo right now. Give it about thirty seconds and ask me again.';
     } else if (status === 401 || status === 403) {
-      text = 'The demo agent is not configured correctly. We have been alerted.';
+      text = 'Lexis is not set up correctly right now. We have been alerted.';
     }
 
     /* Before giving up, try the other provider. The cases worth falling back

@@ -30,7 +30,7 @@ const org = {
   name: 'Conversing AI',
   url: SITE,
   logo: LOGO,
-  description: 'Website design and AI chat agents for businesses in any niche.',
+  description: 'Accra-based website design and AI automation company building websites and AI chat agents for businesses in Ghana and worldwide.',
   sameAs,
 };
 const b = site.business || {};
@@ -44,7 +44,8 @@ if (b.email || b.phone) {
   }];
 }
 if (b.location || b.registeredIn) {
-  org.address = { '@type': 'PostalAddress', addressCountry: b.registeredIn || b.location };
+  org.address = { '@type': 'PostalAddress', addressLocality: 'Accra', addressCountry: 'GH' };
+  org.areaServed = [{ '@type': 'Country', name: 'Ghana' }, 'Worldwide'];
 }
 
 const website = {
