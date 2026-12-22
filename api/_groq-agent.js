@@ -63,7 +63,7 @@ const TOOLS = [
       parameters: {
         type: 'object',
         properties: {
-          reason: { type: 'string', description: 'quote, contact, or closing.' },
+          reason: { type: ['string', 'null'], description: 'quote, contact, or closing.' },
         },
         required: [],
       },
@@ -82,12 +82,12 @@ const TOOLS = [
       parameters: {
         type: 'object',
         properties: {
-          name: { type: 'string', description: "The visitor's name, if given." },
-          whatsapp: { type: 'string', description: 'Their WhatsApp number exactly as given. The team taps a button that opens WhatsApp with this number.' },
-          phone: { type: 'string', description: 'Their phone number, if given.' },
-          email: { type: 'string', description: 'Their email, if given.' },
-          website: { type: 'string', description: 'Their business name or website, if mentioned.' },
-          topic: { type: 'string', description: 'One short line on what they want, e.g. "website and chat agent for a dental clinic".' },
+          name: { type: ['string', 'null'], description: "The visitor's name, if given." },
+          whatsapp: { type: ['string', 'null'], description: 'Their WhatsApp number exactly as given. The team taps a button that opens WhatsApp with this number.' },
+          phone: { type: ['string', 'null'], description: 'Their phone number, if given.' },
+          email: { type: ['string', 'null'], description: 'Their email, if given.' },
+          website: { type: ['string', 'null'], description: 'Their business name or website, if mentioned.' },
+          topic: { type: ['string', 'null'], description: 'One short line on what they want, e.g. "website and chat agent for a dental clinic".' },
           summary: { type: 'string', description: '2 to 4 plain sentences for the team: who they are, what they need, what you recommended, and anything they asked for. No transcript.' },
           lead_temperature: { type: 'string', enum: ['hot', 'warm', 'cold'], description: 'hot, warm or cold, judged as your instructions describe.' },
           wants_human: { type: 'boolean', description: 'true if the visitor asked to talk to a person, a human or the team.' },
@@ -109,7 +109,10 @@ async function runTool(name, args, ctx) {
       ctx.send('form', { reason: args.reason || 'agent' });
       return 'The contact form is now displayed in the chat. Tell the visitor it is there, in one short sentence.';
     case 'send_conversation_to_team': {
-      const r = await sendTeamNotification(args);
+      // drop empty values the model sends for things the visitor never gave
+      const clean = Object.fromEntries(Object.entries(args || {})
+        .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '' && !/^(null|none|n\/a|-)$/i.test(String(v).trim())));
+      const r = await sendTeamNotification(clean);
       if (r.ok) ctx.acted = true;
       return r.ok ? `SENT TO TEAM. ${r.detail}` : `NOT SENT. ${r.detail}`;
     }
@@ -174,6 +177,7 @@ Never repeat what you have already said. No preamble, no sign-off, no restating 
   ];
 
   let sawText = false;
+  let toolRetries = 1;
 
   for (let turn = 0; turn < MAX_ITERATIONS; turn++) {
     if (isClosed()) break;
@@ -200,6 +204,7 @@ Never repeat what you have already said. No preamble, no sign-off, no restating 
     const pending = new Map();
     const announced = new Set();
 
+    try {
     for await (const chunk of stream) {
       if (isClosed()) break;
       const delta = chunk.choices?.[0]?.delta;
@@ -225,6 +230,18 @@ Never repeat what you have already said. No preamble, no sign-off, no restating 
           }
         }
       }
+    }
+    } catch (err) {
+      /* Groq checks tool arguments itself and fails the whole stream when
+       * the model gets them wrong. That is usually a one-off: try once more. */
+      const msg = String(err?.message || '');
+      if (toolRetries > 0 && /tool call validation|parse tool call|tool_use_failed/i.test(msg)) {
+        toolRetries--;
+        console.warn('groq tool call rejected, retrying:', msg.slice(0, 300));
+        turn--;
+        continue;
+      }
+      throw err;
     }
     if (isClosed()) break;
 
