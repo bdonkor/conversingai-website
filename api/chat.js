@@ -150,6 +150,14 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Use POST.' });
   }
 
+  /* The contact form inside the chat posts here too, so the team gets the
+   * same branded email as a handover, with the WhatsApp button on it. */
+  {
+    let b = req.body;
+    if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = null; } }
+    if (b && b.form && typeof b.form === 'object') return handleChatForm(req, res, b.form);
+  }
+
   /* Which provider answers first. Groq by default; set AGENT_PRIMARY=anthropic
    * to put Claude first again (Groq then only steps in behind GROQ_FALLBACK). */
   const groqFirst = process.env.AGENT_PRIMARY !== 'anthropic' && Boolean(process.env.GROQ_API_KEY);
@@ -396,4 +404,35 @@ A brief, well-judged reply is itself part of what the visitor is judging.`,
     if (!clearsOnItsOwn) send('form', { reason: 'unavailable' });
     try { res.end(); } catch { /* already closed */ }
   }
+}
+
+/* -------------------------------------------------------------------------
+ * The chat's contact form. Sent as a hot lead: they asked to be contacted.
+ * ---------------------------------------------------------------------- */
+async function handleChatForm(req, res, form) {
+  if (rateLimited(clientIp(req))) {
+    return res.status(429).json({ ok: false, error: 'rate_limited' });
+  }
+  const clip = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const name = clip(form.name, 100);
+  const email = clip(form.email, 200);
+  const whatsapp = clip(form.whatsapp, 40);
+  const message = clip(form.message, 1500);
+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ ok: false, error: 'Name and a valid email are needed.' });
+  }
+  const said = Array.isArray(form.visitor_said)
+    ? form.visitor_said.map((x) => clip(x, 200)).filter(Boolean).slice(-8).join(' / ').slice(0, 700)
+    : '';
+  const summary = (message ? `Their message: ${message}` : 'Filled in the contact form without a message.') +
+    (said ? `\n\nWhat they told Lexis: ${said}` : '');
+
+  const r = await sendTeamNotification({
+    name, email, whatsapp,
+    topic: message ? message.slice(0, 80) : 'Contact form in the Lexis chat',
+    summary,
+    lead_temperature: 'hot',
+    wants_human: false,
+  });
+  return res.status(r.ok ? 200 : 502).json({ ok: r.ok });
 }

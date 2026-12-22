@@ -122,8 +122,26 @@
         .map(function (m) { return (m.role === 'user' ? 'Visitor: ' : 'Agent: ') + m.content; })
         .join(String.fromCharCode(10, 10)).slice(0, 4000));
 
-      fetch('https://api.web3forms.com/submit', { method: 'POST', body: data })
+      // Our own endpoint first: it sends the branded team email with a
+      // WhatsApp button. Web3Forms is the backup if that fails.
+      var visitorSaid = state.messages.filter(function (m) { return !m.hidden && m.role === 'user'; })
+        .map(function (m) { return m.content; });
+      fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ form: {
+          name: name, email: email,
+          whatsapp: f.phone.value.trim(),
+          message: f.message.value.trim(),
+          visitor_said: visitorSaid
+        } })
+      })
         .then(function (r) { return r.json(); })
+        .then(function (res) { if (!res.ok) throw new Error('team email failed'); return { success: true }; })
+        .catch(function () {
+          return fetch('https://api.web3forms.com/submit', { method: 'POST', body: data })
+            .then(function (r) { return r.json(); });
+        })
         .then(function (res) {
           if (!res.success) throw new Error(res.message || 'failed');
           f.innerHTML = '<p class="cw-cf-ok">Thank you. Your details are with the team.</p>';
