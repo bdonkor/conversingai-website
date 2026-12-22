@@ -107,7 +107,7 @@
     data.append('subject', 'Website Development Request: ' + name + ' — ' + websiteType);
     data.append('Full Name', name);
     data.append('email', val('wr-email'));
-    data.append('Phone / WhatsApp', val('wr-phone'));
+    data.append('WhatsApp', val('wr-phone'));
     data.append('Company Name', val('wr-company') || '—');
     data.append('Location', val('wr-location') || '—');
     data.append('Website Type', websiteType);

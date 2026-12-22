@@ -85,7 +85,7 @@
       '<form class="cw-cf">' +
         '<input class="cw-cf-in" name="name" placeholder="Your name" autocomplete="name" required>' +
         '<input class="cw-cf-in" name="email" type="email" placeholder="Email" autocomplete="email" required>' +
-        '<input class="cw-cf-in" name="phone" placeholder="Phone or WhatsApp" autocomplete="tel">' +
+        '<input class="cw-cf-in" name="phone" placeholder="WhatsApp number" autocomplete="tel">' +
         '<textarea class="cw-cf-in" name="message" rows="2" placeholder="What do you need?"></textarea>' +
         '<button type="submit" class="cw-cf-send">Send to the team</button>' +
         '<p class="cw-cf-note" hidden></p>' +
@@ -114,7 +114,7 @@
       data.append('subject', 'Lexis chat enquiry: ' + name);
       data.append('Name', name);
       data.append('email', email);
-      data.append('Phone / WhatsApp', f.phone.value.trim() || '—');
+      data.append('WhatsApp', f.phone.value.trim() || '—');
       data.append('Message', f.message.value.trim() || '—');
       data.append('Source', 'Lexis chat');
       // the conversation gives the team context on what was discussed
