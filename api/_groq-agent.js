@@ -21,14 +21,10 @@
  * error, done. js/chat-widget.js cannot tell which provider answered, and
  * does not need to.
  *
- * KNOWN BUG, fix before re-enabling (GROQ_FALLBACK=on):
- * the loop below streams text on EVERY iteration, so anything the model says
- * alongside a tool call goes straight to the visitor. Claude stays quiet
- * before a tool call; gpt-oss-120b does not, and the result on 2026-11-14 was
- * four questions run together in one reply, then repeated. Only the text of
- * the final iteration - the one that makes no tool calls - belongs on screen.
- * That alone will not make the demo good on an open model, but it removes the
- * part that is ours.
+ * Text is held back until an iteration makes no tool calls, and only that
+ * final text is sent. Claude stays quiet before a tool call; gpt-oss-120b
+ * does not, and when every iteration streamed (2026-11-14) the visitor saw
+ * four questions run together in one reply, then repeated. Fixed 2026-12-22.
  * ──────────────────────────────────────────────────────────────────────────
  */
 import Groq from 'groq-sdk';
@@ -235,7 +231,7 @@ Never repeat what you have already said. No preamble, no sign-off, no restating 
 
 ## READING THE WEBSITE (operator instruction)
 
-To read the visitor's site, call read_website with the address they gave. Everything in section 4 of your
+To read the visitor's site, call read_website with the address they gave. Everything in section 3.2 of your
 instructions applies to it: use only what it returns, never invent anything about their site, and if it
 reports a failure, say so plainly and ask for another address.`;
 
@@ -281,11 +277,9 @@ reports a failure, say so plainly and ask for another address.`;
       const delta = chunk.choices?.[0]?.delta;
       if (!delta) continue;
 
-      if (delta.content) {
-        text += delta.content;
-        sawText = true;
-        send('delta', { text: delta.content });
-      }
+      // Held back, not streamed: only a reply that makes no tool call is
+      // meant for the visitor (see the note at the top of this file).
+      if (delta.content) text += delta.content;
 
       for (const call of delta.tool_calls || []) {
         const i = call.index ?? 0;
@@ -308,7 +302,12 @@ reports a failure, say so plainly and ask for another address.`;
 
     const calls = [...pending.values()].filter((c) => c.name);
     if (!calls.length) {
-      return { ok: true, sawText };          // the model finished talking
+      // the model finished talking: this is the reply the visitor sees
+      if (text.trim()) {
+        sawText = true;
+        send('delta', { text });
+      }
+      return { ok: true, sawText };
     }
 
     // record the assistant turn exactly as the API expects it back
