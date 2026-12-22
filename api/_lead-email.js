@@ -268,57 +268,129 @@ export async function sendLeadEmail(d) {
 }
 
 /* ------------------------------------------------------------------------
- * Team notification for NON-demo conversations.
+ * Team notification: Lexis hands a conversation to the team.
  *
- * The owner wants every conversation, not only demos. A demo already copies
- * the team via the Bcc on the visitor's email, so this covers the rest:
- * general questions, enquiries, anyone who declined the demo.
+ * Built to be acted on from a phone: a header coloured by lead temperature,
+ * a banner when the visitor asked for a human, a short summary instead of
+ * the transcript, and a WhatsApp button at the very end that opens a chat
+ * with the visitor with a first message already written.
  *
  * It goes to the team address ONLY. The visitor is never a recipient here,
  * so there is no risk of mailing someone who did not ask to be mailed.
  * ---------------------------------------------------------------------- */
 
+const TEMPERATURE = {
+  hot:  { label: 'HOT LEAD',  colour: '#dc2626', deep: '#991b1b', tint: '#fee2e2', note: 'Ready to move. Reply first.' },
+  warm: { label: 'WARM LEAD', colour: '#d97706', deep: '#92400e', tint: '#fef3c7', note: 'Interested. Follow up today.' },
+  cold: { label: 'COLD LEAD', colour: '#2563eb', deep: '#1e3a8a', tint: '#dbeafe', note: 'Browsing. Follow up when convenient.' },
+};
+
+function temperatureOf(d) {
+  const t = String(d.lead_temperature || '').toLowerCase();
+  return TEMPERATURE[t] ? t : 'warm';
+}
+
+function wantsHuman(d) {
+  return d.wants_human === true || d.wants_human === 'true';
+}
+
+/* Ghana numbers are often typed locally (026 715 5271). wa.me needs the
+ * country code, so a leading 0 on a 10-digit number becomes 233. */
+function waNumber(n) {
+  let digits = waDigits(n);
+  if (/^0\d{9}$/.test(digits)) digits = '233' + digits.slice(1);
+  return digits;
+}
+
+function waLink(d) {
+  const num = waNumber(d.whatsapp);
+  if (!num) return '';
+  const first = String(d.name || '').trim().split(/\s+/)[0];
+  const about = d.topic ? ` about ${String(d.topic).replace(/\.$/, '')}` : '';
+  const text = `Hi${first ? ' ' + first : ''}, this is the Conversing AI team. ` +
+    `You were chatting with Lexis on our website${about}. How can we help?`;
+  return `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+}
+
 function teamHtml(d) {
-  const row = (label, value) => value
+  const t = TEMPERATURE[temperatureOf(d)];
+  const human = wantsHuman(d);
+  const wa = waLink(d);
+  const row = (label, value, href) => value
     ? `<tr>
-         <td style="padding:5px 0;font:700 13px/1.5 Arial,Helvetica,sans-serif;color:#64748b;width:120px;vertical-align:top;">${esc(label)}</td>
-         <td style="padding:5px 0;font:400 14px/1.5 Arial,Helvetica,sans-serif;color:#0f172a;">${esc(value)}</td>
+         <td style="padding:5px 0;font:700 13px/1.5 Arial,Helvetica,sans-serif;color:#64748b;width:110px;vertical-align:top;">${esc(label)}</td>
+         <td style="padding:5px 0;font:400 14px/1.5 Arial,Helvetica,sans-serif;color:#0f172a;">${href
+           ? `<a href="${esc(href)}" style="color:#0f172a;text-decoration:none;">${esc(value)}</a>`
+           : esc(value)}</td>
        </tr>`
     : '';
-  const wa = waDigits(d.whatsapp);
 
   return `<!doctype html>
 <html><body style="margin:0;padding:24px 12px;background:#f1f5f9;">
 <table role="presentation" cellpadding="0" cellspacing="0" style="max-width:620px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;">
-  <tr><td style="background:linear-gradient(135deg,#0f172a,#1e293b);padding:20px 24px;">
-    <p style="margin:0;font:800 12px/1 Arial,Helvetica,sans-serif;letter-spacing:.14em;color:#94a3b8;">CONVERSING AI</p>
-    <h1 style="margin:7px 0 0;font:800 21px/1.25 Arial,Helvetica,sans-serif;color:#fff;">Website chat</h1>
-    <p style="margin:5px 0 0;font:400 13px/1.5 Arial,Helvetica,sans-serif;color:#cbd5e1;">A visitor talked to the agent on conversingai.com</p>
+
+  <tr><td style="background:${t.colour};background:linear-gradient(135deg,${t.deep},${t.colour});padding:22px 24px;">
+    <p style="margin:0;font:800 12px/1 Arial,Helvetica,sans-serif;letter-spacing:.14em;color:#ffffff;opacity:.8;">CONVERSING AI &middot; LEXIS</p>
+    <h1 style="margin:8px 0 0;font:800 26px/1.2 Arial,Helvetica,sans-serif;color:#ffffff;letter-spacing:.02em;">${t.label}</h1>
+    <p style="margin:6px 0 0;font:400 13px/1.5 Arial,Helvetica,sans-serif;color:#ffffff;opacity:.9;">${esc(t.note)}</p>
   </td></tr>
+
+  ${human ? `<tr><td style="padding:14px 24px;background:#111827;">
+    <p style="margin:0;font:800 14px/1.4 Arial,Helvetica,sans-serif;color:#facc15;letter-spacing:.04em;">&#9873; ASKED TO CHAT WITH A HUMAN</p>
+    <p style="margin:4px 0 0;font:400 13px/1.5 Arial,Helvetica,sans-serif;color:#e5e7eb;">The visitor wants a person from the team. Reach out as soon as you can.</p>
+  </td></tr>` : ''}
+
   <tr><td style="padding:20px 24px 0;">
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
       ${row('Name', d.name)}
-      ${row('Email', d.email)}
-      ${row('Phone', d.phone)}
       ${row('WhatsApp', d.whatsapp)}
-      ${row('Their website', d.website)}
-      ${row('What they wanted', d.topic)}
+      ${row('Phone', d.phone, d.phone ? 'tel:' + String(d.phone).replace(/[^\d+]/g, '') : '')}
+      ${row('Email', d.email, d.email ? 'mailto:' + d.email : '')}
+      ${row('Business', d.website)}
+      ${row('Wanted', d.topic)}
     </table>
   </td></tr>
-  ${block('Conversation', d.conversation)}
-  ${block('Recommended action', d.recommended_action)}
-  ${wa ? `<tr><td style="padding:20px 24px 6px;"><a href="https://wa.me/${wa}" style="display:inline-block;background:#25d366;color:#052e16;font:700 14px/1 Arial,Helvetica,sans-serif;padding:12px 20px;border-radius:7px;text-decoration:none;">Chat on WhatsApp</a></td></tr>` : ''}
-  ${d.phone ? `<tr><td style="padding:4px 24px 18px;"><p style="margin:0;font:400 14px/1.6 Arial,Helvetica,sans-serif;color:#334155;">Call: <a href="tel:${esc(String(d.phone).replace(/[ ]/g,''))}" style="color:#1d4ed8;font-weight:700;text-decoration:none;">${esc(d.phone)}</a></p></td></tr>` : ''}
-  <tr><td style="padding:14px 24px 20px;border-top:1px solid #e2e8f0;">
-    <p style="margin:0;font:400 12px/1.6 Arial,Helvetica,sans-serif;color:#94a3b8;">Sent to the team only. The visitor did not receive a copy.</p>
+
+  <tr><td style="padding:18px 24px 0;">
+    <h2 style="margin:0 0 8px;font:700 15px/1.3 Arial,Helvetica,sans-serif;color:#0f172a;">Summary</h2>
+    <div style="font:400 14px/1.7 Arial,Helvetica,sans-serif;color:#334155;white-space:pre-wrap;background:${t.tint};border-left:4px solid ${t.colour};padding:12px 14px;border-radius:6px;">${esc(d.summary || '-')}</div>
   </td></tr>
-</table></body></html>`;
+
+  <tr><td style="padding:24px 24px 24px;">${wa
+    ? `<a href="${esc(wa)}" style="display:block;text-align:center;background:#25d366;color:#052e16;font:800 16px/1 Arial,Helvetica,sans-serif;padding:16px 22px;border-radius:8px;text-decoration:none;">Chat with ${esc(String(d.name || 'this lead').trim().split(/\s+/)[0])} on WhatsApp</a>`
+    : `<p style="margin:0;font:400 13px/1.6 Arial,Helvetica,sans-serif;color:#64748b;">No WhatsApp number was given${d.email ? ', so reply by email.' : '.'}</p>`}
+  </td></tr>
+
+</table>
+</body></html>`;
+}
+
+function teamText(d) {
+  const t = TEMPERATURE[temperatureOf(d)];
+  const wa = waLink(d);
+  const nl = String.fromCharCode(10);
+  return [
+    `${t.label} — ${t.note}`,
+    wantsHuman(d) ? 'ASKED TO CHAT WITH A HUMAN' : '',
+    '',
+    `Name:      ${d.name || '-'}`,
+    `WhatsApp:  ${d.whatsapp || '-'}`,
+    `Phone:     ${d.phone || '-'}`,
+    `Email:     ${d.email || '-'}`,
+    `Business:  ${d.website || '-'}`,
+    `Wanted:    ${d.topic || '-'}`,
+    '',
+    'SUMMARY',
+    d.summary || '-',
+    '',
+    wa ? `Chat on WhatsApp: ${wa}` : 'No WhatsApp number was given.',
+  ].filter((l, i) => l !== '' || i !== 1).join(nl);
 }
 
 const sentToTeam = new Map();
 
 /**
- * Sends a non-demo conversation to the team address only.
+ * Sends Lexis's handover to the team address only.
  * @returns {Promise<{ok: boolean, detail: string}>} never throws
  */
 export async function sendTeamNotification(d) {
@@ -332,38 +404,27 @@ export async function sendTeamNotification(d) {
     return { ok: false, detail: 'No team address is configured (LEAD_EMAIL_BCC), so nothing was sent.' };
   }
 
-  const key = (d.conversation || '').slice(0, 200) + '|' + (d.email || '');
+  /* A repeat call with the same summary is a duplicate. A changed summary,
+   * or the visitor now asking for a human, is news and goes out. */
+  const key = (d.summary || '').slice(0, 200) + '|' + (d.email || d.whatsapp || '') + '|' + wantsHuman(d);
   const at = sentToTeam.get(key);
   if (at && Date.now() - at < DEDUPE_WINDOW_MS) {
-    return { ok: true, detail: 'This conversation was already sent to the team. It was not sent again.' };
+    return { ok: true, detail: 'This was already sent to the team. It was not sent again.' };
   }
 
   const from = process.env.LEAD_EMAIL_FROM || SMTP_USER;
-  const name = process.env.LEAD_EMAIL_NAME || 'Conversing AI';
+  const name = process.env.LEAD_EMAIL_NAME || 'Lexis at Conversing AI';
+  const t = TEMPERATURE[temperatureOf(d)];
 
   try {
-    const who = d.name || d.email || 'website visitor';
+    const who = d.name || d.whatsapp || d.email || 'Website visitor';
     const info = await transport().sendMail({
       from: `"${name}" <${from}>`,
       to: team,
       replyTo: d.email || from,
-      subject: `Website chat: ${who}${d.topic ? ' — ' + String(d.topic).slice(0, 60) : ''}`,
-      text: [
-        'Website chat on conversingai.com',
-        '',
-        `Name:        ${d.name || '-'}`,
-        `Email:       ${d.email || '-'}`,
-        `Phone:       ${d.phone || '-'}`,
-        `WhatsApp:    ${d.whatsapp || '-'}`,
-        `Their site:  ${d.website || '-'}`,
-        `Wanted:      ${d.topic || '-'}`,
-        '',
-        'CONVERSATION',
-        d.conversation || '-',
-        '',
-        'RECOMMENDED ACTION',
-        d.recommended_action || '-',
-      ].join(String.fromCharCode(10)),
+      subject: `${wantsHuman(d) ? '[WANTS A HUMAN] ' : ''}${t.label}: ${who}` +
+        (d.topic ? ' — ' + String(d.topic).slice(0, 60) : ''),
+      text: teamText(d),
       html: teamHtml(d),
     });
 
@@ -372,7 +433,7 @@ export async function sendTeamNotification(d) {
       return { ok: false, detail: 'The mail server did not accept the team address, so nothing was delivered.' };
     }
     sentToTeam.set(key, Date.now());
-    return { ok: true, detail: `The conversation was sent to the team at ${team}. The visitor was not emailed.` };
+    return { ok: true, detail: `Sent to the team at ${team} as a ${t.label.toLowerCase()}. The visitor was not emailed.` };
   } catch (err) {
     console.error('team notification failed:', err?.code, err?.message);
     return { ok: false, detail: 'The conversation could not be sent to the team because of a mail server error.' };

@@ -74,22 +74,25 @@ const TOOLS = [
     function: {
       name: 'send_conversation_to_team',
       description:
-        'Send this conversation to the Conversing AI team: questions, enquiries, existing clients with a problem. ' +
-        'Call at most once per conversation. It goes to the team only, never to the visitor, so do not tell ' +
-        'the visitor you have emailed them.',
+        'Hand this conversation to the Conversing AI team by email, with a short summary, a lead temperature ' +
+        'and a WhatsApp button for the team. Call it when the visitor asks to talk to a person, when they share ' +
+        'contact details, when they show real buying intent, or when the conversation reaches a natural end. ' +
+        'Normally once per conversation; call again only if the visitor later asks for a person. It goes to the ' +
+        'team only, never to the visitor, so do not tell the visitor you have emailed them.',
       parameters: {
         type: 'object',
         properties: {
           name: { type: 'string', description: "The visitor's name, if given." },
+          whatsapp: { type: 'string', description: 'Their WhatsApp number exactly as given. The team taps a button that opens WhatsApp with this number.' },
+          phone: { type: 'string', description: 'Their phone number, if given.' },
           email: { type: 'string', description: 'Their email, if given.' },
-          phone: { type: 'string', description: 'Their phone, if given.' },
-          whatsapp: { type: 'string', description: 'Their WhatsApp, if given.' },
-          website: { type: 'string', description: 'Their website, if mentioned.' },
-          topic: { type: 'string', description: 'One short line on what they wanted.' },
-          conversation: { type: 'string', description: 'The relevant conversation so far.' },
-          recommended_action: { type: 'string', description: 'What the team should do next.' },
+          website: { type: 'string', description: 'Their business name or website, if mentioned.' },
+          topic: { type: 'string', description: 'One short line on what they want, e.g. "website and chat agent for a dental clinic".' },
+          summary: { type: 'string', description: '2 to 4 plain sentences for the team: who they are, what they need, what you recommended, and anything they asked for. No transcript.' },
+          lead_temperature: { type: 'string', enum: ['hot', 'warm', 'cold'], description: 'hot, warm or cold, judged as your instructions describe.' },
+          wants_human: { type: 'boolean', description: 'true if the visitor asked to talk to a person, a human or the team.' },
         },
-        required: ['conversation'],
+        required: ['summary', 'lead_temperature', 'wants_human'],
       },
     },
   },
