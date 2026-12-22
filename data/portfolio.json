@@ -72,6 +72,7 @@
     },
     {
       "id": "rab-energy",
+      "hideOn": ["index.html"],
       "name": "RAB Energy Solutions",
       "url": "https://rabenergysolutions.com",
       "displayUrl": "rabenergysolutions.com",

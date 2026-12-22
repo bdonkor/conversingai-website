@@ -69,8 +69,7 @@ function card(item, opts) {
 }
 
 /* -------------------------------------------------------- full portfolio */
-function renderPortfolio() {
-  const items = portfolio.items;
+function renderPortfolio(items) {
   const agents = items.filter(i => i.hasAiAgent).length;
   const websites = items.filter(i => i.category === 'website').length;
   const apps = items.filter(i => i.category === 'web-app').length;
@@ -94,8 +93,8 @@ ${items.map(i => card(i)).join('\n')}
 }
 
 /* ------------------------------------------------- "see it working" strip */
-function renderAgentStrip() {
-  const agents = portfolio.items.filter(i => i.hasAiAgent);
+function renderAgentStrip(items) {
+  const agents = items.filter(i => i.hasAiAgent);
   const cards = agents.map(i => `            <a class="ag-card fade-up" href="${esc(i.url)}" target="_blank" rel="noopener">
               <span class="ag-live"><span class="pf-pulse"></span>Agent live</span>
               <span class="ag-name">${esc(i.name)}</span>
@@ -163,8 +162,7 @@ function renderStats() {
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven',
   'eight', 'nine', 'ten', 'eleven', 'twelve'];
 
-function counts() {
-  const i = portfolio.items;
+function counts(i = portfolio.items) {
   return {
     agents: i.filter(x => x.hasAiAgent).length,
     total: i.length,
@@ -180,8 +178,8 @@ function numberWord(n, lower) {
   return lower ? w : w[0].toUpperCase() + w.slice(1);
 }
 
-function applyCounts(html, tally) {
-  const c = counts();
+function applyCounts(html, tally, items) {
+  const c = counts(items);
   return html.replace(/<!--n:(\w+)(,lower)?-->[\s\S]*?<!--\/n-->/g, (m, key, lower) => {
     if (!(key in c)) return m;
     tally[key] = (tally[key] || 0) + 1;
@@ -207,17 +205,19 @@ function build() {
     const p = path.join(ROOT, f);
     let html = fs.readFileSync(p, 'utf8');
     const before = html;
+    // an item can be left off particular pages with "hideOn": ["index.html"]
+    const items = portfolio.items.filter(i => !(i.hideOn || []).includes(f));
 
     for (const [name, fn] of Object.entries(BLOCKS)) {
       const re = new RegExp(
         '(<!--\\s*BUILD:' + name + '\\s*-->)[\\s\\S]*?(<!--\\s*/BUILD:' + name + '\\s*-->)', 'g');
       if (re.test(html)) {
-        html = html.replace(re, (m, open, close) => open + fn() + '        ' + close);
+        html = html.replace(re, (m, open, close) => open + fn(items) + '        ' + close);
         summary[name] = (summary[name] || 0) + 1;
       }
     }
 
-    html = applyCounts(html, countTally);
+    html = applyCounts(html, countTally, items);
 
     if (html !== before) {
       fs.writeFileSync(p, html);
