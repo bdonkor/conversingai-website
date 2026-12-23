@@ -1940,3 +1940,146 @@ a.back-btn:hover svg { transform: translateX(-3px); }
 /* "how it works" step cards: day badge, title and text centred */
 .step-item { text-align: center; }
 .step-item h3.step-h { text-wrap: balance; }
+
+/* ==========================================================================
+   HOMEPAGE FAQ: blue-black side panel + colour-coded, numbered questions
+   ========================================================================== */
+#faq {
+  background:
+    radial-gradient(30rem 18rem at 8% 30%, rgba(26, 75, 255, 0.07), transparent 70%),
+    radial-gradient(28rem 18rem at 95% 80%, rgba(124, 58, 237, 0.07), transparent 70%),
+    var(--bg);
+}
+#faq .hfaq {
+  display: grid;
+  grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  max-width: 66rem;
+  margin: 2rem auto 0;
+  align-items: start;
+}
+
+/* side panel */
+#faq .hfaq-side {
+  position: sticky; top: 6rem;
+  overflow: hidden;
+  padding: 1.75rem 1.6rem 1.8rem;
+  border-radius: 1.5rem;
+  color: #fff;
+  background:
+    radial-gradient(16rem 12rem at 100% 0%, rgba(26, 75, 255, 0.55), transparent 70%),
+    radial-gradient(14rem 12rem at 0% 100%, rgba(124, 58, 237, 0.45), transparent 70%),
+    #12224a;
+  box-shadow: 6px 8px 0 #0b1530, 0 24px 48px -24px rgba(18, 34, 74, 0.6);
+}
+#faq .hfaq-chip {
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em;
+}
+#faq .hfaq-lead {
+  margin: 1rem 0 0;
+  font-size: 1.35rem; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em;
+  color: #fff;
+}
+#faq .hfaq-bubbles { position: relative; height: 8.5rem; margin: 1.2rem 0 1rem; }
+#faq .hfaq-b {
+  position: absolute;
+  padding: 0.5rem 0.9rem;
+  border-radius: 1rem;
+  font-size: 0.88rem; font-weight: 600;
+  background: #fff; color: #12224a;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.5);
+  animation: hfaq-float 5s ease-in-out infinite;
+}
+#faq .hfaq-b1 { top: 0.3rem; left: 0; border-bottom-left-radius: 0.25rem; }
+#faq .hfaq-b2 { top: 3rem; right: 0; background: #8fb4ff; border-bottom-right-radius: 0.25rem; animation-delay: -1.6s; }
+#faq .hfaq-b3 { top: 5.8rem; left: 1.5rem; background: #f5c2ff; border-bottom-left-radius: 0.25rem; animation-delay: -3.2s; }
+@keyframes hfaq-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { #faq .hfaq-b { animation: none; } }
+#faq .hfaq-ask { margin: 0 0 0.75rem; color: rgba(255, 255, 255, 0.8); font-size: 0.95rem; }
+#faq .hfaq-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 2.9rem; padding: 0 1.3rem;
+  border-radius: 999px;
+  background: #fff; color: #12224a;
+  font-weight: 700; text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+#faq .hfaq-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.6); }
+
+/* questions: numbered and colour-coded */
+#faq .wdfaq { max-width: none; margin: 0; gap: 0.85rem; counter-reset: hfaq; }
+#faq .wdfaq details:nth-child(1) { --q: #1d4ed8; --qs: rgba(29, 78, 216, 0.07); }
+#faq .wdfaq details:nth-child(2) { --q: #a14a07; --qs: rgba(161, 74, 7, 0.07); }
+#faq .wdfaq details:nth-child(3) { --q: #047857; --qs: rgba(4, 120, 87, 0.07); }
+#faq .wdfaq details:nth-child(4) { --q: #6d28d9; --qs: rgba(109, 40, 217, 0.07); }
+#faq .wdfaq details:nth-child(5) { --q: #be123c; --qs: rgba(190, 18, 60, 0.07); }
+#faq .wdfaq details {
+  counter-increment: hfaq;
+  position: relative;
+  background: #fff !important;
+  border: 1.5px solid #e6e0d4 !important;
+  border-radius: 1.25rem !important;
+  box-shadow: 0 2px 0 #e6e0d4 !important;
+  transition: border-color .25s ease, box-shadow .25s ease, background-color .25s ease, transform .25s ease;
+}
+#faq .wdfaq details:hover { border-color: var(--q) !important; transform: translateY(-2px); }
+#faq .wdfaq details[open] {
+  background: linear-gradient(135deg, var(--qs), #fff 70%) !important;
+  border-color: var(--q) !important;
+  box-shadow: 5px 6px 0 var(--q) !important;
+  transform: none;
+}
+#faq .wdfaq summary {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 1.15rem 1.25rem !important;
+  font-size: 1.05rem;
+}
+#faq .wdfaq summary::before {
+  content: counter(hfaq, decimal-leading-zero);
+  flex: 0 0 auto;
+  display: grid; place-items: center;
+  width: 2.6rem; height: 2.6rem;
+  border-radius: 0.8rem;
+  background: var(--qs);
+  color: var(--q);
+  font-size: 0.95rem; font-weight: 800; letter-spacing: -0.01em;
+  transition: background-color .25s ease, color .25s ease;
+}
+#faq .wdfaq details[open] summary::before { background: var(--q); color: #fff; }
+#faq .wdfaq summary::after {
+  content: '+';
+  margin-left: auto;
+  display: grid; place-items: center;
+  width: 2rem; height: 2rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--q);
+  color: var(--q) !important;
+  font-size: 1.25rem !important; font-weight: 500 !important; line-height: 1;
+  transition: transform .3s ease, background-color .25s ease, color .25s ease;
+}
+#faq .wdfaq details[open] summary::after { transform: rotate(45deg); background: var(--q); color: #fff !important; }
+#faq .wdfaq .wdfaq-a {
+  padding: 0 1.4rem 1.35rem calc(1.25rem + 2.6rem + 1rem) !important;
+  color: var(--ink-2);
+  font-size: 0.98rem; line-height: 1.75;
+}
+#faq .wdfaq details[open] .wdfaq-a { animation: hfaq-in .35s ease both; }
+@keyframes hfaq-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 900px) {
+  #faq .hfaq { grid-template-columns: 1fr; }
+  #faq .hfaq-side { position: relative; top: auto; }
+  #faq .hfaq-bubbles { height: 3rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  #faq .hfaq-b { position: static; }
+}
+@media (max-width: 560px) {
+  #faq .wdfaq summary { font-size: 0.98rem; gap: 0.75rem; padding: 1rem !important; }
+  #faq .wdfaq summary::before { width: 2.2rem; height: 2.2rem; font-size: 0.85rem; }
+  #faq .wdfaq .wdfaq-a { padding: 0 1rem 1.2rem 1rem !important; }
+  #faq .hfaq-bubbles { height: auto; }
+}
