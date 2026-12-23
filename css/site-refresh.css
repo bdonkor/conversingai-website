@@ -1936,3 +1936,7 @@ a.back-btn:hover svg { transform: translateX(-3px); }
     linear-gradient(to right, #12224a 0%, #1a4bff 30%, #7c3aed 70%, #12224a 100%) top / 100% 4px no-repeat,
     var(--bg);
 }
+
+/* "how it works" step cards: day badge, title and text centred */
+.step-item { text-align: center; }
+.step-item h3.step-h { text-wrap: balance; }
