@@ -2024,3 +2024,6 @@ a.back-btn:hover svg { transform: translateX(-3px); }
 @media (prefers-reduced-motion: reduce) {
   .hero { background-image: url('../images/hero-bg.webp') !important; }
 }
+
+/* hero buttons: rounded corners, not pills (matches the header button) */
+.hero .hero-buttons .btn { border-radius: 0.6rem !important; }
