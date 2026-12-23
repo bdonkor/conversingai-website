@@ -2017,3 +2017,10 @@ a.back-btn:hover svg { transform: translateX(-3px); }
   #faq .wdfaq summary::before { width: 2.2rem; height: 2.2rem; font-size: 0.85rem; }
   #faq .wdfaq .wdfaq-a { padding: 0 1rem 1.2rem 1rem !important; }
 }
+
+/* hero video slightly see-through over the page colour */
+.hero { background-image: none !important; }
+.hero .hero-video { opacity: 0.8 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .hero { background-image: url('../images/hero-bg.webp') !important; }
+}
