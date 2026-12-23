@@ -2027,3 +2027,11 @@ a.back-btn:hover svg { transform: translateX(-3px); }
 
 /* hero buttons: rounded corners, not pills (matches the header button) */
 .hero .hero-buttons .btn { border-radius: 0.6rem !important; }
+
+/* hero buttons: a thin outline ring around each */
+.hero .hero-buttons .btn {
+  outline: 2px solid rgba(255, 255, 255, 0.85) !important;
+  outline-offset: 3px;
+}
+.hero .hero-buttons .btn-outline { border-width: 2px !important; border-color: #fff !important; }
+.hero .hero-buttons .btn:focus-visible { outline: 3px solid #8fb4ff !important; }
