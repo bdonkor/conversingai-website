@@ -684,3 +684,11 @@ body:has(.wa-float:not([hidden])) .cw-launcher { bottom: 5rem; }
 }
 .cw-cf-in { background: linear-gradient(180deg, #081128, #0d1a3a); }
 .cw-log::-webkit-scrollbar-track { background: rgba(4, 10, 30, 0.45); }
+
+/* launcher lifted off the bottom edge so it is easier to spot */
+.cw-launcher { bottom: 2.25rem; }
+body:has(.wa-float:not([hidden])) .cw-launcher { bottom: 6rem; }
+@media (max-width: 768px) {
+  .cw-launcher { bottom: calc(1.75rem + var(--cw-kb, 0px) + env(safe-area-inset-bottom, 0px)); }
+  body:has(.wa-float:not([hidden])) .cw-launcher { bottom: calc(5.75rem + var(--cw-kb, 0px) + env(safe-area-inset-bottom, 0px)); }
+}
