@@ -30,7 +30,8 @@
       "screenshot": "images/portfolio/anystudents.webp",
       "hasAiAgent": true,
       "agentName": "Sofia",
-      "agentPrompt": "Ask: can you explain photosynthesis for BECE?"
+      "agentPrompt": "Ask: can you explain photosynthesis for BECE?",
+      "agentName": "Sofia"
     },
     {
       "id": "mockexams",
@@ -49,7 +50,8 @@
       "screenshot": "images/portfolio/mockexams.webp",
       "hasAiAgent": true,
       "agentName": "Ama",
-      "agentPrompt": "Ask: how do I generate a BECE maths paper?"
+      "agentPrompt": "Ask: how do I generate a BECE maths paper?",
+      "agentName": "Ama"
     },
     {
       "id": "yourcountant",
@@ -68,6 +70,7 @@
       "screenshot": "images/portfolio/yourcountant.webp",
       "hasAiAgent": true,
       "agentPrompt": "Ask: does it work offline?",
+      "agentName": "Mr. Bookkeeper",
       "_todo": "TODO(owner): automated check found no chat launcher on yourcountant.com or app.yourcountant.com. Confirm the agent is live, or set hasAiAgent to false."
     },
     {

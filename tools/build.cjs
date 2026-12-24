@@ -100,7 +100,7 @@ function renderAgentStrip(items) {
               <span class="ag-name">${esc(i.name)}</span>
               <span class="ag-niche">${esc(i.niche)}</span>
               <span class="ag-prompt">${esc(i.agentPrompt || 'Ask it a question.')}</span>
-              <span class="ag-go">Open and ask <span aria-hidden="true">&rarr;</span></span>
+              <span class="ag-go">Open and ask${i.agentName ? ' ' + esc(i.agentName) : ''} <span aria-hidden="true">&rarr;</span></span>
             </a>`).join('\n');
 
   return `
