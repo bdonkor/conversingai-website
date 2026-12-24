@@ -95,16 +95,26 @@ ${items.map(i => card(i)).join('\n')}
 /* ------------------------------------------------- "see it working" strip */
 function renderAgentStrip(items) {
   const agents = items.filter(i => i.hasAiAgent);
-  const cards = agents.map(i => `            <a class="ag-card fade-up" href="${esc(i.url)}" target="_blank" rel="noopener">
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+  const initials = n => n.replace(/\./g, '').split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const cards = agents.map(i => {
+    const agent = i.agentName || '';
+    return `            <a class="ag-card fade-up" href="${esc(i.url)}" target="_blank" rel="noopener">
+              <span class="ag-bar" aria-hidden="true"><i></i><i></i><i></i><span class="ag-url">${esc(host(i.url))}</span></span>
               <span class="ag-live"><span class="pf-pulse"></span>Agent live</span>
               <span class="ag-name">${esc(i.name)}</span>
               <span class="ag-niche">${esc(i.niche)}</span>
-              <span class="ag-prompt">${esc(i.agentPrompt || 'Ask it a question.')}</span>
-              <span class="ag-go">Open and ask${i.agentName ? ' ' + esc(i.agentName) : ''} <span aria-hidden="true">&rarr;</span></span>
-            </a>`).join('\n');
+              <span class="ag-chat">
+                <span class="ag-prompt">${esc(i.agentPrompt || 'Ask it a question.')}</span>
+                <span class="ag-reply" aria-hidden="true"><span class="ag-avatar">${esc(initials(agent || i.name))}</span><span class="ag-typing"><i></i><i></i><i></i></span></span>
+                ${agent ? `<span class="ag-who">${esc(agent)} is online</span>` : ''}
+              </span>
+              <span class="ag-go">Open and ask${agent ? ' ' + esc(agent) : ''} <span class="ag-arrow" aria-hidden="true">&rarr;</span></span>
+            </a>`;
+  }).join('\n');
 
   return `
-          <div class="ag-grid">
+          <div class="ag-grid" id="agent-cards">
 ${cards}
           </div>
           <p class="ag-caption fade-up">Each of these runs its own AI chat agent, trained on that business. Visit one
