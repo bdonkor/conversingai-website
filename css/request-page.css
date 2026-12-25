@@ -1,0 +1,75 @@
+/* Website Development Request: blue header, and one colour per form step. */
+.wr-page .back-row { position: relative; z-index: 3; }
+.wr-page .page-hero {
+  position: relative; overflow: hidden;
+  margin-top: -5.6rem; padding: 6.6rem 0 9rem !important;
+  background: #1a3fe0; color: #fff;
+}
+.wr-page .page-hero-glow { display: none; }
+/* large flat shapes in the four step colours */
+.wr-page .page-hero::before, .wr-page .page-hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.wr-page .page-hero::before { width: 19rem; height: 19rem; left: -7rem; bottom: -6rem; background: #ff8a3d; box-shadow: 9rem 7rem 0 -5rem #ffd05c; }
+.wr-page .page-hero::after { width: 17rem; height: 17rem; right: -5.5rem; top: 5rem; background: #8b5cf6; box-shadow: -7rem 9.5rem 0 -5.2rem #2fd39a; }
+.wr-page .page-hero .container { position: relative; z-index: 1; }
+.wr-page .page-hero .badge { background: #fff !important; color: #12224a !important; border-color: #fff !important; box-shadow: none !important; }
+.wr-page .page-hero h1 { color: #fff !important; -webkit-text-fill-color: #fff; }
+.wr-page .page-hero h1 .highlight { color: #ffd05c !important; -webkit-text-fill-color: #ffd05c !important; }
+.wr-page .page-hero .hero-subtitle { color: #fff !important; }
+.wr-page .page-hero + .section { padding-top: 0 !important; margin-top: -6rem; position: relative; z-index: 2; background: none; }
+
+/* the wrapper gives way to four separate steps */
+.wr-page .form-card-wrapper { background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; padding: 0 !important; }
+.wr-page .wr-section {
+  --c: #1d4ed8; --t: #e6edff; --l: #b3c6ff;
+  margin-bottom: 1.5rem !important; border-radius: 1.25rem; overflow: hidden;
+  background: var(--t); box-shadow: 0 18px 40px -26px rgba(18, 34, 74, 0.55);
+}
+.wr-page .wr-section:nth-of-type(3) { --c: #b4480a; --t: #ffecdb; --l: #f5c39d; }
+.wr-page .wr-section:nth-of-type(4) { --c: #047857; --t: #dcf5ea; --l: #9fdcc4; }
+.wr-page .wr-section:nth-of-type(5) { --c: #6d28d9; --t: #eee6ff; --l: #cdb6fb; }
+.wr-page .wr-section-head { margin: 0; padding: 1.1rem 2rem; background: var(--c); border: 0 !important; }
+.wr-page .wr-section-icon { width: 2.5rem; height: 2.5rem; background: #fff !important; color: var(--c) !important; box-shadow: none !important; }
+.wr-page .wr-section-title { margin: 0; color: #fff !important; font-size: 1.3rem; }
+.wr-page .wr-section > :not(.wr-section-head) { margin: 1.75rem 2rem 2rem; }
+
+.wr-page #wr-form .form-label { color: var(--c) !important; font-size: 0.8rem; }
+.wr-page #wr-form .wr-req { color: #c81e1e; }
+.wr-page #wr-form .wr-hint { color: #424245; }
+.wr-page #wr-form :is(.form-input, .form-select, .form-textarea) { background-color: #fff !important; border: 1.5px solid var(--l) !important; box-shadow: none !important; }
+.wr-page #wr-form :is(.form-input, .form-select, .form-textarea):focus { border-color: var(--c) !important; box-shadow: 0 0 0 3px var(--l) !important; outline: none; }
+.wr-page #wr-form ::placeholder { color: #6b6b72; opacity: 1; }
+.wr-page #wr-form :is(.wr-yn, .wr-disclaimer) { background: #fff !important; border: 1.5px solid var(--l) !important; box-shadow: none !important; }
+/* the form script marks missed answers with an inline red border; let it show */
+.wr-page #wr-form :is(.form-input, .form-select, .form-textarea, .wr-yn)[style*="239, 68, 68"] { border-color: #dc2626 !important; box-shadow: 0 0 0 3px #fecaca !important; }
+.wr-page #wr-error { color: #c81e1e !important; font-weight: 600; }
+/* answers as tappable chips that fill with the step colour */
+.wr-page .wr-yn-opts { gap: 0.6rem; }
+.wr-page .wr-yn-opt { min-height: 2.75rem; padding: 0 1rem; border: 1.5px solid var(--l); border-radius: 0.6rem; font-weight: 600; transition: background-color .2s ease, color .2s ease; }
+.wr-page .wr-yn-opt:hover { background: var(--t); }
+.wr-page .wr-yn-opt:has(input:checked) { background: var(--c); border-color: var(--c); color: #fff !important; }
+.wr-page .wr-yn-opt:has(input:focus-visible) { outline: 3px solid var(--l); outline-offset: 2px; }
+.wr-page #wr-form :is(input[type="radio"], input[type="checkbox"]) { accent-color: var(--c); }
+.wr-page .wr-yn-opt input:checked { accent-color: #fff !important; }
+
+.wr-page #wr-submit { min-height: 3.75rem; border-radius: 0.8rem; background: #1a4bff !important; box-shadow: none !important; font-size: 1.1rem; }
+.wr-page #wr-submit:hover { background: #12224a !important; }
+
+/* the thank-you message sits partly over the blue header, so it needs its own card */
+.wr-page #wr-success { padding: 3rem 1.5rem !important; border-radius: 1.25rem; background: #dcf5ea; box-shadow: 0 18px 40px -26px rgba(18, 34, 74, 0.55); }
+.wr-page #wr-success h2 { color: #12224a; }
+.wr-page #wr-success p { color: #1d1d1f !important; }
+.wr-page #wr-success > div { background: #047857 !important; color: #fff !important; }
+
+/* keep the shapes clear of the heading on tablets and small laptops */
+@media (max-width: 1240px) {
+  .wr-page .page-hero::before { width: 11rem; height: 11rem; left: -6.5rem; bottom: -3rem; box-shadow: none; }
+  .wr-page .page-hero::after { width: 10rem; height: 10rem; right: -6.5rem; top: 2rem; box-shadow: none; }
+}
+@media (max-width: 768px) {
+  .wr-page .page-hero { padding-bottom: 8rem !important; }
+  .wr-page .page-hero::before { width: 11rem; height: 11rem; left: -6rem; bottom: -3rem; box-shadow: none; }
+  .wr-page .page-hero::after { width: 9rem; height: 9rem; right: -5.5rem; top: 2rem; box-shadow: none; }
+  .wr-page .wr-section-head { padding: 1rem 1.1rem; }
+  .wr-page .wr-section-title { font-size: 1.15rem; }
+  .wr-page .wr-section > :not(.wr-section-head) { margin: 1.25rem 1.1rem 1.4rem; }
+}
