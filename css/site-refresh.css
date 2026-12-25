@@ -2022,7 +2022,7 @@ a.back-btn:hover svg { transform: translateX(-3px); }
 .hero { background-image: none !important; }
 .hero .hero-video { opacity: 0.8 !important; }
 @media (prefers-reduced-motion: reduce) {
-  .hero { background-image: url('../images/hero-bg.webp') !important; }
+  .hero { background-image: url('../images/hero-video-typing.webp') !important; }
 }
 
 /* hero buttons: rounded corners, not pills (matches the header button) */
@@ -2168,4 +2168,10 @@ a.back-btn:hover svg { transform: translateX(-3px); }
   #faq .wdfaq summary::before { width: 1.7rem; font-size: 0.75rem; }
   #faq .wdfaq .wdfaq-a { padding: 0 1rem 1.25rem 1rem !important; }
   #faq .wdfaq details + details::before { left: 1rem; right: 1rem; }
+}
+
+/* hero typing video: size it to the visible band, not the whole section, so
+   the hands and keyboard are in frame. Phones keep the taller crop. */
+@media (min-width: 769px) {
+  .hero .hero-video { height: 37rem !important; object-position: 50% 22%; }
 }
