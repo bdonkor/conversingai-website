@@ -2084,3 +2084,91 @@ a.back-btn:hover svg { transform: translateX(-3px); }
   #our-work .section-header { max-width: none; }
   #our-work .section-title { white-space: nowrap; font-size: min(2.9rem, 3.1vw) !important; }
 }
+
+/* ==========================================================================
+   HOMEPAGE FAQ, premium: one deep panel, hairline rows, quiet numerals
+   ========================================================================== */
+#faq .hfaq {
+  position: relative;
+  max-width: 54rem;
+  padding: 0.6rem;
+  border-radius: 1.75rem;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(160deg, #111d40 0%, #0b1430 55%, #080f24 100%) padding-box,
+    linear-gradient(135deg, rgba(130, 160, 255, 0.65), rgba(255, 255, 255, 0.06) 38%, rgba(255, 255, 255, 0.04) 62%, rgba(170, 120, 255, 0.55)) border-box;
+  box-shadow: 0 40px 80px -36px rgba(8, 15, 36, 0.65), 0 12px 28px -18px rgba(8, 15, 36, 0.5);
+  overflow: hidden;
+  isolation: isolate;
+}
+#faq .hfaq::before {
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(28rem 14rem at 0% 0%, rgba(26, 75, 255, 0.22), transparent 70%),
+    radial-gradient(24rem 14rem at 100% 100%, rgba(124, 58, 237, 0.18), transparent 70%);
+  z-index: -1;
+  pointer-events: none;
+}
+#faq .wdfaq { gap: 0; }
+#faq .wdfaq details {
+  --q: #8fb4ff; --qs: transparent;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 1.15rem !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: background-color .3s ease;
+}
+#faq .wdfaq details + details { position: relative; }
+#faq .wdfaq details + details::before {
+  content: "";
+  position: absolute; top: 0; left: 1.4rem; right: 1.4rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1) 12%, rgba(255, 255, 255, 0.1) 88%, transparent);
+}
+#faq .wdfaq details:hover { background: rgba(255, 255, 255, 0.035) !important; border: 0 !important; }
+#faq .wdfaq details[open] {
+  background: rgba(255, 255, 255, 0.06) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+#faq .wdfaq details[open]::before,
+#faq .wdfaq details[open] + details::before { opacity: 0; }
+#faq .wdfaq summary {
+  color: #fff !important;
+  font-size: 1.08rem; font-weight: 600; letter-spacing: -0.015em;
+  padding: 1.35rem 1.4rem !important;
+  gap: 1.1rem;
+}
+#faq .wdfaq summary::before {
+  width: 2.2rem; height: auto;
+  border-radius: 0;
+  background: none !important;
+  color: rgba(255, 255, 255, 0.38) !important;
+  font-size: 0.82rem; font-weight: 700; letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  place-items: center start;
+}
+#faq .wdfaq details[open] summary::before { color: #8fb4ff !important; }
+#faq .wdfaq summary::after {
+  width: 2.1rem; height: 2.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  background: transparent;
+  color: #fff !important;
+  font-size: 1.15rem !important; font-weight: 300 !important;
+  transition: transform .35s ease, background-color .3s ease, color .3s ease, border-color .3s ease;
+}
+#faq .wdfaq details:hover summary::after { border-color: rgba(255, 255, 255, 0.5) !important; }
+#faq .wdfaq details[open] summary::after { background: #fff !important; color: #0b1430 !important; border-color: #fff !important; }
+#faq .wdfaq .wdfaq-a {
+  color: rgba(255, 255, 255, 0.72) !important;
+  padding: 0 4.5rem 1.5rem calc(1.4rem + 2.2rem + 1.1rem) !important;
+  font-size: 1rem; line-height: 1.8;
+}
+@media (max-width: 560px) {
+  #faq .hfaq { padding: 0.35rem; border-radius: 1.35rem; }
+  #faq .wdfaq summary { padding: 1.1rem 1rem !important; gap: 0.8rem; font-size: 1rem; }
+  #faq .wdfaq summary::before { width: 1.7rem; font-size: 0.75rem; }
+  #faq .wdfaq .wdfaq-a { padding: 0 1rem 1.25rem 1rem !important; }
+  #faq .wdfaq details + details::before { left: 1rem; right: 1rem; }
+}
