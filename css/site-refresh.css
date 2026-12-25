@@ -2040,3 +2040,37 @@ a.back-btn:hover svg { transform: translateX(-3px); }
 .hero .hero-buttons .btn,
 .hero .hero-buttons .btn:hover,
 .hero .hero-buttons .btn:active { box-shadow: none !important; filter: none !important; text-shadow: none !important; }
+
+/* header: text 2px larger, solid black */
+.header .logo-text { font-size: calc(1.2rem + 2px) !important; color: #000 !important; font-weight: 800; }
+.header .nav-link { font-size: calc(0.9rem + 2px) !important; color: #000 !important; font-weight: 600; }
+.header .nav-link:hover { color: var(--accent-ink, #0a3cc2) !important; }
+.header-actions .btn-primary { font-size: calc(0.875rem + 2px) !important; }
+/* narrower desktops: keep the larger header from crowding */
+@media (min-width: 1024px) and (max-width: 1240px) {
+  .nav-pill { gap: 1.1rem !important; }
+  .header .nav-link { font-size: 15px !important; }
+  .header .logo-text { font-size: 19.5px !important; }
+}
+@media (min-width: 1024px) and (max-width: 1100px) {
+  .nav-pill { gap: 0.85rem !important; }
+  .header .logo-text { font-size: 18px !important; }
+}
+
+/* heading above the hero slides */
+.hero .hero-shots-head { text-align: center; margin: 0.5rem 0 -1.25rem; }
+.hero .hero-shots-eyebrow {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(26, 75, 255, 0.08);
+  color: #1a4bff;
+  font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+}
+.hero .hero-shots-title {
+  margin: 0.6rem 0 0;
+  color: #000;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 800; letter-spacing: -0.03em; line-height: 1.15;
+  text-shadow: none;
+}
