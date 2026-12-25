@@ -2022,7 +2022,7 @@ a.back-btn:hover svg { transform: translateX(-3px); }
 .hero { background-image: none !important; }
 .hero .hero-video { opacity: 0.8 !important; }
 @media (prefers-reduced-motion: reduce) {
-  .hero { background-image: url('../images/hero-video-typing.webp') !important; }
+  .hero { background-image: url('../images/hero-video-coding.webp') !important; }
 }
 
 /* hero buttons: rounded corners, not pills (matches the header button) */
@@ -2170,8 +2170,12 @@ a.back-btn:hover svg { transform: translateX(-3px); }
   #faq .wdfaq details + details::before { left: 1rem; right: 1rem; }
 }
 
-/* hero typing video: size it to the visible band, not the whole section, so
-   the hands and keyboard are in frame. Phones keep the taller crop. */
+/* hero coding video: size it to the visible band, not the whole section, so
+   the laptop is in frame. Phones keep the taller crop. */
 @media (min-width: 769px) {
-  .hero .hero-video { height: 37rem !important; object-position: 50% 22%; }
+  .hero .hero-video { height: 37rem !important; object-position: 50% 12%; }
+}
+/* the footage is a pale desk, so a blue-black tint keeps the white text readable */
+.hero .hero-video-overlay {
+  background: radial-gradient(46rem 24rem at 50% 18rem, rgba(6, 12, 30, 0.35), rgba(6, 12, 30, 0) 100%), rgba(6, 12, 30, 0.55) !important;
 }
