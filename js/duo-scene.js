@@ -15,7 +15,7 @@
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var STATES = ['is-day', 'is-search', 'is-built', 'has-agent', 'is-chat', 'is-form', 'is-sent', 'is-lit'];
   var ORDER = ['web', 'agent', 'both'];
-  var Q = 'Can you do a cake for 40 on Saturday?';
+  var Q = 'My AC stopped cooling. Can someone come tomorrow?';
 
   function on() { [].forEach.call(arguments, function (c) { stage.classList.add(c); }); }
   function off(c) { stage.classList.remove(c); }
@@ -53,9 +53,9 @@
   /* [start, fn] fires once; [start, end, fn] receives progress 0..1 */
   function arrive(t, site) {
     return [
-      [t, function () { on('is-search'); say('11:47 PM', 'You are closed. Someone nearby searches for a cake.'); }],
-      [t + 500, t + 2300, type(url, 'birthday cake near me')],
-      [t + 3000, function () { off('is-search'); on('is-built'); url.textContent = 'Adom Bakes'; lit('w3'); say('11:47 PM', site); }],
+      [t, function () { on('is-search'); say('11:47 PM', 'You are closed. Someone nearby has an AC that just stopped.'); }],
+      [t + 500, t + 2300, type(url, 'ac repair near me')],
+      [t + 3000, function () { off('is-search'); on('is-built'); url.textContent = 'Adom Cooling'; lit('w3'); say('11:47 PM', site); }],
       [t + 4300, function () { lit('w2'); }]
     ];
   }
@@ -94,7 +94,7 @@
       [12200, function () { buzz(); cursor.classList.add('is-gone'); }]
     ], morning(14400, 'You open to a real enquiry. They waited all night for a reply.')),
     agent: [].concat([
-      [0, function () { on('is-built'); url.textContent = 'Adom Bakes'; say('11:47 PM', 'You are closed. A customer lands on the site you already have.'); }]
+      [0, function () { on('is-built'); url.textContent = 'Adom Cooling'; say('11:47 PM', 'You are closed. A customer lands on the site you already have.'); }]
     ], chat(2200), morning(14200, 'They were answered hours ago. You open, and just confirm.', true)),
     both: [].concat(arrive(0, 'Your new site comes up fast, with your agent on it.'), chat(5000),
       morning(17000, 'Found, answered and waiting for your yes. That is both, working together.', true))
