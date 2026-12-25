@@ -2078,3 +2078,9 @@ a.back-btn:hover svg { transform: translateX(-3px); }
 /* service cards: icon and heading centred */
 .offer-card .offer-icon { margin-left: auto; margin-right: auto; }
 .offer-card h3 { text-align: center; }
+
+/* "Websites and Web Apps We Designed, Built and Run" on one line on desktop */
+@media (min-width: 1024px) {
+  #our-work .section-header { max-width: none; }
+  #our-work .section-title { white-space: nowrap; font-size: min(2.9rem, 3.1vw) !important; }
+}
