@@ -1,9 +1,11 @@
-/* Website Development Request: blue header, and one colour per form step. */
+/* Website Development Request: blue-black header, and one colour per form step. */
 .wr-page .back-row { position: relative; z-index: 3; }
+/* the back button is blue-black too, so outline it against the header */
+.wr-page .back-row a { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55) !important; }
 .wr-page .page-hero {
   position: relative; overflow: hidden;
   margin-top: -5.6rem; padding: 6.6rem 0 9rem !important;
-  background: #1a3fe0; color: #fff;
+  background: #0f1c3f; color: #fff;
 }
 .wr-page .page-hero-glow { display: none; }
 /* large flat shapes in the four step colours */
