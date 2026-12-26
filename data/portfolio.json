@@ -38,6 +38,7 @@
       "id": "mockexams",
       "name": "MockExams",
       "url": "https://mockexams.anystudents.com",
+      "agentUrl": "https://mockexams.anystudents.com/#ask-ama",
       "displayUrl": "mockexams.anystudents.com",
       "category": "website",
       "niche": "Exam practice",
@@ -49,8 +50,8 @@
         "First exam free, with no card required to start."
       ],
       "screenshot": "images/portfolio/mockexams.webp",
-      "hasAiAgent": false,
-      "_agentNote": "Ama is built but not on the live site yet. Set hasAiAgent to true once visitors can chat with her; stripPoints is then ignored.",
+      "hasAiAgent": true,
+      "_agentNote": "Ama went live on 2026-12-26. If she is ever switched off, set hasAiAgent to false and the card shows stripPoints instead.",
       "stripPoints": ["Fresh papers for every subject", "Marking schemes straight away", "First exam free, no card needed"],
       "agentName": "Ama",
       "agentPrompt": "Ask: how do I generate a BECE maths paper?",

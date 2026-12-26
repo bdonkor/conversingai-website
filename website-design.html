@@ -329,7 +329,7 @@
           <button class="pf-filter is-active" data-filter="all" role="tab" aria-selected="true">All <span>6</span></button>
           <button class="pf-filter" data-filter="website" role="tab" aria-selected="false">Websites <span>3</span></button>
           <button class="pf-filter" data-filter="web-app" role="tab" aria-selected="false">Web apps <span>3</span></button>
-          <button class="pf-filter" data-filter="agent" role="tab" aria-selected="false">With an AI agent <span>2</span></button>
+          <button class="pf-filter" data-filter="agent" role="tab" aria-selected="false">With an AI agent <span>3</span></button>
         </div>
 
         <div class="pf-grid" id="pf-grid">
@@ -360,12 +360,13 @@
               </div>
             </div>
           </article>
-          <article class="pf-card fade-up" data-category="website" data-agent="no">
+          <article class="pf-card fade-up" data-category="website" data-agent="yes">
             <div class="pf-shot">
               <img src="./images/portfolio/mockexams.webp" alt="Screenshot of the MockExams website we designed and built"
                    width="800" height="500" loading="lazy" decoding="async">
               <div class="pf-badges">
                 <span class="pf-badge pf-badge--live"><span class="pf-pulse"></span>Live</span>
+              <span class="pf-badge pf-badge--agent">&#128172; AI agent on site</span>
               </div>
             </div>
             <div class="pf-body">
@@ -379,6 +380,7 @@
                 <li><svg class="pf-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Marking schemes returned instantly, so a student can grade themselves the same evening.</span></li>
                 <li><svg class="pf-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>First exam free, with no card required to start.</span></li>
               </ul>
+              <p class="pf-try"><strong>Try its AI agent.</strong> Ask: how do I generate a BECE maths paper?</p>
               <div class="pf-foot">
                 <span class="pf-url">mockexams.anystudents.com</span>
                 <a class="pf-link" href="https://mockexams.anystudents.com" target="_blank" rel="noopener">Visit site <span aria-hidden="true">&rarr;</span></a>
@@ -506,7 +508,7 @@
     <section class="section">
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title fade-up"><!--n:agents-->Two<!--/n--> of These Already Run Their <span class="highlight">Own AI Chat Agent</span></h2>
+          <h2 class="section-title fade-up"><!--n:agents-->Three<!--/n--> of These Already Run Their <span class="highlight">Own AI Chat Agent</span></h2>
           <p class="fade-up" style="max-width:46rem;margin:1rem auto 0;color:var(--muted);text-align:center;line-height:1.75;">
             Not a generic bot bolted on at the end. Each agent is trained on that specific business, so it knows the
             services, the prices and the questions customers actually ask. Open one and put it to the test.</p>
@@ -526,17 +528,17 @@
               </span>
               <span class="ag-go">Try asking Sofia <span class="ag-arrow" aria-hidden="true">&rarr;</span></span>
             </a>
-            <a class="ag-card fade-up" href="https://mockexams.anystudents.com" target="_blank" rel="noopener">
+            <a class="ag-card fade-up" href="https://mockexams.anystudents.com/#ask-ama" target="_blank" rel="noopener">
               <span class="ag-bar" aria-hidden="true"><i></i><i></i><i></i><span class="ag-url">mockexams.anystudents.com</span></span>
-              <span class="ag-live"><span class="pf-pulse"></span>Site live</span>
+              <span class="ag-live"><span class="pf-pulse"></span>Agent live</span>
               <span class="ag-name">MockExams</span>
               <span class="ag-niche">Exam practice</span>
-              <span class="ag-chat ag-points">
-                <span class="ag-point">Fresh papers for every subject</span>
-                <span class="ag-point">Marking schemes straight away</span>
-                <span class="ag-point">First exam free, no card needed</span>
+              <span class="ag-chat">
+                <span class="ag-prompt">Ask: how do I generate a BECE maths paper?</span>
+                <span class="ag-reply" aria-hidden="true"><span class="ag-avatar">A</span><span class="ag-typing"><i></i><i></i><i></i></span></span>
+                <span class="ag-who">Ama is online</span>
               </span>
-              <span class="ag-go">Visit MockExams <span class="ag-arrow" aria-hidden="true">&rarr;</span></span>
+              <span class="ag-go">Try asking Ama <span class="ag-arrow" aria-hidden="true">&rarr;</span></span>
             </a>
             <a class="ag-card fade-up" href="https://yourcountant.com/#ask-bookkeeper" target="_blank" rel="noopener">
               <span class="ag-bar" aria-hidden="true"><i></i><i></i><i></i><span class="ag-url">yourcountant.com</span></span>
@@ -551,7 +553,7 @@
               <span class="ag-go">Try asking Mr. Bookkeeper <span class="ag-arrow" aria-hidden="true">&rarr;</span></span>
             </a>
           </div>
-          <p class="ag-caption fade-up">Sofia and Mr. Bookkeeper are AI chat agents, each trained on that business. Visit one
+          <p class="ag-caption fade-up">Sofia, Ama and Mr. Bookkeeper are AI chat agents, each trained on that business. Visit one
             and ask it a question. <a href="website-design#our-work">See all 8 websites and web apps we have built &rarr;</a></p>
         <!-- /BUILD:agent-strip -->
 

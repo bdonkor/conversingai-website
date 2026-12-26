@@ -134,7 +134,7 @@ function renderAgentStrip(items) {
           <div class="ag-grid" id="agent-cards">
 ${cards}
           </div>
-          <p class="ag-caption fade-up">${esc(names.join(' and '))} are AI chat agents, each trained on that business. Visit one
+          <p class="ag-caption fade-up">${esc(names.join(', ').replace(/, ([^,]*)$/, ' and $1'))} are AI chat agents, each trained on that business. Visit one
             and ask it a question. <a href="website-design#our-work">See all ${portfolio.items.length} websites and web apps we have built &rarr;</a></p>
 `;
 }
