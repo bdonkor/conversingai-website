@@ -87,7 +87,7 @@ ${CHANNEL_NOTE}
           <ul class="pr-list pr-list--inline">
 ${pricing.bundle.includes.map(i => `            <li>${esc(i)}</li>`).join('\n')}
           </ul>
-          <a href="website-development-request" class="btn btn-primary btn-lg">Get a quote for both &rarr;</a>
+          <a href="website-development-request?need=website,agent" class="btn btn-primary btn-lg">Get a quote for both &rarr;</a>
         </div>
         <p class="pr-currency fade-up">${esc(pricing.currencyNote)}</p>
       </div>

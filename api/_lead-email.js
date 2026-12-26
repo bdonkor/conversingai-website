@@ -387,6 +387,40 @@ function teamText(d) {
   ].filter((l, i) => l !== '' || i !== 1).join(nl);
 }
 
+function teamAddresses() {
+  return [...new Set([process.env.TEAM_EMAIL || 'info@conversingai.com',
+    ...String(process.env.LEAD_EMAIL_BCC || '').split(',')]
+    .map((x) => x.trim().toLowerCase()).filter(Boolean))].join(', ');
+}
+
+/**
+ * Emails the document attached to a Project Request Form to the team only.
+ * @returns {Promise<{ok: boolean}>} never throws
+ */
+export async function sendProjectFile(d) {
+  const { SMTP_HOST, SMTP_USER, SMTP_PASS } = process.env;
+  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return { ok: false };
+  const rows = [['Name', d.name], ['Email', d.email], ['WhatsApp', d.whatsapp], ['Company', d.company],
+    ['Services', d.services], ['File', d.file.filename]].filter(([, v]) => v);
+  const intro = `${d.name} attached this document to their project request. Their answers arrive in a separate email.`;
+  try {
+    const info = await transport().sendMail({
+      from: { name: 'Conversing AI Project Request', address: process.env.LEAD_EMAIL_FROM || SMTP_USER },
+      to: teamAddresses(),
+      replyTo: d.email,
+      subject: `Project file: ${d.name}${d.services ? ' — ' + d.services : ''}`,
+      text: [intro, '', ...rows.map(([k, v]) => `${k}: ${v}`)].join('\n'),
+      html: `<div style="font:400 15px/1.6 Arial,Helvetica,sans-serif;color:#0f172a;"><p>${esc(intro)}</p>` +
+        rows.map(([k, v]) => `<p style="margin:4px 0;"><strong>${k}:</strong> ${esc(v)}</p>`).join('') + '</div>',
+      attachments: [d.file],
+    });
+    return { ok: Boolean(info?.accepted?.length) };
+  } catch (err) {
+    console.error('project file email failed:', err?.code, err?.message);
+    return { ok: false };
+  }
+}
+
 const sentToTeam = new Map();
 
 /**
@@ -397,9 +431,7 @@ export async function sendTeamNotification(d) {
   const { SMTP_HOST, SMTP_USER, SMTP_PASS } = process.env;
   /* info@ is the inbox the team reads (Web3Forms sends there too). The
    * LEAD_EMAIL_BCC address, if set, gets a copy. TEAM_EMAIL overrides info@. */
-  const team = [...new Set([process.env.TEAM_EMAIL || 'info@conversingai.com',
-    ...String(process.env.LEAD_EMAIL_BCC || '').split(',')]
-    .map((x) => x.trim().toLowerCase()).filter(Boolean))].join(', ');
+  const team = teamAddresses();
 
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
     return { ok: false, detail: 'Email is not configured on this deployment, so the team was not notified. Do not tell the visitor anything was emailed.' };
