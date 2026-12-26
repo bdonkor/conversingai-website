@@ -347,3 +347,6 @@
   .uc-link { display: inline-flex; align-items: center; padding: 0.25rem 0; min-height: 1.5rem; }
   .footer-social-link, [data-social] { display: inline-flex; align-items: center; min-height: 1.5rem; }
 }
+
+/* desktop: the industry chat example and its footnote, evenly scaled down */
+@media (min-width: 901px) { .uc-panels, .uc-more { zoom: 0.86; } }
