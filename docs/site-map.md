@@ -38,7 +38,6 @@ Served URLs assume Vercel `cleanUrls: true` and `trailingSlash: false`, so `abou
 | `index.html` | `/` | AI Automation & Web Development That Grow Your Business 24 (76) | Conversing AI builds AI automation and high-performance websites that  (191) | / | AI Automation & Web Development That Grow Your Business 24/7 |
 | `live-training.html` | `/live-training` | Live 1-on-1 Training — Conversing AI (36) | Live 1-on-1 AI Training — Personal coaching for AI Chat Agents and Web (84) | /live-training.html ⚠️ | Live 1-on-1 Training Session |
 | `order-receptionist.html` | `/order-receptionist` | Order AI Receptionist — Conversing AI (37) | Order your AI Receptionist - Configure your autonomous front-desk work (95) | /order-receptionist.html ⚠️ | Deploy Your AI Receptionist |
-| `order.html` | `/order` | Order Services — Conversing AI (30) | Place your order for Conversing AI services. Secure your package today (106) | /order.html ⚠️ | Complete Your Order |
 | `payment.html` | `/payment` | Secure Checkout — Conversing AI (31) | Secure Checkout — Conversing AI. (32) | /payment.html ⚠️ | — |
 | `privacy.html` | `/privacy` | Privacy Policy — Conversing AI (30) | Privacy Policy — Learn how Conversing AI collects, uses, and protects  (96) | /privacy.html ⚠️ | Privacy Policy |
 | `refund.html` | `/refund` | Refund Policy — Conversing AI (29) | Refund Policy — Learn about our refund and cancellation policies for C (92) | /refund.html ⚠️ | Refund Policy |
@@ -95,7 +94,6 @@ Served URLs assume Vercel `cleanUrls: true` and `trailingSlash: false`, so `abou
 | `index.html` | 9 |
 | `live-training.html` | 9 |
 | `order-receptionist.html` | 9 |
-| `order.html` | 9 |
 | `privacy.html` | 9 |
 | `refund.html` | 9 |
 | `social-media-growth.html` | 9 |

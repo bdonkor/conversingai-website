@@ -7,6 +7,16 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/order",
+      "destination": "/website-development-request",
+      "permanent": true
+    },
+    {
+      "source": "/order/",
+      "destination": "/website-development-request",
+      "permanent": true
+    },
+    {
       "source": "/ai-solutions",
       "destination": "/#offers",
       "permanent": true
