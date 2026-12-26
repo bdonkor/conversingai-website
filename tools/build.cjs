@@ -93,11 +93,28 @@ ${items.map(i => card(i)).join('\n')}
 }
 
 /* ------------------------------------------------- "see it working" strip */
+/* a live site with no public agent: what it does, and a plain link */
+function visitCard(i, host) {
+  return `            <a class="ag-card fade-up" href="${esc(i.url)}" target="_blank" rel="noopener">
+              <span class="ag-bar" aria-hidden="true"><i></i><i></i><i></i><span class="ag-url">${esc(host(i.url))}</span></span>
+              <span class="ag-live"><span class="pf-pulse"></span>Site live</span>
+              <span class="ag-name">${esc(i.name)}</span>
+              <span class="ag-niche">${esc(i.niche)}</span>
+              <span class="ag-chat ag-points">
+${i.stripPoints.map(t => `                <span class="ag-point">${esc(t)}</span>`).join('\n')}
+              </span>
+              <span class="ag-go">Visit ${esc(i.name)} <span class="ag-arrow" aria-hidden="true">&rarr;</span></span>
+            </a>`;
+}
+
 function renderAgentStrip(items) {
-  const agents = items.filter(i => i.hasAiAgent);
+  /* Sites with stripPoints are shown beside the agents, without any chat claims. */
+  const shown = items.filter(i => i.hasAiAgent || i.stripPoints);
+  const names = shown.filter(i => i.hasAiAgent && i.agentName).map(i => i.agentName);
   const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
   const initials = n => n.replace(/\./g, '').split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  const cards = agents.map(i => {
+  const cards = shown.map(i => {
+    if (!i.hasAiAgent) return visitCard(i, host);
     const agent = i.agentName || '';
     return `            <a class="ag-card fade-up" href="${esc(i.agentUrl || i.url)}" target="_blank" rel="noopener">
               <span class="ag-bar" aria-hidden="true"><i></i><i></i><i></i><span class="ag-url">${esc(host(i.url))}</span></span>
@@ -117,7 +134,7 @@ function renderAgentStrip(items) {
           <div class="ag-grid" id="agent-cards">
 ${cards}
           </div>
-          <p class="ag-caption fade-up">Each of these runs its own AI chat agent, trained on that business. Visit one
+          <p class="ag-caption fade-up">${esc(names.join(' and '))} are AI chat agents, each trained on that business. Visit one
             and ask it a question. <a href="website-design#our-work">See all ${portfolio.items.length} websites and web apps we have built &rarr;</a></p>
 `;
 }

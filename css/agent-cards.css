@@ -196,6 +196,31 @@
 }
 #agent-cards .ag-who { padding-left: 2.5rem; color: #6b6b76; font-size: 0.74rem; font-weight: 500; }
 
+/* ---------- a live site without an agent: three short points instead of a chat */
+#agent-cards .ag-points { flex: 1; justify-content: center; }
+#agent-cards .ag-point {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #1c1c26;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+#agent-cards .ag-point::before {
+  content: '\2713';
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: linear-gradient(150deg, var(--ag-top), var(--ag-bottom));
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
 /* ---------- button pinned to the foot */
 #agent-cards .ag-go {
   margin-top: auto;
