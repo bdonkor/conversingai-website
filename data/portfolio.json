@@ -17,7 +17,7 @@
       "id": "anystudents",
       "name": "AnyStudents",
       "url": "https://anystudents.com",
-      "agentUrl": "https://anystudents.com/sofia-students-advisor",
+      "agentUrl": "https://anystudents.com/#ask-sofia",
       "displayUrl": "anystudents.com",
       "category": "website",
       "niche": "AI learning platform",
@@ -49,7 +49,7 @@
         "First exam free, with no card required to start."
       ],
       "screenshot": "images/portfolio/mockexams.webp",
-      "hasAiAgent": true,
+      "hasAiAgent": false,
       "agentName": "Ama",
       "agentPrompt": "Ask: how do I generate a BECE maths paper?",
       "agentName": "Ama"
