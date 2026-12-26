@@ -349,7 +349,13 @@
 }
 
 /* desktop: the industry chat example and its footnote, evenly scaled down */
-@media (min-width: 901px) { .uc-panels, .uc-more { zoom: 0.86; } }
+@media (min-width: 901px) {
+  .uc-panels, .uc-more { zoom: 0.8; }
+  .uc-panels { max-width: 41rem; }
+  .uc-panels .uc-panel { padding: 1.35rem 1.5rem 1.3rem; }
+  .uc-panels .uc-panel .uc-pain { margin-bottom: 0.85rem; }
+  .uc-panels .uc-panel .chat { min-height: 0; margin-bottom: 0.9rem; }
+}
 
 /* chat messages take the colour of their tab */
 .uc-panels .uc-panel[data-uc="service"] { --msg: #1d4ed8; }
