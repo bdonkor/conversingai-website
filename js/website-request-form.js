@@ -48,7 +48,7 @@
       if (from.host === location.host) {
         if (/receptionist/.test(from.pathname)) want = ['receptionist'];
         else if (/ai-chat|chatbot/.test(from.pathname)) want = ['agent'];
-        else if (/ai-solutions|processes-to-automate/.test(from.pathname)) want = ['automation'];
+        else if (/processes-to-automate/.test(from.pathname)) want = ['automation'];
         else if (/website-design|website-losing/.test(from.pathname)) want = ['website'];
       }
     }

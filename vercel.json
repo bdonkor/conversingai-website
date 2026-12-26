@@ -7,6 +7,16 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/ai-solutions",
+      "destination": "/#offers",
+      "permanent": true
+    },
+    {
+      "source": "/ai-solutions/",
+      "destination": "/#offers",
+      "permanent": true
+    },
+    {
       "source": "/about-us",
       "destination": "/about",
       "permanent": true
@@ -283,12 +293,12 @@
     },
     {
       "source": "/agricexpert",
-      "destination": "/ai-solutions",
+      "destination": "/#offers",
       "permanent": true
     },
     {
       "source": "/agricexpert/",
-      "destination": "/ai-solutions",
+      "destination": "/#offers",
       "permanent": true
     },
     {
@@ -303,12 +313,12 @@
     },
     {
       "source": "/services",
-      "destination": "/ai-solutions",
+      "destination": "/#offers",
       "permanent": true
     },
     {
       "source": "/services/",
-      "destination": "/ai-solutions",
+      "destination": "/#offers",
       "permanent": true
     },
     {
