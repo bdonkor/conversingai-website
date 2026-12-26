@@ -7,6 +7,16 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/social-media-growth",
+      "destination": "/#offers",
+      "permanent": true
+    },
+    {
+      "source": "/social-media-growth/",
+      "destination": "/#offers",
+      "permanent": true
+    },
+    {
       "source": "/order",
       "destination": "/website-development-request",
       "permanent": true

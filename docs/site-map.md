@@ -41,7 +41,6 @@ Served URLs assume Vercel `cleanUrls: true` and `trailingSlash: false`, so `abou
 | `payment.html` | `/payment` | Secure Checkout — Conversing AI (31) | Secure Checkout — Conversing AI. (32) | /payment.html ⚠️ | — |
 | `privacy.html` | `/privacy` | Privacy Policy — Conversing AI (30) | Privacy Policy — Learn how Conversing AI collects, uses, and protects  (96) | /privacy.html ⚠️ | Privacy Policy |
 | `refund.html` | `/refund` | Refund Policy — Conversing AI (29) | Refund Policy — Learn about our refund and cancellation policies for C (92) | /refund.html ⚠️ | Refund Policy |
-| `social-media-growth.html` | `/social-media-growth` | Social Media Growth Pricing — Conversing AI (43) | Social Media Growth Pricing — Simple, transparent pricing for your soc (127) | /social-media-growth.html ⚠️ | Simple, Transparent Pricing |
 | `terms.html` | `/terms` | Terms of Service — Conversing AI (32) | Terms of Service — Learn about the terms and conditions for using Conv (91) | /terms.html ⚠️ | Terms of Service |
 | `website-design.html` | `/website-design` | Website Design & Development — Conversing AI (44) | Website design and development by a team that builds and runs its own  (193) | /website-design | Website Design — Built for Growth |
 | `website-development-request.html` | `/website-development-request` | Website Development Request — Conversing AI (43) | Website Development Request Form — tell us about your project and our  (128) | /website-development-request | Website Development Request Form |
@@ -96,7 +95,6 @@ Served URLs assume Vercel `cleanUrls: true` and `trailingSlash: false`, so `abou
 | `order-receptionist.html` | 9 |
 | `privacy.html` | 9 |
 | `refund.html` | 9 |
-| `social-media-growth.html` | 9 |
 | `terms.html` | 9 |
 | `website-design.html` | 9 |
 | `website-development-request.html` | 9 |

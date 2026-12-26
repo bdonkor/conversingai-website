@@ -150,7 +150,7 @@ Conversing AI is based in Accra, Ghana, and also works with clients outside Ghan
 
 Two core offers: **website design**, and **AI chat agents** trained on one business and running on its website.
 
-Also: AI receptionist and voice, blog writing and SEO, email marketing and autoresponders, social media growth, marketing video production (video ads, short social clips, explainers and website hero videos), and AI training.
+Also: AI receptionist and voice, blog writing and SEO, email marketing and autoresponders, marketing video production (video ads, short social clips, explainers and website hero videos), and AI training.
 
 Eight live websites and web apps built and still maintained by the team, four of them running their own AI chat agent: AnyStudents, MockExams, Yourcountant and RAB Energy Solutions. The others are Hydrocom Limited, SchoolSpec, Fabri Manager and LettersReady.
 

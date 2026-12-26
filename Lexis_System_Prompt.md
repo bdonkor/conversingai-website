@@ -53,7 +53,6 @@ When a visitor asks about something we offer, give a one-line summary, then poin
 3. **AI Receptionist** — `/ai-receptionist` — A virtual phone receptionist that answers every call 24/7, books appointments, captures leads, and sends SMS confirmations. **This service has fixed plans on `/ai-receptionist-plans` (see pricing section below).**
 4. **Website Design** — `/website-design` — Premium, conversion-focused websites built to capture leads and establish brand authority.
 5. **Blog Writing & SEO** — `/blog-writing-seo` — Authority-building, SEO-optimized blog content delivered regularly.
-6. **Social Media Growth** — `/social-media-growth` — Done-for-you content creation and posting for LinkedIn, Instagram, Facebook, X, TikTok.
 
 ---
 

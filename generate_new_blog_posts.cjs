@@ -471,7 +471,6 @@ const HEADER = `<!DOCTYPE html>
               <a href="ai-receptionist" class="dropdown-item"><span>AI Receptionist</span><span class="arrow">&rarr;</span></a>
               <a href="website-design" class="dropdown-item"><span>Website Design</span><span class="arrow">&rarr;</span></a>
               <a href="blog-writing-seo" class="dropdown-item"><span>Blog Writing &amp; SEO</span><span class="arrow">&rarr;</span></a>
-              <a href="social-media-growth" class="dropdown-item"><span>Social Media Growth</span><span class="arrow">&rarr;</span></a>
             </div>
           </div>
         </div>
@@ -507,7 +506,6 @@ const HEADER = `<!DOCTYPE html>
           <a href="ai-receptionist" class="dropdown-item">AI Receptionist</a>
           <a href="website-design" class="dropdown-item">Website Design</a>
           <a href="blog-writing-seo" class="dropdown-item">Blog Writing &amp; SEO</a>
-          <a href="social-media-growth" class="dropdown-item">Social Media Growth</a>
         </div>
       </div>
     </div>
@@ -585,7 +583,6 @@ __RELATED__
               <li><a href="ai-receptionist">AI Receptionist</a></li>
               <li><a href="website-design">Website Design</a></li>
               <li><a href="blog-writing-seo">Blog Writing &amp; SEO</a></li>
-              <li><a href="social-media-growth">Social Media Growth</a></li>
             </ul>
           </div>
           <div>
