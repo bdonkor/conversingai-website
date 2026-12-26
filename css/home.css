@@ -367,3 +367,10 @@
 .uc-panels .uc-panel .chat .chat-in { background: var(--msg) !important; }
 .uc-panels .uc-panel .chat .chat-out, .uc-panels .uc-panel .chat .uc-typing { border-color: var(--msg) !important; }
 .uc-panels .uc-panel .chat .uc-typing span, .uc-panels .uc-panel .chat p.uc-typed::after { background: var(--msg) !important; }
+
+/* homepage sections sit close together, without dead space between them */
+#see-it-working { padding: 1.75rem 0 1.5rem !important; }
+#offers, #offers ~ .section { padding: 1.5rem 0; }
+#offers ~ #use-cases, #offers ~ #faq + .section { padding-bottom: 2.5rem; }   /* a coloured band follows */
+#offers ~ #how-it-works { padding: 2.25rem 0 0.5rem; }              /* follows a coloured band */
+#offers ~ #our-work { padding: 2.25rem 0; }
