@@ -8,8 +8,8 @@
  *
  * When a chat finishes, the next tab opens by itself and its chat plays, round
  * and round. It holds while the section is off screen, while the browser tab is
- * hidden, or while a tab or link is being pointed at or focused, and it stops
- * for good once the visitor picks a tab.
+ * hidden, or while the pointer rests on the chat, a tab or the link, carries on
+ * when the pointer leaves, and stops for good once the visitor picks a tab.
  *
  * The full text stays in the HTML, so search engines and anyone without
  * JavaScript, or with reduced motion turned on, simply see the whole chat. */
@@ -94,18 +94,25 @@
     t.addEventListener('click', function () { if (!moving) picked = true; });
   });
 
+  // phones keep "hover" on after a tap, so only a real pointer counts
+  var mouse = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
+
   function busy() {
     if (document.hidden) return true;
     var r = root.getBoundingClientRect();
     var shown = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
     if (shown < Math.min(r.height, window.innerHeight) * 0.35) return true;
+    if (mouse && root.matches(':hover')) return true;   // someone is reading
     return !!document.querySelector('.uc-tab:hover, .uc-tab:focus-visible, .uc-link:hover, .uc-link:focus-visible');
   }
 
   async function next(id) {
     if (tabs.length < 2) return;
     await wait(READ_MS);
-    while (id === run && !picked && busy()) await wait(600);
+    while (id === run && !picked && busy()) {
+      while (id === run && !picked && busy()) await wait(200);
+      await wait(1000);   // a short breath after the pointer leaves
+    }
     if (id !== run || picked) return;
     var i = tabs.findIndex(function (t) { return t.classList.contains('is-active'); });
     moving = true;
