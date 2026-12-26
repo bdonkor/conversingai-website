@@ -99,7 +99,7 @@ function renderAgentStrip(items) {
   const initials = n => n.replace(/\./g, '').split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
   const cards = agents.map(i => {
     const agent = i.agentName || '';
-    return `            <a class="ag-card fade-up" href="${esc(i.url)}" target="_blank" rel="noopener">
+    return `            <a class="ag-card fade-up" href="${esc(i.agentUrl || i.url)}" target="_blank" rel="noopener">
               <span class="ag-bar" aria-hidden="true"><i></i><i></i><i></i><span class="ag-url">${esc(host(i.url))}</span></span>
               <span class="ag-live"><span class="pf-pulse"></span>Agent live</span>
               <span class="ag-name">${esc(i.name)}</span>
@@ -109,7 +109,7 @@ function renderAgentStrip(items) {
                 <span class="ag-reply" aria-hidden="true"><span class="ag-avatar">${esc(initials(agent || i.name))}</span><span class="ag-typing"><i></i><i></i><i></i></span></span>
                 ${agent ? `<span class="ag-who">${esc(agent)} is online</span>` : ''}
               </span>
-              <span class="ag-go">Open and ask${agent ? ' ' + esc(agent) : ''} <span class="ag-arrow" aria-hidden="true">&rarr;</span></span>
+              <span class="ag-go">${agent ? 'Try asking ' + esc(agent) : 'Try asking a question'} <span class="ag-arrow" aria-hidden="true">&rarr;</span></span>
             </a>`;
   }).join('\n');
 
