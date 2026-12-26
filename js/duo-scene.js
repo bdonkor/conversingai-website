@@ -23,17 +23,21 @@
   function msg(k, v) { root.querySelector('[data-m="' + k + '"]').hidden = !v; }
   function lit(k) { var li = root.querySelector('[data-b="' + k + '"]'); if (li) li.classList.add('lit'); }
   function type(el, text) { return function (p) { el.textContent = text.slice(0, Math.round(text.length * p)); }; }
+  /* screen pixels per scene pixel: below 1 where the CSS zooms the scene down */
+  function unit(s) { return s.width / parseFloat(getComputedStyle(stage).width) || 1; }
   function point(sel, dx, dy) {
-    var s = stage.getBoundingClientRect(), r = $(sel).getBoundingClientRect();
-    cursor.style.transform = 'translate(' + (r.left - s.left + r.width * dx) + 'px,' + (r.top - s.top + r.height * dy) + 'px)';
+    var s = stage.getBoundingClientRect(), r = $(sel).getBoundingClientRect(), k = unit(s);
+    cursor.style.transform = 'translate(' + (r.left - s.left + r.width * dx) / k + 'px,' + (r.top - s.top + r.height * dy) / k + 'px)';
   }
   function wire() {
-    var s = stage.getBoundingClientRect(), b = $('.duo-browser').getBoundingClientRect(), p = phone.getBoundingClientRect(), x1, y1, x2, y2;
+    var s = stage.getBoundingClientRect(), b = $('.duo-browser').getBoundingClientRect(), p = phone.getBoundingClientRect(), k = unit(s), x1, y1, x2, y2;
     if (p.top > b.bottom - 5) {
       x1 = b.left - s.left + b.width * 0.32; y1 = b.bottom - s.top; x2 = x1; y2 = p.top - s.top;
+      x1 /= k; y1 /= k; x2 /= k; y2 /= k;
       path.setAttribute('d', 'M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2);
     } else {
       x1 = b.right - s.left; y1 = b.top - s.top + b.height * 0.72; x2 = p.left - s.left; y2 = p.top - s.top + p.height * 0.42;
+      x1 /= k; y1 /= k; x2 /= k; y2 /= k;
       var m = (x1 + x2) / 2;
       path.setAttribute('d', 'M' + x1 + ' ' + y1 + 'C' + m + ' ' + y1 + ' ' + m + ' ' + y2 + ' ' + x2 + ' ' + y2);
     }

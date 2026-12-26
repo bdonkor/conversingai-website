@@ -260,7 +260,8 @@
 /* desktop: a compact scene, everything scaled together */
 @media (min-width: 901px) {
   .duo-tabs { max-width: 34rem; }
-  .duo-stage { height: 28.5rem; }
+  /* zoom shrinks the whole scene evenly; js/duo-scene.js allows for it in unit() */
+  .duo-stage { height: 28.5rem; max-width: 56rem; margin-inline: auto; zoom: 0.86; }
   .duo-say { height: 3.9rem; }
   .duo-clock { font-size: 1.2rem; min-width: 5.8rem; }
   .duo-line { font-size: 1rem; }
