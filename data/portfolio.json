@@ -49,7 +49,7 @@
         "Marking schemes returned instantly, so a student can grade themselves the same evening.",
         "First exam free, with no card required to start."
       ],
-      "screenshot": "images/portfolio/mockexams.webp",
+      "screenshot": "images/portfolio/mockexams-blue.webp",
       "hasAiAgent": true,
       "_agentNote": "Ama went live on 2026-12-26. If she is ever switched off, set hasAiAgent to false and the card shows stripPoints instead.",
       "stripPoints": ["Fresh papers for every subject", "Marking schemes straight away", "First exam free, no card needed"],
