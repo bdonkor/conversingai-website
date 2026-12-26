@@ -350,3 +350,14 @@
 
 /* desktop: the industry chat example and its footnote, evenly scaled down */
 @media (min-width: 901px) { .uc-panels, .uc-more { zoom: 0.86; } }
+
+/* chat messages take the colour of their tab */
+.uc-panels .uc-panel[data-uc="service"] { --msg: #1d4ed8; }
+.uc-panels .uc-panel[data-uc="ecom"] { --msg: #a14a07; }
+.uc-panels .uc-panel[data-uc="leads"] { --msg: #047857; }
+.uc-panels .uc-panel[data-uc="booking"] { --msg: #0e7490; }
+.uc-panels .uc-panel[data-uc="property"] { --msg: #6d28d9; }
+.uc-panels .uc-panel[data-uc="school"] { --msg: #be123c; }
+.uc-panels .uc-panel .chat .chat-in { background: var(--msg) !important; }
+.uc-panels .uc-panel .chat .chat-out, .uc-panels .uc-panel .chat .uc-typing { border-color: var(--msg) !important; }
+.uc-panels .uc-panel .chat .uc-typing span, .uc-panels .uc-panel .chat p.uc-typed::after { background: var(--msg) !important; }

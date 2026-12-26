@@ -6,6 +6,11 @@
  * different panel active. The tab switching itself stays in home.js: this
  * only watches for the panel that carries .is-active.
  *
+ * When a chat finishes, the next tab opens by itself and its chat plays, round
+ * and round. It holds while the section is off screen, while the browser tab is
+ * hidden, or while a tab or link is being pointed at or focused, and it stops
+ * for good once the visitor picks a tab.
+ *
  * The full text stays in the HTML, so search engines and anyone without
  * JavaScript, or with reduced motion turned on, simply see the whole chat. */
 (function () {
@@ -76,7 +81,69 @@
       }
       if (id !== run) return;
     }
+    next(id);
   }
+
+  /* ---------------------------------------------- move on to the next tab */
+  var READ_MS = 3500;   // time to read the finished chat before moving on
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.uc-tab'));
+  var picked = false;   // the visitor chose a tab, so stay on it
+  var moving = false;   // true only while this script does the clicking
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { if (!moving) picked = true; });
+  });
+
+  function busy() {
+    if (document.hidden) return true;
+    var r = root.getBoundingClientRect();
+    var shown = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+    if (shown < Math.min(r.height, window.innerHeight) * 0.35) return true;
+    return !!document.querySelector('.uc-tab:hover, .uc-tab:focus-visible, .uc-link:hover, .uc-link:focus-visible');
+  }
+
+  async function next(id) {
+    if (tabs.length < 2) return;
+    await wait(READ_MS);
+    while (id === run && !picked && busy()) await wait(600);
+    if (id !== run || picked) return;
+    var i = tabs.findIndex(function (t) { return t.classList.contains('is-active'); });
+    moving = true;
+    tabs[(i + 1) % tabs.length].click();
+    moving = false;
+  }
+
+  /* Give every chat the room its longest version needs, so the card keeps one
+   * height and the page below does not jump as tabs change by themselves. */
+  function evenHeights() {
+    var sizes = panels.map(function (p) {
+      var c = p.cloneNode(true);
+      var chat = c.querySelector('.chat');
+      c.classList.add('is-active');
+      c.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;box-sizing:border-box;width:' + root.offsetWidth + 'px';
+      chat.classList.remove('is-playing');
+      chat.style.minHeight = '';
+      chat.querySelectorAll('.uc-typing').forEach(function (t) { t.remove(); });
+      chat.querySelectorAll('p[data-full]').forEach(function (b) { b.textContent = b.getAttribute('data-full'); });
+      root.appendChild(c);
+      var size = { all: c.offsetHeight, chat: chat.offsetHeight };
+      c.remove();
+      return size;
+    });
+    var tallest = Math.max.apply(null, sizes.map(function (z) { return z.all; }));
+    panels.forEach(function (p, i) {
+      p.querySelector('.chat').style.minHeight = (sizes[i].chat + tallest - sizes[i].all) + 'px';
+    });
+  }
+  var width = 0;
+  function onSize() {
+    if (root.offsetWidth === width) return;
+    width = root.offsetWidth;
+    evenHeights();
+  }
+  onSize();
+  window.addEventListener('resize', onSize);
+  window.addEventListener('load', evenHeights);
 
   function active() { return root.querySelector('.uc-panel.is-active'); }
 
