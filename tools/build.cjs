@@ -198,7 +198,16 @@ function applyCounts(html, tally, items) {
   });
 }
 
+/* The AI Receptionist plan cards live in ai-receptionist-plans.html; the
+ * service page shows the same ones, so a price is only ever edited once. */
+function receptionistPlans() {
+  const m = /<!-- PLANS:start[^>]*-->([\s\S]*?)<!-- PLANS:end -->/.exec(read('ai-receptionist-plans.html'));
+  if (!m) throw new Error('PLANS markers are missing from ai-receptionist-plans.html');
+  return m[1].trimEnd() + '\n';
+}
+
 const BLOCKS = {
+  'receptionist-plans': () => receptionistPlans(),
   portfolio: renderPortfolio,
   'agent-strip': renderAgentStrip,
   channels: renderChannels,
