@@ -2,7 +2,7 @@
   "_comment": "Pricing shown on /pricing. Every price is a PLACEHOLDER until the owner supplies real numbers. While a tier's price is empty the card shows 'Quoted per project' instead of a number, which matches the site's fixed-written-quote stance and never invents a figure.",
 
   "currency": "GHS",
-  "currencyNote": "Prices shown in Ghana cedis. We also work with clients billing in other currencies.",
+  "currencyNote": "",
 
   "_todo": "TODO(owner): fill in `from` values and the agent plan prices. Leave any you are unsure about empty rather than guessing. See OWNER_INPUTS.md.",
 
@@ -23,7 +23,7 @@
     {
       "name": "Business site",
       "from": "",
-      "featured": true,
+      "featured": false,
       "blurb": "More pages, more structure, and an AI chat agent included.",
       "includes": [
         "Up to 15 pages",
@@ -68,7 +68,7 @@
       "name": "Business agent",
       "setup": "",
       "monthly": "",
-      "featured": true,
+      "featured": false,
       "blurb": "Higher volume, more training, and the analytics to see what customers ask.",
       "includes": [
         "Everything in Starter",

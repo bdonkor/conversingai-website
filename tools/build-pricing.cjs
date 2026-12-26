@@ -52,8 +52,8 @@ const pricingMain = `  <main>
           <h1 class="hero-fade-in" style="animation-delay:0.1s;font-size:clamp(1.9rem,3.6vw,2.75rem);font-weight:800;letter-spacing:-0.02em;line-height:1.2;margin-bottom:1.5rem;color:rgba(255,255,255,0.92);">
             Fixed Written Quotes. <span class="highlight text-glow">No Meter.</span></h1>
           <p class="hero-fade-in" style="animation-delay:0.2s;font-size:1.12rem;color:var(--muted);line-height:1.75;margin-bottom:0;">
-            We price the job, not the hours. You get the number in writing before any work starts, so there is no
-            surprise at the end. The ranges below are a starting point, not a bill.</p>
+            Every business needs something different, so we price each project on its own. Tell us what you need
+            and you'll get a fixed price in writing before any work starts.</p>
         </div>
       </div>
     </section>
@@ -89,7 +89,7 @@ ${pricing.bundle.includes.map(i => `            <li>${esc(i)}</li>`).join('\n')}
           </ul>
           <a href="website-development-request?need=website,agent" class="btn btn-primary btn-lg">Get a quote for both &rarr;</a>
         </div>
-        <p class="pr-currency fade-up">${esc(pricing.currencyNote)}</p>
+${pricing.currencyNote ? `        <p class="pr-currency fade-up">${esc(pricing.currencyNote)}</p>` : ''}
       </div>
     </section>
 

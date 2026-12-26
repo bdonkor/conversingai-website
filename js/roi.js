@@ -58,7 +58,7 @@
         out.summary.textContent =
           'Based on ' + fmt(msgs) + ' messages a month, assuming an agent fully handles ' +
           Math.round(HANDLED * 100) + '% of them and captures ' + Math.round(CAPTURED * 100) +
-          '% of the enquiries you currently miss. Compare that with the monthly plan price.';
+          '% of the enquiries you currently miss. Compare that with the monthly fee in your quote.';
       }
     }
   }
