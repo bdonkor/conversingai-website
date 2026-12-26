@@ -91,14 +91,12 @@ body {
 .nav-link:hover { color: var(--ink); }
 .dropdown-menu-inner {
   border-radius: 1.1rem;
-  border: 1px solid var(--hairline);
+  border: 1px solid #b9d0ff;
   box-shadow: var(--shadow-lg);
-  background: rgba(255, 255, 255, 0.92);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
+  background: linear-gradient(180deg, #e6efff 0%, #cfe0ff 100%);
 }
 .dropdown-item { color: var(--ink); border-radius: 0.7rem; }
-.dropdown-item:hover { background: var(--surface-2); color: var(--accent-ink); }
+.dropdown-item:hover { background: #fff; color: var(--accent-ink); }
 .header-actions .btn-primary {
   border-radius: 980px !important;
   height: 2.25rem;
@@ -111,7 +109,7 @@ body {
 .mobile-toggle span { background: var(--ink); }
 .mobile-menu { top: 4.5rem; background: rgba(251, 251, 253, 0.98); }
 .mobile-menu .nav-link { color: var(--ink); font-size: 1.15rem; font-weight: 600; padding: 0.7rem 0; border-bottom: 1px solid var(--hairline); }
-.mobile-menu .dropdown-menu-inner { background: var(--surface-2); border: 0; box-shadow: none; }
+.mobile-menu .dropdown-menu-inner { background: #e0ebff; border: 0; box-shadow: none; }
 .mobile-menu .dropdown-item { color: var(--ink-2); }
 .mobile-menu .dropdown-item:hover { background: #fff; color: var(--accent-ink); }
 
