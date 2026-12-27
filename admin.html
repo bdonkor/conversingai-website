@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="./css/review-pages.css?v=20261227a">
+  <link rel="stylesheet" href="./css/review-pages.css?v=20261227b">
 </head>
 <body>
   <header class="top">
@@ -34,10 +34,18 @@
 
   <main id="app" class="wide-page" hidden>
     <div class="title-row"><div><h1>Customer reviews</h1><p>Send a link, read what comes back, choose what goes on the homepage.</p></div>
-      <button id="new" class="btn" type="button" aria-expanded="false" aria-controls="invite">+ New review link</button></div>
+      <button id="new" class="btn" type="button" aria-expanded="false" aria-controls="invite">+ Personal link</button></div>
+
+    <section class="panel ready">
+      <h2>Your review link</h2>
+      <p>Send this same link to any client. Their review comes back here for you to approve.</p>
+      <p class="linkbox" id="open-link"></p>
+      <div class="actions"><a id="open-wa" class="btn small" target="_blank" rel="noopener">Send on WhatsApp</a><button id="open-copy" class="btn ghost small" type="button">Copy link</button></div>
+    </section>
 
     <form id="invite" class="panel" hidden novalidate>
-      <h2>Who is the link for?</h2>
+      <h2>Who is the personal link for?</h2>
+      <p>It greets the client by name, fills in their details and works once.</p>
       <div class="two">
         <label class="field"><span>Client name</span><input name="client_name" maxlength="80"></label>
         <label class="field"><span>Business <em>optional</em></span><input name="business" maxlength="100"></label>
@@ -62,6 +70,6 @@
     <div id="list" class="list"></div>
   </main>
   <p id="toast" role="status" aria-live="polite"></p>
-  <script src="./js/admin-reviews.js?v=20261227a" defer></script>
+  <script src="./js/admin-reviews.js?v=20261227b" defer></script>
 </body>
 </html>

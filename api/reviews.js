@@ -3,10 +3,12 @@
  *   GET                 approved reviews, for the homepage
  *   GET  ?photo=<id>    photo of an approved review
  *   GET  ?token=<t>     what a review link is for, so the form can greet the client
- *   POST                a client sends their review, once per link
+ *   POST                a client sends their review: once per personal link, or
+ *                       without a token from the open link, /review
  *
  * Nothing sent here appears on the site until someone approves it in /admin.
  */
+import crypto from 'node:crypto';
 import { sql, json, isUuid, clean, cleanUrl, sameSite, siteUrl, rateLimited, photoResponse } from './_reviews-shared.js';
 import { sendSimpleEmail } from './_lead-email.js';
 
@@ -65,7 +67,9 @@ export async function POST(request) {
     role: clean(d.role, 80), business: clean(d.business, 100), website: cleanUrl(d.website),
   };
   const photo = readPhoto(d.photo);
-  if (!isToken(d.token)) return json(404, { ok: false, error: 'not_found' });
+  const open = d.token === '' || d.token == null;
+  if (open && d.leave_blank) return json(200, { ok: true });   // hidden field, only bots fill it in
+  if (!open && !isToken(d.token)) return json(404, { ok: false, error: 'not_found' });
   if (!Number.isInteger(r.rating) || r.rating < 1 || r.rating > 5) return json(400, { ok: false, error: 'rating' });
   if (r.body.length < 20) return json(400, { ok: false, error: 'body' });
   if (!r.name) return json(400, { ok: false, error: 'name' });
@@ -74,13 +78,26 @@ export async function POST(request) {
   if (photo === false) return json(400, { ok: false, error: 'photo' });
 
   try {
-    /* "status = 'sent'" makes this once only, even if the button is tapped twice. */
-    const [row] = await sql`update reviews set status = 'new', rating = ${r.rating}, body = ${r.body}, name = ${r.name},
-        role = ${r.role}, business = ${r.business}, website = ${r.website},
-        photo = decode(${photo ? photo.data : null}, 'base64'), photo_type = ${photo ? photo.type : null},
-        consent_at = now(), submitted_at = now()
-      where token = ${d.token} and status = 'sent' returning id`;
-    if (!row) return json(409, { ok: false, error: 'used' });
+    if (open) {
+      /* Anyone can reach this form, so cap a flood; the same text twice is a repeat tap. */
+      const [seen] = await sql`select count(*)::int as n, coalesce(bool_or(body = ${r.body} and name = ${r.name}), false) as repeat
+        from reviews where open_link and submitted_at > now() - interval '1 day'`;
+      if (seen.repeat) return json(200, { ok: true });
+      if (seen.n >= 40) return json(429, { ok: false, error: 'rate_limited' });
+      await sql`insert into reviews (token, open_link, status, client_name, business, website, work, name, role, rating, body,
+          photo, photo_type, consent_at, submitted_at)
+        values (${crypto.randomBytes(18).toString('base64url')}, true, 'new', ${r.name}, ${r.business}, ${r.website},
+          ${clean(d.work, 80)}, ${r.name}, ${r.role}, ${r.rating}, ${r.body},
+          decode(${photo ? photo.data : null}, 'base64'), ${photo ? photo.type : null}, now(), now())`;
+    } else {
+      /* "status = 'sent'" makes this once only, even if the button is tapped twice. */
+      const [row] = await sql`update reviews set status = 'new', rating = ${r.rating}, body = ${r.body}, name = ${r.name},
+          role = ${r.role}, business = ${r.business}, website = ${r.website},
+          photo = decode(${photo ? photo.data : null}, 'base64'), photo_type = ${photo ? photo.type : null},
+          consent_at = now(), submitted_at = now()
+        where token = ${d.token} and status = 'sent' returning id`;
+      if (!row) return json(409, { ok: false, error: 'used' });
+    }
   } catch (err) {
     console.error('review save failed:', err?.message);
     return json(500, { ok: false, error: 'server' });

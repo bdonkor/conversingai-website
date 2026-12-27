@@ -62,6 +62,9 @@ input::file-selector-button { margin-right: 0.8rem; min-height: 2.75rem; padding
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
 /* admin */
+.ready { margin-bottom: 1.5rem; background: #eef3ff; }
+.ready h2 + p, #invite h2 + p { margin-top: 0.35rem; }
+.ready .linkbox { background: #fff; font-size: 1.05rem; font-weight: 700; }
 .title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
 .title-row p { margin-top: 0.35rem; }
 #invite { margin-bottom: 1.5rem; background: #eef3ff; }

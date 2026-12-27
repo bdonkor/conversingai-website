@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="./css/review-pages.css?v=20261227a">
+  <link rel="stylesheet" href="./css/review-pages.css?v=20261227b">
 </head>
 <body>
   <header class="top">
@@ -36,6 +36,7 @@
         <label class="field"><span>Job title <em>optional</em></span><input name="role" maxlength="80" autocomplete="organization-title" placeholder="Managing Director"></label>
         <label class="field"><span>Business <em>optional</em></span><input name="business" maxlength="100" autocomplete="organization"></label>
         <label class="field"><span>Website <em>optional</em></span><input name="website" maxlength="200" inputmode="url" autocomplete="url" placeholder="example.com"></label>
+        <label class="field" id="work-field" hidden><span>What we did for you <em>optional</em></span><input name="work" maxlength="80" placeholder="Website and AI agent"></label>
       </div>
 
       <div class="field"><span id="photo-label">Photo or logo <em>optional</em></span>
@@ -44,11 +45,12 @@
 
       <label class="check"><input type="checkbox" name="consent"><span>This is my honest opinion, and Conversing AI may show it on its website with my name, job title, business and photo.</span></label>
 
+      <label class="sr" aria-hidden="true">Leave this empty<input name="leave_blank" tabindex="-1" autocomplete="off"></label>
       <p id="error" class="error" role="alert" hidden></p>
       <button class="btn wide" type="submit">Send my review</button>
       <p class="fine">We read every review before it appears. To change or remove yours later, email info@conversingai.com.</p>
     </form>
   </main>
-  <script src="./js/review-form.js?v=20261227a" defer></script>
+  <script src="./js/review-form.js?v=20261227b" defer></script>
 </body>
 </html>

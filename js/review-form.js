@@ -1,4 +1,4 @@
-/* /review?t=<token>: the form a client fills in. Server: api/reviews.js */
+/* /review: the form a client fills in. Open to any client, or personal with ?t=<token>. Server: api/reviews.js */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -17,7 +17,11 @@
   }
   const thanks = () => say('Thank you!', 'We have your review, and we really appreciate the time you took to write it.', true);
 
-  fetch('/api/reviews?token=' + encodeURIComponent(token), { cache: 'no-store' })
+  if (!token) {                       // the open link we send to everyone
+    $('work-field').hidden = false;
+    $('state').hidden = true;
+    form.hidden = false;
+  } else fetch('/api/reviews?token=' + encodeURIComponent(token), { cache: 'no-store' })
     .then((r) => r.json().then((d) => ({ status: r.status, d })))
     .then(({ status, d }) => {
       if (status === 404) return say('This link does not work', 'It may have been cut off when it was copied. Please ask us for a new one at info@conversingai.com.', true);
@@ -103,7 +107,7 @@
       const r = await fetch('/api/reviews', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token, rating, body: f.body.value, name: f.name.value, role: f.role.value,
-          business: f.business.value, website: f.website.value, consent: true, photo }),
+          business: f.business.value, website: f.website.value, work: f.work.value, leave_blank: f.leave_blank.value, consent: true, photo }),
       });
       const d = await r.json();
       if (d.ok || d.error === 'used') return thanks();

@@ -85,7 +85,7 @@
     new: 'Nothing to approve. New reviews appear here, and you also get an email.',
     live: 'No reviews on the homepage yet. The section stays hidden there until you approve one.',
     hidden: 'No hidden reviews.',
-    sent: 'No links waiting. Press “New review link” to ask a client.',
+    sent: 'No links waiting. This tab is for personal links only.',
   };
   const date = (s) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   const linkOf = (r) => `${location.origin}/review?t=${r.token}`;
@@ -141,8 +141,8 @@
       wa.href = whatsapp(r);
       wa.target = '_blank';
       wa.rel = 'noopener';
-      actions.append(wa, button('ghost', 'Copy link', async () => {
-        try { await navigator.clipboard.writeText(linkOf(r)); toast('Link copied'); } catch { toast('Select the link above and copy it'); }
+      actions.append(wa, button('ghost', 'Copy link', () => {
+        copy(linkOf(r));
       }));
       if (r.contact_email) actions.append(button('ghost', 'Send by email', (b) => {
         if (confirm(`Email this link to ${r.contact_email}?`)) act(b, r, 'email', 'Email sent');
@@ -189,7 +189,18 @@
     draw();
   }
 
-  /* ---------------------------------------------------------- new link */
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); toast('Link copied'); } catch { toast('Select the link above and copy it'); }
+  }
+
+  /* -------------------------------------------- the open link, for anyone */
+  const openLink = location.origin + '/review';
+  $('open-link').textContent = openLink;
+  $('open-copy').onclick = () => copy(openLink);
+  $('open-wa').href = 'https://wa.me/?text=' + encodeURIComponent('Hello, thank you for working with Conversing AI. ' +
+    `Could you leave us a short, honest review? It takes about two minutes: ${openLink}`);
+
+  /* ------------------------------------------------------ personal link */
   function toggleInvite(open) {
     $('invite').hidden = !open;
     $('new').setAttribute('aria-expanded', String(open));
