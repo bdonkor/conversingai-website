@@ -421,6 +421,45 @@ export async function sendProjectFile(d) {
   }
 }
 
+/**
+ * One plain branded email: sign-in codes, review invitations, review alerts.
+ * `to` left out means the team. Every value is escaped here.
+ * @returns {Promise<{ok: boolean}>} never throws
+ */
+export async function sendSimpleEmail({ to, subject, heading, lines = [], code, button, footer }) {
+  const { SMTP_HOST, SMTP_USER, SMTP_PASS } = process.env;
+  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return { ok: false };
+  const font = 'Arial,Helvetica,sans-serif';
+  const html = `<!doctype html>
+<html><body style="margin:0;padding:24px 12px;background:#f1f5f9;">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;">
+  <tr><td style="background:#12224a;padding:22px 24px;">
+    <p style="margin:0;font:800 12px/1 ${font};letter-spacing:.14em;color:#c7d5ff;">CONVERSING AI</p>
+    <h1 style="margin:8px 0 0;font:800 23px/1.3 ${font};color:#ffffff;">${esc(heading)}</h1>
+  </td></tr>
+  <tr><td style="padding:22px 24px 24px;font:400 15px/1.65 ${font};color:#0f172a;">
+    ${lines.map((l) => `<p style="margin:0 0 14px;white-space:pre-wrap;">${esc(l)}</p>`).join('')}
+    ${code ? `<p style="margin:6px 0 14px;font:800 34px/1.2 ${font};letter-spacing:.22em;color:#12224a;">${esc(code)}</p>` : ''}
+    ${button ? `<p style="margin:8px 0 14px;"><a href="${esc(button.url)}" style="display:inline-block;background:#1a4bff;color:#ffffff;font:700 16px/1 ${font};padding:15px 24px;border-radius:8px;text-decoration:none;">${esc(button.label)}</a></p>` : ''}
+    ${footer ? `<p style="margin:14px 0 0;font:400 13px/1.6 ${font};color:#64748b;">${esc(footer)}</p>` : ''}
+  </td></tr>
+</table></body></html>`;
+  const text = [heading, '', ...lines, code || '', button ? `${button.label}: ${button.url}` : '', footer || '']
+    .filter((l, i) => l || i === 1).join('\n\n');
+  try {
+    const info = await transport().sendMail({
+      from: { name: 'Conversing AI', address: process.env.LEAD_EMAIL_FROM || SMTP_USER },
+      to: to || teamAddresses(),
+      replyTo: process.env.TEAM_EMAIL || 'info@conversingai.com',
+      subject, text, html,
+    });
+    return { ok: Boolean(info?.accepted?.length) };
+  } catch (err) {
+    console.error('simple email failed:', err?.code, err?.message);
+    return { ok: false };
+  }
+}
+
 const sentToTeam = new Map();
 
 /**

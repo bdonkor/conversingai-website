@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#12224a">
+  <title>Reviews admin &mdash; Conversing AI</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32.png">
+  <link rel="apple-touch-icon" href="./images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="./css/review-pages.css?v=20261227a">
+</head>
+<body>
+  <header class="top">
+    <a href="./" class="brand"><img src="./images/conversing-ai-logo.webp" alt="" width="335" height="167"><span>Conversing AI</span></a>
+    <button id="logout" class="btn ghost small" type="button" hidden>Sign out</button>
+  </header>
+  <main id="login" class="narrow" hidden>
+    <section class="panel message">
+      <h1>Sign in</h1>
+      <div id="ask"><p>We will email a 6-digit code to the Conversing AI team inbox.</p>
+        <button id="send-code" class="btn wide" type="button">Email me a code</button></div>
+      <form id="code-form" hidden novalidate><p>Check the team inbox, then type the code here. It works for 10 minutes.</p>
+        <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-label="6-digit code">
+        <button class="btn wide" type="submit">Sign in</button>
+        <button id="again" class="link" type="button">Send a new code</button></form>
+      <p id="login-error" class="error" role="alert" hidden></p>
+    </section>
+  </main>
+
+  <main id="app" class="wide-page" hidden>
+    <div class="title-row"><div><h1>Customer reviews</h1><p>Send a link, read what comes back, choose what goes on the homepage.</p></div>
+      <button id="new" class="btn" type="button" aria-expanded="false" aria-controls="invite">+ New review link</button></div>
+
+    <form id="invite" class="panel" hidden novalidate>
+      <h2>Who is the link for?</h2>
+      <div class="two">
+        <label class="field"><span>Client name</span><input name="client_name" maxlength="80"></label>
+        <label class="field"><span>Business <em>optional</em></span><input name="business" maxlength="100"></label>
+        <label class="field"><span>What we built <em>optional</em></span><input name="work" maxlength="80" placeholder="Website and AI agent"></label>
+        <label class="field"><span>Their website <em>optional</em></span><input name="website" maxlength="200" inputmode="url" placeholder="example.com"></label>
+        <label class="field"><span>WhatsApp number <em>optional</em></span><input name="contact_phone" maxlength="30" inputmode="tel" placeholder="024 123 4567"></label>
+        <label class="field"><span>Email <em>optional</em></span><input name="contact_email" maxlength="120" inputmode="email"></label>
+      </div>
+      <fieldset class="pick"><legend>This person is</legend>
+        <label><input type="radio" name="kind" value="client" checked> A client we built for</label>
+        <label><input type="radio" name="kind" value="user"> A user of our own app, such as AnyStudents</label></fieldset>
+      <p id="invite-error" class="error" role="alert" hidden></p>
+      <div class="actions"><button class="btn" type="submit">Create link</button><button id="cancel" class="btn ghost" type="button">Cancel</button></div>
+    </form>
+
+    <nav class="tabs" aria-label="Reviews">
+      <button type="button" data-tab="new">To approve <b></b></button>
+      <button type="button" data-tab="live">On the homepage <b></b></button>
+      <button type="button" data-tab="hidden">Hidden <b></b></button>
+      <button type="button" data-tab="sent">Waiting for reply <b></b></button>
+    </nav>
+    <div id="list" class="list"></div>
+  </main>
+  <p id="toast" role="status" aria-live="polite"></p>
+  <script src="./js/admin-reviews.js?v=20261227a" defer></script>
+</body>
+</html>

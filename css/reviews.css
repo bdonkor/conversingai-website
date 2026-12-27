@@ -1,0 +1,32 @@
+/* Homepage: approved client reviews (js/reviews.js fills this in). */
+#reviews[hidden], .rv-more[hidden], .rv-card[hidden] { display: none; }
+.rv-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; }
+.rv-card { display: flex; flex-direction: column; gap: 0.9rem; grid-column: span 2; padding: 1.5rem; border: 2px solid #12224a; border-radius: 1.25rem; background: #fff; color: #000; }
+/* one review: a single wide card. two: side by side. three or more: one large, two stacked beside it */
+.rv-card:first-child { grid-column: span 6; padding: clamp(1.5rem, 3vw, 2.25rem); background: linear-gradient(155deg, #1b3170 0%, #12224a 65%); color: #fff; }
+.rv-grid[data-count="1"] .rv-card { width: 100%; max-width: 48rem; justify-self: center; }
+.rv-grid[data-count="2"] .rv-card { grid-column: span 3; }
+.rv-grid[data-count="many"] .rv-card:first-child { grid-column: span 3; grid-row: span 2; }
+.rv-grid[data-count="many"] .rv-card:nth-child(2), .rv-grid[data-count="many"] .rv-card:nth-child(3) { grid-column: span 3; }
+/* no gap at the end when only one or two cards are left for the last row */
+.rv-grid[data-count="many"] .rv-card:nth-child(4):last-child { grid-column: span 6; }
+.rv-grid[data-count="many"] .rv-card:nth-child(4):nth-last-child(2), .rv-grid[data-count="many"] .rv-card:nth-child(5):last-child { grid-column: span 3; }
+.rv-stars { display: flex; gap: 0.15rem; }
+.rv-stars svg { width: 1.25rem; height: 1.25rem; fill: #f5a623; }
+.rv-stars svg.off { fill: #c9cfde; }
+.rv-text { margin: 0; color: inherit !important; font-size: 1.05rem; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.rv-card:first-child .rv-text { font-size: clamp(1.15rem, 1.8vw, 1.4rem); line-height: 1.5; font-weight: 500; }
+.rv-who { display: flex; align-items: center; gap: 0.85rem; margin-top: auto; padding-top: 0.4rem; }
+.rv-face { flex: none; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; overflow: hidden; border-radius: 50%; background: #dde6ff; color: #12224a; font-weight: 800; }
+.rv-face img { width: 100%; height: 100%; object-fit: cover; }
+.rv-who div { min-width: 0; overflow-wrap: anywhere; line-height: 1.4; }
+.rv-who strong { display: block; color: inherit; }
+.rv-who small { display: block; font-size: 0.92rem; color: inherit; }
+.rv-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+.rv-tag { padding: 0.3rem 0.7rem; border-radius: 0.5rem; background: #dde6ff; color: #12224a; font-size: 0.85rem; font-weight: 700; }
+.rv-foot a { color: #1a4bff; font-weight: 700; }
+.rv-card:first-child .rv-foot a { color: #fff; text-decoration: underline; text-underline-offset: 0.2em; }
+.rv-more { display: block; margin: 1.5rem auto 0; min-height: 2.9rem; padding: 0 1.4rem; border: 2px solid #12224a; border-radius: 0.7rem; background: transparent; color: #12224a; font: inherit; font-weight: 700; cursor: pointer; }
+.rv-more:hover { background: #12224a; color: #fff; }
+@media (max-width: 1000px) { .rv-card, .rv-grid[data-count="many"] .rv-card:nth-child(n + 4):not(:nth-child(4):last-child) { grid-column: span 3; } }
+@media (max-width: 768px) { .rv-grid { grid-template-columns: minmax(0, 1fr); } .rv-grid .rv-card.rv-card { grid-column: 1; grid-row: auto; } }
