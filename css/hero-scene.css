@@ -45,7 +45,7 @@
 
 /* ----------------------------------------------------- right: the scene */
 .hs { min-width: 0; padding: 1.5rem; border: 2px solid #12224a; border-radius: 1.25rem; }
-.hs-stage { position: relative; container-type: inline-size; }
+.hs-stage { position: relative; container-type: inline-size; padding-top: 1.75rem; }
 .hs-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .hs-svg text { font-family: inherit; letter-spacing: -0.01em; }
 
@@ -67,6 +67,8 @@
 .hs-float { animation: hsFloat 4s ease-in-out infinite; }
 .hs-eyes { transform-box: fill-box; transform-origin: center; animation: hsBlink 4.6s infinite; }
 .hs-pad { animation: hsPad 2s ease-in-out infinite; }
+.hs-wave { transform-box: fill-box; transform-origin: 0% 85%; animation: hsWave 3.6s ease-in-out infinite; }
+@keyframes hsWave { 0%, 48%, 100% { transform: rotate(0); } 12%, 36% { transform: rotate(-16deg); } 24% { transform: rotate(6deg); } }
 @keyframes hsFlow { to { stroke-dashoffset: -20; } }
 @keyframes hsFloat { 50% { transform: translateY(-7px); } }
 @keyframes hsBlink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.12); } }
@@ -118,6 +120,7 @@
 /* small laptops: tighter bubbles and buttons */
 @media (min-width: 961px) and (max-width: 1200px) {
   .hs-card { font-size: 0.85rem; padding: 0.6rem 0.75rem; }
+  .hs-stage { padding-top: 3rem; }
   .hs-ask { max-width: 10rem; top: 11%; }
   .hs-answer { max-width: 12rem; }
   .hero-split .hero-buttons .btn-lg { padding-left: 1.2rem; padding-right: 1.2rem; font-size: 1rem; }
