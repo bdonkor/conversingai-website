@@ -131,7 +131,6 @@
     who.append(av, text);
     if (r.kind === 'user') who.append(el('span', 'tag', 'App user'));
     if (r.work) who.append(el('span', 'tag', r.work));
-    if (r.featured) who.append(el('span', 'tag', 'Large card'));
     box.append(who);
 
     const actions = el('div', 'actions');
@@ -154,7 +153,6 @@
       who.append(stars);
       box.append(el('p', 'quote', r.body));
       if (r.status !== 'live') actions.append(button('', r.status === 'new' ? 'Approve' : 'Put on the homepage', (b) => act(b, r, 'approve', 'Now on the homepage')));
-      if (r.status === 'live' && !r.featured) actions.append(button('', 'Make it the large card', (b) => act(b, r, 'feature', 'This is now the large card')));
       if (r.status !== 'hidden') actions.append(button('ghost', r.status === 'live' ? 'Take off the homepage' : 'Keep hidden', (b) => act(b, r, 'hide', 'Hidden from the homepage')));
     }
     actions.append(button('danger', 'Delete', (b) => {
@@ -171,7 +169,6 @@
       b.setAttribute('aria-current', String(b.dataset.tab === tab));
     });
     const rows = reviews.filter((r) => r.status === tab);
-    if (tab === 'live') rows.sort((a, b) => b.featured - a.featured || new Date(b.approved_at) - new Date(a.approved_at));
     $('list').replaceChildren(...(rows.length ? rows.map(item) : [el('p', 'empty', empty[tab])]));
   }
   document.querySelectorAll('.tabs button').forEach((b) => { b.onclick = () => { tab = b.dataset.tab; draw(); }; });

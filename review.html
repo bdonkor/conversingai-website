@@ -12,7 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="./css/review-pages.css?v=20261227d">
+  <link rel="stylesheet" href="./css/review-pages.css?v=20261227e">
+  <link rel="stylesheet" href="./css/reviews.css?v=20261227b">
 </head>
 <body>
   <header class="top">
@@ -22,6 +23,7 @@
     <section id="state" class="panel message"><h1 id="state-title">Opening your review page&hellip;</h1><p id="state-text"></p><a id="state-link" class="btn" href="./" hidden>Visit our website</a></section>
 
     <form id="form" class="panel" hidden novalidate>
+      <a id="see-reviews" href="#reviews" hidden>See what others say &darr;</a>
       <h1 id="hello">How did we do?</h1>
       <p class="lead" id="intro">Two or three honest sentences are enough.</p>
 
@@ -58,6 +60,13 @@
       <p class="fine">We read every review before it appears. To change or remove yours later, email info@conversingai.com.</p>
     </form>
   </main>
+
+  <section id="reviews" class="said" data-show="all" hidden>
+    <h2>What Our <span class="highlight">Clients Say</span></h2>
+    <div class="rv-grid"></div>
+    <button class="rv-more" type="button" hidden>Show more reviews</button>
+  </section>
+  <script src="./js/reviews.js?v=20261227b" defer></script>
   <script src="./js/review-form.js?v=20261227b" defer></script>
 </body>
 </html>

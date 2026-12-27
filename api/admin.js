@@ -32,7 +32,7 @@ export async function GET(request) {
       return photoResponse(row, 'private, max-age=300');
     }
     const reviews = await sql`select id, token, status, kind, client_name, business, website, work, contact_email,
-        contact_phone, name, role, rating, body, photo is not null as photo, featured, created_at, submitted_at, approved_at
+        contact_phone, name, role, rating, body, photo is not null as photo, created_at, submitted_at, approved_at
       from reviews order by coalesce(submitted_at, created_at) desc limit 500`;
     return json(200, { ok: true, reviews });
   } catch (err) {
@@ -134,11 +134,8 @@ export async function POST(request) {
       rows = await sql`update reviews set status = 'live', approved_at = now()
         where id = ${d.id} and status in ('new', 'hidden') and consent_at is not null returning id`;
     } else if (d.action === 'hide') {
-      rows = await sql`update reviews set status = 'hidden', featured = false
+      rows = await sql`update reviews set status = 'hidden'
         where id = ${d.id} and status in ('new', 'live') returning id`;
-    } else if (d.action === 'feature') {
-      rows = await sql`update reviews set featured = (id = ${d.id})
-        where (id = ${d.id} or featured) and exists (select 1 from reviews where id = ${d.id} and status = 'live') returning id`;
     } else if (d.action === 'delete') {
       rows = await sql`delete from reviews where id = ${d.id} returning id`;
     } else {

@@ -32,9 +32,9 @@ export async function GET(request) {
       if (row.status !== 'sent') return json(200, { ok: true, done: true });
       return json(200, { ok: true, done: false, name: row.client_name, business: row.business, website: row.website, work: row.work });
     }
-    const reviews = await sql`select id, name, role, business, website, work, kind, rating, body, featured,
+    const reviews = await sql`select id, name, role, business, website, work, kind, rating, body,
         photo is not null as photo
-      from reviews where status = 'live' order by featured desc, approved_at desc limit 30`;
+      from reviews where status = 'live' order by submitted_at desc limit 60`;
     return json(200, { ok: true, reviews }, { 'Cache-Control': 'public, max-age=0, s-maxage=20' });
   } catch (err) {
     console.error('reviews GET failed:', err?.message);

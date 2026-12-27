@@ -1,9 +1,10 @@
-/* Homepage reviews. The section stays hidden unless there is one approved in /admin. */
+/* Approved reviews, newest first: the homepage shows the latest four, /review shows them all.
+   The section stays hidden while there is nothing approved in /admin. */
 (function () {
   'use strict';
   const section = document.getElementById('reviews');
   if (!section) return;
-  const FIRST = 6;
+  const first = section.dataset.show === 'all' ? Infinity : 4;
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -21,28 +22,26 @@
     [...stars.children].forEach((s, i) => { if (i >= r.rating) s.classList.add('off'); });
 
     const who = el('div', 'rv-who');
-    const face = el('span', 'rv-face', r.name.charAt(0).toUpperCase());
-    face.setAttribute('aria-hidden', 'true');
     if (r.photo) {
-      const img = el('img');
+      const img = el('img', 'rv-face');
       img.alt = '';
       img.loading = 'lazy';
-      img.width = img.height = 52;
+      img.width = img.height = 38;
       img.src = '/api/reviews?photo=' + r.id;
-      face.replaceChildren(img);
+      who.append(img);
     }
     const id = el('div');
     id.append(el('strong', '', r.name));
     const line = [r.role, r.business].filter(Boolean).join(', ');
     if (line) id.append(el('small', '', line));
-    who.append(face, id);
-    c.append(stars, el('p', 'rv-text', `“${r.body}”`), who);
+    who.append(id);
+    c.append(stars, el('p', 'rv-text short', `“${r.body}”`), who);
 
     const foot = el('div', 'rv-foot');
     if (r.work) foot.append(el('span', 'rv-tag', r.work));
     if (r.kind === 'user') foot.append(el('span', 'rv-tag', 'App user'));
     if (/^https?:\/\//.test(r.website)) {
-      const a = el('a', '', 'Visit their website →');
+      const a = el('a', '', 'Visit website →');
       a.href = r.website;
       a.target = '_blank';
       a.rel = 'noopener nofollow';
@@ -52,18 +51,39 @@
     return c;
   }
 
+  /* Long reviews are cut to five lines, with a button to open them. */
+  function trim(cards) {
+    cards.forEach((c) => {
+      const p = c.querySelector('.rv-text.short');
+      if (!p || !p.clientHeight || c.querySelector('.rv-read') || p.scrollHeight <= p.clientHeight + 2) return;
+      const b = el('button', 'rv-read', 'Read more');
+      b.type = 'button';
+      b.setAttribute('aria-expanded', 'false');
+      b.onclick = () => {
+        const short = p.classList.toggle('short');
+        b.textContent = short ? 'Read more' : 'Read less';
+        b.setAttribute('aria-expanded', String(!short));
+      };
+      p.after(b);
+    });
+  }
+
   fetch('/api/reviews').then((r) => r.json()).then((d) => {
     if (!d.ok || !d.reviews.length) return;
     const cards = d.reviews.map(card);
     const grid = section.querySelector('.rv-grid');
-    grid.dataset.count = cards.length > 2 ? 'many' : cards.length;
-    cards.slice(FIRST).forEach((c) => { c.hidden = true; });
+    grid.dataset.count = cards.length;
+    cards.forEach((c, i) => { c.hidden = i >= first; });
     grid.append(...cards);
     const more = section.querySelector('.rv-more');
-    more.hidden = cards.length <= FIRST;
-    more.onclick = () => { cards.forEach((c) => { c.hidden = false; }); more.hidden = true; };
+    more.hidden = cards.length <= first;
+    more.onclick = () => { cards.forEach((c) => { c.hidden = false; }); more.hidden = true; trim(cards); };
     /* our own app's users are not clients, so do not call them that */
     if (d.reviews.some((r) => r.kind === 'user')) section.querySelector('.highlight').textContent = 'Customers Say';
     section.hidden = false;
+    const jump = document.getElementById('see-reviews');
+    if (jump) jump.hidden = false;
+    trim(cards);
+    if (document.fonts) document.fonts.ready.then(() => trim(cards));
   }).catch(() => {});
 })();

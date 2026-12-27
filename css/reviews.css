@@ -1,32 +1,40 @@
-/* Homepage: approved client reviews (js/reviews.js fills this in). */
+/* Approved client reviews: homepage and under the form on /review (js/reviews.js fills this in).
+   Four small cards in a row, newest first. On phones the row swipes sideways. */
 #reviews[hidden], .rv-more[hidden], .rv-card[hidden] { display: none; }
-.rv-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; }
-.rv-card { display: flex; flex-direction: column; gap: 0.9rem; grid-column: span 2; padding: 1.5rem; border: 2px solid #12224a; border-radius: 1.25rem; background: #fff; color: #000; }
-/* one review: a single wide card. two: side by side. three or more: one large, two stacked beside it */
-.rv-card:first-child { grid-column: span 6; padding: clamp(1.5rem, 3vw, 2.25rem); background: linear-gradient(155deg, #1b3170 0%, #12224a 65%); color: #fff; }
-.rv-grid[data-count="1"] .rv-card { width: 100%; max-width: 48rem; justify-self: center; }
-.rv-grid[data-count="2"] .rv-card { grid-column: span 3; }
-.rv-grid[data-count="many"] .rv-card:first-child { grid-column: span 3; grid-row: span 2; }
-.rv-grid[data-count="many"] .rv-card:nth-child(2), .rv-grid[data-count="many"] .rv-card:nth-child(3) { grid-column: span 3; }
-/* no gap at the end when only one or two cards are left for the last row */
-.rv-grid[data-count="many"] .rv-card:nth-child(4):last-child { grid-column: span 6; }
-.rv-grid[data-count="many"] .rv-card:nth-child(4):nth-last-child(2), .rv-grid[data-count="many"] .rv-card:nth-child(5):last-child { grid-column: span 3; }
-.rv-stars { display: flex; gap: 0.15rem; }
-.rv-stars svg { width: 1.25rem; height: 1.25rem; fill: #f5a623; }
-.rv-stars svg.off { fill: #c9cfde; }
-.rv-text { margin: 0; color: inherit !important; font-size: 1.05rem; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
-.rv-card:first-child .rv-text { font-size: clamp(1.15rem, 1.8vw, 1.4rem); line-height: 1.5; font-weight: 500; }
-.rv-who { display: flex; align-items: center; gap: 0.85rem; margin-top: auto; padding-top: 0.4rem; }
-.rv-face { flex: none; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; overflow: hidden; border-radius: 50%; background: #dde6ff; color: #12224a; font-weight: 800; }
-.rv-face img { width: 100%; height: 100%; object-fit: cover; }
-.rv-who div { min-width: 0; overflow-wrap: anywhere; line-height: 1.4; }
-.rv-who strong { display: block; color: inherit; }
-.rv-who small { display: block; font-size: 0.92rem; color: inherit; }
-.rv-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
-.rv-tag { padding: 0.3rem 0.7rem; border-radius: 0.5rem; background: #dde6ff; color: #12224a; font-size: 0.85rem; font-weight: 700; }
-.rv-foot a { color: #1a4bff; font-weight: 700; }
-.rv-card:first-child .rv-foot a { color: #fff; text-decoration: underline; text-underline-offset: 0.2em; }
-.rv-more { display: block; margin: 1.5rem auto 0; min-height: 2.9rem; padding: 0 1.4rem; border: 2px solid #12224a; border-radius: 0.7rem; background: transparent; color: #12224a; font: inherit; font-weight: 700; cursor: pointer; }
+.rv-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+.rv-card {
+  --t: #e9efff; --l: #b9caff; --c: #1a4bff;
+  position: relative; display: flex; flex-direction: column; gap: 0.55rem;
+  flex: 0 0 calc((100% - 3rem) / 4); min-width: 0; padding: 1.1rem 1.15rem;
+  border: 1.5px solid var(--l); border-radius: 1.1rem; background: var(--t); color: #000;
+  box-shadow: 0 14px 28px -22px rgba(18, 34, 74, 0.6);
+  transition: transform .2s ease;
+}
+.rv-card:hover { transform: translateY(-3px); }
+.rv-card:nth-child(4n + 2) { --t: #fff0e2; --l: #f8cda6; --c: #b4480a; }
+.rv-card:nth-child(4n + 3) { --t: #e2f7ee; --l: #a9e0c9; --c: #047857; }
+.rv-card:nth-child(4n + 4) { --t: #f1eaff; --l: #d3c0fb; --c: #6d28d9; }
+/* one or two reviews: a little wider, so they do not look lost */
+.rv-grid[data-count="1"] .rv-card, .rv-grid[data-count="2"] .rv-card { flex-basis: min(100%, 22rem); }
+.rv-card::after { content: "\201D"; position: absolute; top: 0.45rem; right: 0.9rem; height: 2rem; overflow: hidden; color: var(--c); font: 800 3.4rem/1 Georgia, serif; opacity: 0.28; pointer-events: none; }
+.rv-stars { display: flex; gap: 0.1rem; }
+.rv-stars svg { width: 1.3rem; height: 1.3rem; fill: #ffc400; stroke: #d99a00; stroke-width: 1.3; stroke-linejoin: round; }
+.rv-stars svg.off { fill: #fff; stroke: #b9bfce; }
+.rv-text { margin: 0; color: #000 !important; font-size: 0.95rem; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.rv-text.short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+.rv-read { align-self: flex-start; margin: -0.35rem 0; padding: 0.35rem 0; border: 0; background: none; color: var(--c); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+.rv-who { display: flex; align-items: center; gap: 0.6rem; margin-top: auto; padding-top: 0.3rem; }
+.rv-face { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; object-fit: cover; }
+.rv-who div { min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+.rv-who strong { display: block; color: #000; font-size: 0.95rem; }
+.rv-who small { display: block; color: #000; font-size: 0.83rem; }
+.rv-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; font-size: 0.82rem; font-weight: 700; }
+.rv-tag { padding: 0.2rem 0.55rem; border-radius: 0.45rem; background: #fff; color: var(--c); }
+.rv-foot a { color: var(--c); }
+.rv-more { display: block; margin: 1.25rem auto 0; min-height: 2.75rem; padding: 0 1.3rem; border: 2px solid #12224a; border-radius: 0.7rem; background: transparent; color: #12224a; font: inherit; font-weight: 700; cursor: pointer; }
 .rv-more:hover { background: #12224a; color: #fff; }
-@media (max-width: 1000px) { .rv-card, .rv-grid[data-count="many"] .rv-card:nth-child(n + 4):not(:nth-child(4):last-child) { grid-column: span 3; } }
-@media (max-width: 768px) { .rv-grid { grid-template-columns: minmax(0, 1fr); } .rv-grid .rv-card.rv-card { grid-column: 1; grid-row: auto; } }
+@media (max-width: 960px) {
+  .rv-grid:not([data-count="1"]) { flex-wrap: nowrap; justify-content: flex-start; margin: 0 -1rem; padding: 0.25rem 1rem 1.1rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 1rem; }
+  .rv-grid:not([data-count="1"]) .rv-card { flex: 0 0 min(80%, 18rem); scroll-snap-align: start; }
+}
+@media (prefers-reduced-motion: reduce) { .rv-card { transition: none; } }
