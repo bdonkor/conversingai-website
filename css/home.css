@@ -374,3 +374,21 @@
 #offers ~ #use-cases, #offers ~ #faq + .section { padding-bottom: 2.5rem; }   /* a coloured band follows */
 #offers ~ #how-it-works { padding: 2.25rem 0 0.5rem; }              /* follows a coloured band */
 #offers ~ #our-work { padding: 2.25rem 0; }
+
+/* "Go Ask One" on desktop: heading, cards and footnote fit one laptop screen */
+@media (min-width: 901px) {
+  #see-it-working { padding: 1.1rem 0 1rem !important; scroll-margin-top: 4.5rem; }
+  #see-it-working .section-header { margin-bottom: 1.1rem; }
+  #see-it-working .section-header .badge { margin-bottom: 0.6rem !important; }
+  #see-it-working .section-title { margin: 0; }
+  #see-it-working #agent-cards > .ag-card { padding: 3.2rem 1.35rem 1.2rem; gap: 0.1rem; }
+  #see-it-working #agent-cards .ag-live { position: absolute; top: 3.35rem; right: 1.2rem; padding: 0.22rem 0.6rem; }
+  #see-it-working #agent-cards .ag-name { margin-top: 0; }
+  #see-it-working #agent-cards .ag-chat { flex: 1; margin: 0.75rem 0 0.85rem; padding: 0.75rem 0.8rem 0.6rem; gap: 0.45rem; }
+  #see-it-working #agent-cards .ag-prompt { padding: 0.55rem 0.85rem; }
+  #see-it-working #agent-cards .ag-go { padding: 0.6rem 1rem; }
+  #see-it-working .ag-caption { margin-top: 1rem; max-width: 62rem; font-size: 0.95rem; line-height: 1.55; }
+}
+@media (min-width: 901px) and (max-width: 1150px) {
+  #see-it-working #agent-cards .ag-url { font-size: 0.66rem; transform: none; margin-right: 0.4rem; max-width: 74%; }
+}
