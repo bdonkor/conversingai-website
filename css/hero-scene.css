@@ -146,6 +146,27 @@
   .hs-chip { left: 60%; }
 }
 
+/* short laptop screens (Windows display scaling leaves about 540px of height) */
+@media (min-width: 961px) and (max-height: 640px) {
+  .hero.hero-split { padding-top: 0.75rem !important; }
+  .hero-split .hero-content { row-gap: 0.9rem; }
+  .hero-split .hero-text { gap: 0.6rem; }
+  .hero-split .hero-title { font-size: 2.2rem !important; line-height: 1.05; }
+  .hero-split .hero-subtitle { font-size: 1rem !important; line-height: 1.45 !important; text-wrap: balance; }
+  .hero-split .hero-buttons .btn-lg { padding: 0.6rem 1.2rem; font-size: 1rem; min-height: 0; }
+  .hero-split .hero-note { margin-top: -0.15rem; font-size: 0.9rem; }
+  .hero-split .hero-social-proof { padding-top: 0.5rem; line-height: 1.45; }
+  .hs { padding: 0.75rem 1rem; }
+  .hs-stage { padding-top: 2rem; }
+  .hs-svg { position: relative; left: 2rem; width: 20.5rem; margin: 0 auto; }
+  .hs-card { padding: 0.5rem 0.75rem; font-size: 0.85rem; }
+  .hs-ask { top: 7%; max-width: 14rem; }
+  .hs-answer { max-width: 12rem; }
+  .hs-chip { left: 60%; }
+  .hs-foot { margin-top: 0.25rem; }
+  .hs-caption { min-height: 2.6rem; font-size: 0.9rem; line-height: 1.45; }
+}
+
 /* --------------------------------------------------- tablets and phones */
 @media (max-width: 960px) {
   .hero.hero-split { padding-top: 1.75rem !important; }
