@@ -126,6 +126,26 @@
   .hero-split .hero-buttons .btn-lg { padding-left: 1.2rem; padding-right: 1.2rem; font-size: 1rem; }
 }
 
+/* computers: compact, so the whole hero fits one laptop screen */
+@media (min-width: 961px) {
+  .hero.hero-split { padding-top: 1.25rem !important; }
+  .hero-split .hero-content { row-gap: 1.5rem; }
+  .hero-split .hero-text { gap: 0.85rem; }
+  .hero-split .hero-title { font-size: clamp(2.2rem, 3.4vw, 2.9rem) !important; }
+  .hero-split .hero-subtitle { font-size: 1.1rem !important; line-height: 1.5 !important; }
+  .hero-split .hero-buttons .btn-lg { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+  .hero-split .hero-note { margin-top: -0.3rem; font-size: 0.95rem; }
+  .hero-split .hero-social-proof { padding-top: 0.7rem; }
+  .hs { padding: 1rem 1.25rem; }
+  .hs-foot { margin-top: 0.4rem; }
+}
+@media (min-width: 1201px) {
+  .hs-stage { padding-top: 2.25rem; }
+  .hs-svg { position: relative; left: 2rem; width: 23.5rem; margin: 0 auto; }
+  .hs-ask { top: 7%; }
+  .hs-chip { left: 60%; }
+}
+
 /* --------------------------------------------------- tablets and phones */
 @media (max-width: 960px) {
   .hero.hero-split { padding-top: 1.75rem !important; }
