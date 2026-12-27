@@ -12,6 +12,14 @@
 }
 .hero-split .hero-shots-head, .hero-split .hero-shots { grid-column: 1 / -1; justify-self: center; }
 
+/* the hero ends here: a line across the whole screen, above "Our work" */
+.hero-split .hero-shots-head { position: relative; margin-top: 0; padding-top: 2.5rem; }
+.hero-split .hero-shots-head::before {
+  content: ""; position: absolute; top: 0; left: 50%; width: 100vw; height: 4px;
+  transform: translateX(-50%);
+  background: linear-gradient(to right, #12224a 0%, #1a4bff 30%, #7c3aed 70%, #12224a 100%);
+}
+
 /* ---------------------------------------------------------- left: message */
 .hero-split .hero-text { align-items: flex-start; text-align: left; max-width: none; gap: 1.35rem; }
 .hero-split .hero-text::after { display: none; }
