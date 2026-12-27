@@ -33,7 +33,7 @@
 .hero-split .social-proof-link { color: #1a4bff !important; }
 
 /* ----------------------------------------------------- right: the scene */
-.hs { min-width: 0; }
+.hs { min-width: 0; padding: 1.5rem; border: 2px solid #12224a; border-radius: 1.25rem; }
 .hs-stage { position: relative; container-type: inline-size; }
 .hs-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .hs-svg text { font-family: inherit; letter-spacing: -0.01em; }
@@ -123,6 +123,7 @@
 /* small laptops: tighter bubbles and buttons */
 @media (min-width: 961px) and (max-width: 1200px) {
   .hs-card { font-size: 0.85rem; padding: 0.6rem 0.75rem; }
+  .hs-caption { min-height: 4.5rem; }
   .hs-ask { max-width: 10rem; top: 11%; }
   .hs-answer { max-width: 12rem; }
   .hero-split .hero-buttons .btn-lg { padding-left: 1.2rem; padding-right: 1.2rem; font-size: 1rem; }
@@ -139,8 +140,10 @@
   .hero-split .hero-title { font-size: clamp(2rem, 9.4vw, 2.5rem) !important; }
   .hero-split .hero-buttons { width: 100%; }
   .hero-split .hero-buttons .btn-lg { width: 100%; max-width: none; }
+  .hs { padding: 1rem 0.85rem; }
   .hs-stage { padding-top: 5rem; }
-  .hs-caption { min-height: 6rem; }
+  .hs-foot { gap: 0.6rem; }
+  .hs-caption { min-height: 6.5rem; font-size: 0.85rem; }
   .hs-card { max-width: 11rem; padding: 0.55rem 0.7rem; font-size: 0.82rem; }
   .hs-ask { top: 5rem; max-width: 9rem; }
   .hs-chip { font-size: 0.78rem; top: 34%; }
