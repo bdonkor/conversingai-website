@@ -8,12 +8,12 @@
   "redirects": [
     {
       "source": "/social-media-growth",
-      "destination": "/#offers",
+      "destination": "/ai-chat-voice-agents#offers",
       "permanent": true
     },
     {
       "source": "/social-media-growth/",
-      "destination": "/#offers",
+      "destination": "/ai-chat-voice-agents#offers",
       "permanent": true
     },
     {
@@ -28,12 +28,12 @@
     },
     {
       "source": "/ai-solutions",
-      "destination": "/#offers",
+      "destination": "/ai-chat-voice-agents#offers",
       "permanent": true
     },
     {
       "source": "/ai-solutions/",
-      "destination": "/#offers",
+      "destination": "/ai-chat-voice-agents#offers",
       "permanent": true
     },
     {
@@ -313,12 +313,12 @@
     },
     {
       "source": "/agricexpert",
-      "destination": "/#offers",
+      "destination": "/ai-chat-voice-agents#offers",
       "permanent": true
     },
     {
       "source": "/agricexpert/",
-      "destination": "/#offers",
+      "destination": "/ai-chat-voice-agents#offers",
       "permanent": true
     },
     {
@@ -333,12 +333,12 @@
     },
     {
       "source": "/services",
-      "destination": "/#offers",
+      "destination": "/ai-chat-voice-agents#offers",
       "permanent": true
     },
     {
       "source": "/services/",
-      "destination": "/#offers",
+      "destination": "/ai-chat-voice-agents#offers",
       "permanent": true
     },
     {

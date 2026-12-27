@@ -370,10 +370,10 @@
 
 /* homepage sections sit close together, without dead space between them */
 #see-it-working { padding: 1.75rem 0 1.5rem !important; }
-#offers, #offers ~ .section { padding: 1.5rem 0; }
-#offers ~ #use-cases, #offers ~ #faq + .section { padding-bottom: 2.5rem; }   /* a coloured band follows */
-#offers ~ #how-it-works { padding: 2.25rem 0 0.5rem; }              /* follows a coloured band */
-#offers ~ #our-work { padding: 2.25rem 0; }
+#see-it-working ~ .section { padding: 1.5rem 0; }
+#see-it-working ~ #use-cases, #see-it-working ~ #faq + .section { padding-bottom: 2.5rem; }   /* a coloured band follows */
+#see-it-working ~ #how-it-works { padding: 2.25rem 0 0.5rem; }              /* follows a coloured band */
+#see-it-working ~ #our-work { padding: 2.25rem 0; }
 
 /* "Go Ask One" on desktop: heading, cards and footnote fit one laptop screen */
 @media (min-width: 901px) {
