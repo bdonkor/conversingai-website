@@ -89,3 +89,35 @@ input::file-selector-button { margin-right: 0.8rem; min-height: 2.75rem; padding
 #toast { position: fixed; left: 50%; bottom: 1.5rem; z-index: 5; max-width: calc(100% - 2rem); padding: 0.8rem 1.2rem; border-radius: 0.7rem; background: var(--navy); color: #fff; font-weight: 600; opacity: 0; transform: translate(-50%, 1rem); transition: opacity .2s, transform .2s; pointer-events: none; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (max-width: 480px) { .star-row svg { width: 2.6rem; height: 2.6rem; } .actions .btn { flex: 1 1 auto; } }
+
+/* the client's form on computers: smaller, two columns, so it fits one laptop screen */
+@media (min-width: 860px) {
+  .review { width: min(100% - 2rem, 58rem); margin: 1rem auto 1.5rem; font-size: 0.9rem; }
+  .review .message { max-width: 34rem; margin: 2rem auto; }
+  .review #form { padding: 1.1rem 1.6rem 1rem; }
+  .review #form h1 { font-size: 1.45rem; }
+  .review .lead { margin-top: 0.15rem; }
+  .review .cols { display: grid; grid-template-columns: 1fr 1.15fr; column-gap: 2rem; }
+  .review .cols > div { display: flex; flex-direction: column; }
+  .review .cols > div:first-child .field { flex: 1; display: flex; flex-direction: column; }
+  .review textarea { flex: 1; min-height: 7rem; resize: none; }
+  .review fieldset, .review .field { margin-top: 0.65rem; }
+  .review .field > span:first-child, .review legend { margin-bottom: 0.2rem; }
+  .review .field small { margin-top: 0.15rem; }
+  .review .field :is(input:not([type="file"]), textarea) { padding: 0.45rem 0.7rem; border-radius: 0.55rem; }
+  .review .star-row svg { width: 2rem; height: 2rem; }
+  .review .stars { position: relative; }
+  .review .stars output { position: absolute; left: 11.6rem; bottom: 0.3rem; min-height: 0; margin: 0; }
+  .review .two { grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+  .review .photo-row { gap: 0.6rem; }
+  .review .photo-row input { flex: 1; width: 0; color: transparent; }
+  .review .avatar { width: 2.4rem; height: 2.4rem; }
+  .review input::file-selector-button { min-height: 2.2rem; }
+  .review .check { margin: 0.8rem 0 0.7rem; }
+  .review .check input { width: 1.15rem; height: 1.15rem; }
+  .review .error { margin: 0 0 0.7rem; padding: 0.5rem 0.8rem; }
+  .review .error + .btn { margin-top: 0; }
+  .review .btn.wide { min-height: 2.7rem; font-size: 1rem; }
+  .review .fine { margin-top: 0.5rem; font-size: 0.82rem; }
+}
+@media (min-width: 860px) and (max-height: 640px) { body:has(.review) .top { min-height: 3.1rem; padding-block: 0.25rem; } body:has(.review) .brand img { width: 2.6rem; } .review { margin-top: 0.7rem; } }
