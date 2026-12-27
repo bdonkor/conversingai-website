@@ -105,33 +105,16 @@
 .hs-saved b { display: block; font-weight: 700; }
 .s3 .hs-ask, .s4 .hs-answer, .s5 .hs-saved { opacity: 1; transform: none; }
 
-/* caption and controls */
-.hs-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.25rem; margin-top: 0.9rem; }
+/* caption */
+.hs-foot { margin-top: 0.9rem; }
 .hs-caption { min-height: 3rem; color: #000; font-size: 0.95rem; line-height: 1.5; }
 .hs-caption b, .hs-caption span { display: block; }
 .hs-caption b { font-weight: 700; }
-.hs-controls { display: flex; gap: 0.5rem; flex: none; }
-.hs-controls[hidden] { display: none; }
-.hs-controls button {
-  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0;
-  border: 1.5px solid #12224a; border-radius: 0.6rem; background: transparent; color: #12224a; cursor: pointer;
-}
-.hs-controls button:hover { background: #12224a; color: #fff; }
-.hs-controls button:focus-visible { outline: 3px solid #1a4bff; outline-offset: 2px; }
-.hs-controls svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
-.hs-i-play, .is-paused .hs-i-pause { display: none; }
-.is-paused .hs-i-play { display: inline; }
-.hs-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; margin-top: 0.8rem; }
-.hs-steps i { height: 4px; border-radius: 4px; background: rgba(18, 34, 74, 0.16); transition: background .3s ease; }
-.s1 .hs-steps i:nth-child(1), .s2 .hs-steps i:nth-child(2), .s3 .hs-steps i:nth-child(3),
-.s4 .hs-steps i:nth-child(4), .s5 .hs-steps i:nth-child(5) { background: #1a4bff; }
-
-.is-paused *, .is-away * { animation-play-state: paused !important; }
+.is-away * { animation-play-state: paused !important; }
 
 /* small laptops: tighter bubbles and buttons */
 @media (min-width: 961px) and (max-width: 1200px) {
   .hs-card { font-size: 0.85rem; padding: 0.6rem 0.75rem; }
-  .hs-caption { min-height: 4.5rem; }
   .hs-ask { max-width: 10rem; top: 11%; }
   .hs-answer { max-width: 12rem; }
   .hero-split .hero-buttons .btn-lg { padding-left: 1.2rem; padding-right: 1.2rem; font-size: 1rem; }
@@ -150,8 +133,7 @@
   .hero-split .hero-buttons .btn-lg { width: 100%; max-width: none; }
   .hs { padding: 1rem 0.85rem; }
   .hs-stage { padding-top: 5rem; }
-  .hs-foot { gap: 0.6rem; }
-  .hs-caption { min-height: 6.5rem; font-size: 0.85rem; }
+  .hs-caption { min-height: 4.3rem; font-size: 0.9rem; }
   .hs-card { max-width: 11rem; padding: 0.55rem 0.7rem; font-size: 0.82rem; }
   .hs-ask { top: 5rem; max-width: 9rem; }
   .hs-chip { font-size: 0.78rem; top: 34%; }

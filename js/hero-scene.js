@@ -13,7 +13,6 @@
 
   var title = document.getElementById('hs-title');
   var text = document.getElementById('hs-text');
-  var pause = document.getElementById('hs-pause');
 
   var steps = [
     [4200, 'We build your website.', 'Designed around your business, one piece at a time.'],
@@ -24,7 +23,6 @@
   ];
   var step = -1;      // the step showing now
   var left = 0;       // milliseconds until the next one
-  var paused = false;
   var onScreen = true;
 
   function show(i) {
@@ -41,25 +39,13 @@
     left = 500;       // let the old picture clear first
   }
 
-  function setPaused(on) {
-    paused = on;
-    scene.classList.toggle('is-paused', on);
-    pause.setAttribute('aria-label', on ? 'Play the animation' : 'Pause the animation');
-  }
-
   var TICK = 100;
   setInterval(function () {
-    if (paused || !onScreen || document.hidden) return;
+    if (!onScreen || document.hidden) return;
     left -= TICK;
     if (left > 0) return;
     if (step === steps.length - 1) restart(); else show(step + 1);
   }, TICK);
-
-  pause.addEventListener('click', function () { setPaused(!paused); });
-  document.getElementById('hs-replay').addEventListener('click', function () {
-    setPaused(false);
-    restart();
-  });
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {
@@ -68,7 +54,6 @@
     }, { threshold: 0.15 }).observe(scene);
   }
 
-  scene.querySelector('.hs-controls').hidden = false;
   scene.classList.add('is-live');
   restart();
 })();
