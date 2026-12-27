@@ -87,16 +87,16 @@
     const cards = d.reviews.map(plain ? row : card);
     const grid = section.querySelector('.rv-grid, .rv-list');
     grid.dataset.count = cards.length;
-    cards.forEach((c, i) => { c.hidden = i >= first; });
-    grid.append(...cards);
+    grid.append(...cards.slice(0, first));
     const more = section.querySelector('.rv-more');
-    more.hidden = cards.length <= first;
-    more.onclick = () => { cards.forEach((c) => { c.hidden = false; }); more.hidden = true; trim(cards); };
+    if (more) more.hidden = cards.length <= first;      // links to the full list on /review
     /* our own app's users are not clients, so do not call them that */
     if (d.reviews.some((r) => r.kind === 'user')) section.querySelector('.highlight').textContent = 'Customers Say';
     section.hidden = false;
     const jump = document.getElementById('see-reviews');
     if (jump) jump.hidden = false;
+    /* the list was hidden when the page opened, so go to it now */
+    if (plain && location.hash === '#reviews') section.scrollIntoView();
     trim(cards);
     if (document.fonts) document.fonts.ready.then(() => trim(cards));
   }).catch(() => {});

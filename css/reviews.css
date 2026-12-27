@@ -28,8 +28,8 @@
 .rv-tag { padding: 0.2rem 0.55rem; border-radius: 0.45rem; background: #dde6ff; color: #12224a; }
 .rv-foot a { color: #b9caff !important; }
 .rv-card :is(a, button):focus-visible { outline: 3px solid #ffc400; outline-offset: 2px; }
-.rv-more { display: block; margin: 1.25rem auto 0; min-height: 2.75rem; padding: 0 1.3rem; border: 2px solid #12224a; border-radius: 0.7rem; background: transparent; color: #12224a; font: inherit; font-weight: 700; cursor: pointer; }
-.rv-more:hover { background: #12224a; color: #fff; }
+.rv-more { display: flex; align-items: center; width: max-content; margin: 1.25rem auto 0; min-height: 2.75rem; padding: 0 1.3rem; border: 2px solid #12224a; border-radius: 0.7rem; background: transparent; color: #12224a !important; font-weight: 700; text-decoration: none; }
+.rv-more:hover { background: #12224a; color: #fff !important; }
 /* /review: a plain list, no cards */
 .rv-list { max-width: 44rem; margin: 0 auto; }
 .rv-row { padding: 1.1rem 0; border-top: 1px solid #cfd8ee; }
