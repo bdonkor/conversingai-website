@@ -1,10 +1,12 @@
-/* Approved reviews, newest first: the homepage shows the latest four, /review shows them all.
+/* Approved reviews, newest first: the homepage shows the latest four as
+   cards, /review shows them all as a plain list.
    The section stays hidden while there is nothing approved in /admin. */
 (function () {
   'use strict';
   const section = document.getElementById('reviews');
   if (!section) return;
-  const first = section.dataset.show === 'all' ? Infinity : 4;
+  const plain = section.dataset.show === 'all';
+  const first = plain ? Infinity : 4;
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -13,14 +15,26 @@
   };
   const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
 
-  function card(r) {
-    const c = el('article', 'rv-card');
+  function starsOf(r) {
     const stars = el('div', 'rv-stars');
     stars.setAttribute('role', 'img');
     stars.setAttribute('aria-label', `${r.rating} out of 5 stars`);
     stars.innerHTML = star.repeat(5);
     [...stars.children].forEach((s, i) => { if (i >= r.rating) s.classList.add('off'); });
+    return stars;
+  }
 
+  function row(r) {
+    const c = el('article', 'rv-row');
+    const by = el('p', 'rv-by');
+    by.append(el('strong', '', r.name), [r.role, r.business].filter(Boolean).map((x) => ', ' + x).join(''));
+    if (r.submitted_at) by.append(' · ' + new Date(r.submitted_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }));
+    c.append(starsOf(r), el('p', 'rv-said', r.body), by);
+    return c;
+  }
+
+  function card(r) {
+    const c = el('article', 'rv-card');
     const who = el('div', 'rv-who');
     if (r.photo) {
       const img = el('img', 'rv-face');
@@ -35,7 +49,7 @@
     const line = [r.role, r.business].filter(Boolean).join(', ');
     if (line) id.append(el('small', '', line));
     who.append(id);
-    c.append(stars, el('p', 'rv-text short', `“${r.body}”`), who);
+    c.append(starsOf(r), el('p', 'rv-text short', `“${r.body}”`), who);
 
     const foot = el('div', 'rv-foot');
     if (r.work) foot.append(el('span', 'rv-tag', r.work));
@@ -70,8 +84,8 @@
 
   fetch('/api/reviews').then((r) => r.json()).then((d) => {
     if (!d.ok || !d.reviews.length) return;
-    const cards = d.reviews.map(card);
-    const grid = section.querySelector('.rv-grid');
+    const cards = d.reviews.map(plain ? row : card);
+    const grid = section.querySelector('.rv-grid, .rv-list');
     grid.dataset.count = cards.length;
     cards.forEach((c, i) => { c.hidden = i >= first; });
     grid.append(...cards);

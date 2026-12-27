@@ -32,7 +32,7 @@ export async function GET(request) {
       if (row.status !== 'sent') return json(200, { ok: true, done: true });
       return json(200, { ok: true, done: false, name: row.client_name, business: row.business, website: row.website, work: row.work });
     }
-    const reviews = await sql`select id, name, role, business, website, work, kind, rating, body,
+    const reviews = await sql`select id, name, role, business, website, work, kind, rating, body, submitted_at,
         photo is not null as photo
       from reviews where status = 'live' order by submitted_at desc limit 60`;
     return json(200, { ok: true, reviews }, { 'Cache-Control': 'public, max-age=0, s-maxage=20' });
