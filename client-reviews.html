@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Customer reviews</title><meta name="robots" content="noindex">
-  <link rel="icon" href="/client-reviews/favicon.png"><link rel="stylesheet" href="/client-reviews/style.css?v=20261228b">
+  <link rel="icon" href="/client-reviews/favicon.png"><link rel="stylesheet" href="/client-reviews/style.css?v=20261228e">
 </head>
 <body>
   <header class="top"><span class="brand"><img src="/client-reviews/logo.webp" alt="" width="335" height="167"><span>Customer Reviews</span></span><button id="logout" class="btn ghost" type="button" hidden>Sign out</button></header>
@@ -19,7 +19,7 @@
         <div class="actions"><button class="btn wide" type="submit">Sign in</button></div>
         <button id="again" class="textlink" type="button">Use another email or get a new code</button></form>
       <p id="login-error" class="error" role="alert" hidden></p>
-      <p class="fine">New here? <a href="/client-reviews/plans">See the plans and sign up</a></p>
+      <p class="fine">New here? <a href="/client-reviews/plans">Start with 10 free reviews</a></p>
     </div>
   </main>
 
@@ -36,7 +36,7 @@
         <label class="field"><span>Colour of the cards and form</span><input name="color" type="color" value="#12224a"></label>
         <label class="field"><span>Logo <em>optional</em></span><input id="logo" type="file" accept="image/*"></label>
       </div>
-      <label class="check"><input name="free" type="checkbox" checked><span>No online payment needed. Untick this if they should choose a plan and pay when they sign in.</span></label>
+      <label class="check"><input name="free" type="checkbox" checked><span>No online payment needed. Untick this to give them 10 free reviews and then ask them to choose a plan and pay.</span></label>
       <p id="form-error" class="error" role="alert" hidden></p>
       <div class="actions"><button class="btn" type="submit">Save</button><button id="cancel" class="btn ghost" type="button">Cancel</button></div>
     </form>
@@ -49,8 +49,9 @@
     <section id="billing" class="panel" hidden>
       <h2 id="plan-title"></h2><p id="plan-text"></p>
       <div class="actions"><button id="show-plans" class="btn ghost" type="button">Renew or change plan</button><button id="edit-profile" class="btn ghost" type="button">Edit my details</button></div>
+      <div id="period" class="period" hidden role="group" aria-label="How often you pay"><button type="button" data-period="month" aria-pressed="true">Monthly</button><button type="button" data-period="year" aria-pressed="false">Yearly <b>2 months free</b></button></div>
       <div id="plan-list" class="plans" hidden></div>
-      <p id="plan-fine" class="fine" hidden>Pay with mobile money or card through Paystack, in cedis at the day’s rate. One payment covers one month and nothing renews by itself. <a href="/refund">Refund policy</a> · <a href="https://www.exchangerate-api.com" rel="noopener">Rates By Exchange Rate API</a></p>
+      <p id="plan-fine" class="fine" hidden>Pay with mobile money or card through Paystack, in cedis at the day’s rate. You pay for one month or one year, and nothing renews by itself. <a href="/refund">Refund policy</a> · <a href="https://www.exchangerate-api.com" rel="noopener">Rates By Exchange Rate API</a></p>
     </section>
     <form id="profile" class="panel" hidden novalidate>
       <h2>My details</h2>
@@ -85,6 +86,6 @@
     </div>
   </main>
   <p id="toast" role="status"></p>
-  <script src="/client-reviews/picture.js?v=20261228a" defer></script><script src="/client-reviews/admin.js?v=20261228c" defer></script>
+  <script src="/client-reviews/picture.js?v=20261228a" defer></script><script src="/client-reviews/admin.js?v=20261228e" defer></script>
 </body>
 </html>

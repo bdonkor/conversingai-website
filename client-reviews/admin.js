@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  let reviews = [], counts = {}, client = null, tab = '', codeId = '', editing = null, logo = '', profile = null, profileLogo = '';
+  let reviews = [], counts = {}, client = null, tab = '', codeId = '', editing = null, logo = '', profile = null, profileLogo = '', period = 'month';
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -39,7 +39,7 @@
     slug: 'The short name can only have small letters, numbers and single dashes.',
     website: 'That website address does not look right.', color: 'Please choose a colour.',
     photo: 'We could not use that picture. Please try a JPG or PNG.',
-    limit: 'You have used all 1,000 reviews on the Starter plan. Move to Unlimited, or delete some old ones.',
+    limit: 'You have used all the reviews on your plan. Choose a bigger plan, or delete some old ones.',
     payment_needed: 'Please choose a plan first.', payment: 'The payment page did not open. Please try again in a moment.',
     not_ready: 'Payment is not available right now. Please try again later.',
     changed: 'This has already changed. The list is now up to date.', signed_out: 'Please sign in again.',
@@ -96,7 +96,7 @@
   const date = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   const planName = (id) => (id === 'unlimited' ? 'Unlimited' : 'Starter');
   function standing(c) {
-    return { free: 'No payment needed', unpaid: 'Not paid yet', active: `${planName(c.plan)}, paid until ${date(c.paid_until)}`,
+    return { free: 'No payment needed', trial: 'Free trial', active: `${planName(c.plan)}, paid until ${date(c.paid_until)}`,
       grace: `${planName(c.plan)}, ended ${date(c.paid_until)}`, ended: `Not renewed since ${date(c.paid_until)}` }[c.state];
   }
   function clientItem(c) {
@@ -226,13 +226,13 @@
 
   /* ------------------------------------------------------------- plan and payment */
   function planCard(p, now) {
-    const box = el('section', 'panel plan' + (p.limit ? '' : ' dark')), price = el('p', 'price'), list = el('ul');
-    price.append(el('b', '', '$' + p.usd), ' a month');
+    const box = el('section', 'panel plan' + (p.limit ? '' : ' dark')), price = el('p', 'price'), yearly = period === 'year', ghs = yearly ? p.ghsYear : p.ghs, list = el('ul');
+    price.append(el('b', '', '$' + (yearly ? p.year : p.usd)), yearly ? ' a year' : ' a month');
     list.append(el('li', '', p.limit ? `Up to ${p.limit.toLocaleString('en-GB')} reviews` : 'Unlimited reviews'));
-    box.append(el('h2', '', p.name), price, el('p', 'ghs', p.ghs ? `You pay GH₵${p.ghs}` : ''), list,
-      button('wide', now === p.id ? `Pay for another month` : `Pay for ${p.name}`, async (b) => {
+    box.append(el('h2', '', p.name), price, el('p', 'ghs', ghs ? `You pay GH₵${ghs.toLocaleString('en-GB')}` : ''), list,
+      button('wide', now === p.id ? `Pay for another ${period}` : `Pay for ${p.name}`, async (b) => {
         b.disabled = true;
-        const d = await api({ action: 'pay', plan: p.id });
+        const d = await api({ action: 'pay', plan: p.id, period });
         if (d.ok) { location.href = d.url; return; }
         b.disabled = false;
         toast(problem(d));
@@ -243,21 +243,30 @@
     const b = d.billing, used = b.limit ? `${b.used} of ${b.limit.toLocaleString('en-GB')} reviews used. ` : '';
     $('billing').hidden = d.owner;
     if (d.owner) return;
+    const full = b.limit !== null && b.used >= b.limit;
     const [title, text] = {
       free: ['Your account', 'Your account is active.'],
-      unpaid: ['Choose a plan to start', 'Your review link and website code appear here as soon as you have paid.'],
-      active: [`${planName(b.plan)} plan`, `${used}Paid until ${date(b.paid_until)}.` + (b.limit && b.used >= b.limit ? ' New reviews still arrive, but you need Unlimited to approve them.' : '')],
+      trial: ['Free trial', `${b.used} of ${b.limit} free reviews used. ` + (full ? 'New reviews still arrive. Choose a plan to approve them.' : 'Try everything first. You only pay if you want more.')],
+      active: [`${planName(b.plan)} plan`, `${used}Paid until ${date(b.paid_until)}.` + (full ? ' New reviews still arrive, but you need Unlimited to approve them.' : '')],
       grace: ['Your plan has ended', `It ended on ${date(b.paid_until)}. Renew now, before your reviews come off your website.`],
-      ended: ['Your reviews are off your website', `Your plan ended on ${date(b.paid_until)}. Nothing was deleted. Pay for a month and everything comes back.`],
+      ended: ['Your reviews are off your website', `Your plan ended on ${date(b.paid_until)}. Nothing was deleted. Renew and everything comes back.`],
     }[b.state];
     $('plan-title').textContent = title;
     $('plan-text').textContent = text;
-    $('show-plans').hidden = b.state !== 'active';
-    const open = b.state !== 'active' && b.state !== 'free';
-    $('plan-list').replaceChildren(...(b.plans || []).map((p) => planCard(p, b.plan)));
-    $('plan-list').hidden = $('plan-fine').hidden = !open;
+    if (b.ready === false) $('plan-text').textContent += ' Paid plans open soon.';
+    $('show-plans').textContent = b.state === 'trial' ? 'See plans' : 'Renew or change plan';
+    $('show-plans').hidden = !b.ready || !['active', 'trial'].includes(b.state);
+    const open = b.ready && (b.state === 'grace' || b.state === 'ended' || (b.state === 'trial' && full));
+    const cards = () => {
+      document.querySelectorAll('[data-period]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.period === period)));
+      $('plan-list').replaceChildren(...(b.plans || []).map((p) => planCard(p, b.plan)));
+    };
+    document.querySelectorAll('[data-period]').forEach((x) => { x.onclick = () => { period = x.dataset.period; cards(); }; });
+    cards();
+    showPlans(open);
   }
-  $('show-plans').onclick = () => { $('plan-list').hidden = $('plan-fine').hidden = !$('plan-list').hidden; };
+  const showPlans = (on) => ['period', 'plan-list', 'plan-fine'].forEach((id) => { $(id).hidden = !on; });
+  $('show-plans').onclick = () => showPlans($('plan-list').hidden);
 
   $('edit-profile').onclick = () => {
     const f = $('profile');

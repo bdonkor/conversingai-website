@@ -3,26 +3,30 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Customer reviews for your website | Conversing AI</title><meta name="robots" content="noindex">
-  <meta name="description" content="Collect reviews from your customers, approve the ones you want, and show them on the website you already have. From $19 a month.">
-  <link rel="icon" href="/client-reviews/favicon.png"><link rel="stylesheet" href="/client-reviews/style.css?v=20261228b">
+  <meta name="description" content="Collect reviews from your customers, approve the ones you want, and show them on the website you already have. Your first 10 reviews are free.">
+  <link rel="icon" href="/client-reviews/favicon.png"><link rel="stylesheet" href="/client-reviews/style.css?v=20261228e">
 </head>
 <body>
   <header class="top"><a class="brand" href="/"><img src="/client-reviews/logo.webp" alt="Conversing AI" width="335" height="167"><span>Customer Reviews</span></a><a class="btn ghost" href="/client-reviews">Sign in</a></header>
 
   <main class="page">
     <div class="intro"><h1>Put your customers’ reviews on your website</h1>
-      <p>Send one link. Your customers write, you approve, and the reviews appear on the website you already have.</p></div>
+      <p>Send one link. Your customers write, you approve, and the reviews appear on the website you already have. Your first 10 reviews are free.</p></div>
 
+    <div class="period" role="group" aria-label="How often you pay"><button type="button" data-period="month" aria-pressed="true">Monthly</button><button type="button" data-period="year" aria-pressed="false">Yearly <b>2 months free</b></button></div>
     <div class="plans" id="plans">
-      <section class="panel plan"><h2>Starter</h2><p class="price"><b>$19</b> a month</p><p class="ghs" data-ghs="starter"></p>
+      <section class="panel plan"><h2>Free trial</h2><p class="price"><b>$0</b></p><p class="ghs">No card or payment needed</p>
+        <ul><li>Your first 10 reviews</li><li>Your own review link</li><li>Your logo and colour</li><li>An email for each new review</li></ul>
+        <button class="btn wide" type="button" data-plan="trial">Start free</button></section>
+      <section class="panel plan"><h2>Starter</h2><p class="price" data-price="starter"><b>$19</b> a month</p><p class="ghs" data-ghs="starter"></p>
         <ul><li>Up to 1,000 reviews</li><li>Your own review link</li><li>Your logo and colour</li><li>An email for each new review</li></ul>
         <button class="btn wide" type="button" data-plan="starter">Choose Starter</button></section>
-      <section class="panel plan dark"><h2>Unlimited</h2><p class="price"><b>$50</b> a month</p><p class="ghs" data-ghs="unlimited"></p>
+      <section class="panel plan dark"><h2>Unlimited</h2><p class="price" data-price="unlimited"><b>$50</b> a month</p><p class="ghs" data-ghs="unlimited"></p>
         <ul><li>Unlimited reviews</li><li>Your own review link</li><li>Your logo and colour</li><li>An email for each new review</li></ul>
         <button class="btn wide" type="button" data-plan="unlimited">Choose Unlimited</button></section>
     </div>
 
-    <section id="soon" class="panel narrow stack" hidden><h2>Sign-up opens soon</h2><p>We are finishing the payment page. Tell us about your business and we will set you up ourselves.</p><a class="btn" href="/contact">Contact us</a></section>
+    <section id="soon" class="panel narrow stack" hidden><h2>Paid plans open soon</h2><p>Start free today with your first 10 reviews. If you need more than that now, tell us and we will set you up ourselves.</p><a class="btn" href="/contact">Contact us</a></section>
 
     <section id="join" class="panel narrow" hidden>
       <h2 id="join-title">Create your account</h2>
@@ -35,20 +39,22 @@
       </form>
       <form id="prove" hidden novalidate><p id="sent-to"></p>
         <label class="field"><span>Code</span><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
-        <div class="actions"><button class="btn wide" type="submit">Continue to payment</button></div>
+        <div class="actions"><button class="btn wide" type="submit">Continue</button></div>
         <button id="again" class="textlink" type="button">Change my details or get a new code</button></form>
       <p id="error" class="error" role="alert" hidden></p>
     </section>
 
     <section class="faq"><h2>Good to know</h2>
+      <h3>How does the free trial work?</h3><p>Sign up with your email and use everything straight away. Your first 10 reviews are free, with no time limit. You choose a plan only when you want more.</p>
       <h3>How do I pay?</h3><p>With mobile money or a card, through Paystack. Prices are in dollars and you are charged the same amount in Ghana cedis at the day’s rate.</p>
-      <h3>Does it renew by itself?</h3><p>No. Each payment covers one month. We email you before it ends so you can pay for the next one.</p>
-      <h3>What if I stop paying?</h3><p>Your reviews come off your website 3 days after the month ends. Nothing is deleted, and they return when you pay again.</p>
-      <h3>What counts towards the 1,000?</h3><p>Every review you approve or hide. New reviews still arrive after that. They wait for you until you move to Unlimited or delete old ones.</p>
+      <h3>Does it renew by itself?</h3><p>No. You pay for one month or one year. We email you before it ends so you can pay again.</p>
+      <h3>What do I save by paying yearly?</h3><p>You pay for 10 months and get 12. Starter is $190 instead of $228, and Unlimited is $500 instead of $600.</p>
+      <h3>What if I stop paying?</h3><p>Your reviews come off your website 3 days after the time you paid for ends. Nothing is deleted, and they return when you pay again.</p>
+      <h3>What counts towards the 10 or the 1,000?</h3><p>Every review you approve or hide. New reviews still arrive after that. They wait for you until you move to a bigger plan or delete old ones.</p>
       <h3>Which websites does it work on?</h3><p>Any website where you can add a few lines of code: WordPress, HTML, Next.js, React, Wix, Shopify and Squarespace. Some website builders only allow this on their paid plans.</p>
       <p>Read our <a href="/refund">refund policy</a>, or <a href="/contact">ask us a question</a>.</p>
       <p class="fine" id="rates" hidden>Cedi amounts: <a href="https://www.exchangerate-api.com" rel="noopener">Rates By Exchange Rate API</a></p></section>
   </main>
-  <script src="/client-reviews/plans.js?v=20261228b" defer></script>
+  <script src="/client-reviews/plans.js?v=20261228e" defer></script>
 </body>
 </html>

@@ -1,14 +1,15 @@
 /* Plans, prices and Paystack for the client reviews service.
  * Prices are in dollars; Paystack in Ghana can only charge cedis, so the day's rate is used.
  * A payment counts only after asking Paystack itself, never because a browser says so. Nothing renews by
- * itself (mobile money cannot): each payment buys one month and api/client-reviews-cron.js sends reminders.
+ * itself (mobile money cannot): each payment buys one month or one year and api/client-reviews-cron.js sends reminders.
  * No webhook, because the Paystack business has one slot and another site uses it. Unfinished payments are
  * checked when the client comes back, when they next open their page, and once a day.
  */
 import { sql } from './_client-reviews-shared.js';
 import { sendEmail } from './_client-reviews-email.js';
 
-export const PLANS = [{ id: 'starter', name: 'Starter', usd: 19, limit: 1000 }, { id: 'unlimited', name: 'Unlimited', usd: 50, limit: null }];
+export const PLANS = [{ id: 'starter', name: 'Starter', usd: 19, year: 190, limit: 1000 }, { id: 'unlimited', name: 'Unlimited', usd: 50, year: 500, limit: null }];
+export const TRIAL = 10;   // free reviews for a client who has never paid
 export const planOf = (id) => PLANS.find((p) => p.id === id);
 export const SITE = 'https://conversingai.com';
 export const ownerEmail = () => (process.env.CLIENT_REVIEWS_OWNER || 'info@conversingai.com').trim().toLowerCase();
@@ -43,20 +44,20 @@ async function cedis() {
 /** What the pages show. ready is false until a live Paystack key is set. */
 export async function planList() {
   const r = await cedis();
-  return { ready: !!key() && r > 0, plans: PLANS.map((p) => ({ ...p, ghs: r ? Math.ceil(p.usd * r) : null })) };
+  return { ready: !!key() && r > 0, plans: PLANS.map((p) => ({ ...p, ghs: r ? Math.ceil(p.usd * r) : null, ghsYear: r ? Math.ceil(p.year * r) : null })) };
 }
 
 /** Starts a payment and returns the Paystack page to open. */
-export async function startPayment(client, planId, back) {
+export async function startPayment(client, planId, period, back) {
   const { ready, plans } = await planList(), plan = plans.find((p) => p.id === planId);
   if (!ready) return { error: 'not_ready' };
-  if (!plan) return { error: 'bad_request' };
-  const amount = plan.ghs * 100;
-  const [p] = await sql`insert into payments (client_id, client_name, email, plan, amount)
-    values (${client.id}, ${client.name}, ${client.email}, ${plan.id}, ${amount}) returning id`;
+  if (!plan || !['month', 'year'].includes(period)) return { error: 'bad_request' };
+  const amount = (period === 'year' ? plan.ghsYear : plan.ghs) * 100;
+  const [p] = await sql`insert into payments (client_id, client_name, email, plan, period, amount)
+    values (${client.id}, ${client.name}, ${client.email}, ${plan.id}, ${period}, ${amount}) returning id`;
   try {
     const d = await paystack('/transaction/initialize', { email: client.email, amount, currency: 'GHS', reference: 'cr-' + p.id, callback_url: back,
-      channels: ['mobile_money', 'card'], metadata: { service: 'Client reviews', client: client.slug, plan: plan.name } });
+      channels: ['mobile_money', 'card'], metadata: { service: 'Client reviews', client: client.slug, plan: plan.name, period } });
     return { url: d.authorization_url };
   } catch (err) {
     console.error('payment start failed:', err?.message);
@@ -77,10 +78,10 @@ export async function settle(id) {
     console.error('payment does not match:', p.id);
     return 'failed';
   }
-  /* One statement, so a payment can add its month only once. Days left on another plan are kept at their value. */
+  /* One statement, so a payment can add its month or year only once. Days left on another plan are kept at their value. */
   const [starter, unlimited] = PLANS.map((x) => x.usd);
-  const [c] = await sql`with p as (update payments set status = 'paid', paid_at = now() where id = ${p.id} and status = 'pending' returning client_id, plan)
-    update clients c set plan = p.plan, notice = 0, paid_until = now() + interval '1 month' + case when c.paid_until > now() then (c.paid_until - now())
+  const [c] = await sql`with p as (update payments set status = 'paid', paid_at = now() where id = ${p.id} and status = 'pending' returning client_id, plan, period)
+    update clients c set plan = p.plan, notice = 0, paid_until = now() + (case p.period when 'year' then interval '1 year' else interval '1 month' end) + case when c.paid_until > now() then (c.paid_until - now())
         * ((case c.plan when 'starter' then ${starter}::float8 else ${unlimited}::float8 end) / (case p.plan when 'starter' then ${starter}::float8 else ${unlimited}::float8 end))
         else interval '0' end
     from p where c.id = p.client_id returning c.name, c.email, c.plan, c.paid_until`;
@@ -89,7 +90,7 @@ export async function settle(id) {
     await Promise.all([
       sendEmail({ to: c.email, subject: 'Payment received: your reviews are on', heading: 'Thank you, your reviews are on',
         lines: [`Hello ${c.name},`, `We received ${paid} for the ${plan.name} plan. It is paid until ${day(c.paid_until)}.`,
-          'Sign in to get your review link and the code for your website. Nothing renews by itself: we email you before the month ends.'],
+          'Sign in to get your review link and the code for your website. Nothing renews by itself: we email you before it ends.'],
         button: { label: 'Open my reviews', url: SITE + '/client-reviews' }, footer: `Payment reference: cr-${p.id}` }),
       sendEmail({ to: ownerEmail(), subject: `${c.name} paid for the ${plan.name} plan`, heading: 'A client has paid',
         lines: [`${c.name} (${c.email}) paid ${paid} for the ${plan.name} plan.`, `Paid until ${day(c.paid_until)}.`],
@@ -108,10 +109,13 @@ export async function settleOpen(clientId) {
   return done.filter((x) => x === 'paid').length;
 }
 
-/** free, unpaid, active, grace or ended */
+/** How many reviews a client may approve or hide, or null for no limit. */
+export const limitOf = (c) => (c.free ? null : c.paid_until ? planOf(c.plan)?.limit ?? null : TRIAL);
+
+/** free, trial, active, grace or ended */
 export function stateOf(c) {
   if (c.free) return 'free';
-  if (!c.paid_until) return 'unpaid';
+  if (!c.paid_until) return 'trial';
   const left = new Date(c.paid_until) - Date.now();
   return left > 0 ? 'active' : left > -3 * 86400_000 ? 'grace' : 'ended';
 }

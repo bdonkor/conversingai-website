@@ -2,15 +2,16 @@
  * Two kinds of sign-in, both with a 6-digit code sent by email:
  *   owner   CLIENT_REVIEWS_OWNER, or info@conversingai.com; adds clients, switches them off, sees everyone
  *   client  the email saved on their account; sees only their own reviews
- * A client is added by the owner, or signs up at /client-reviews/plans and pays. Without a paid plan
- * (or "free", which only the owner can give) a client can sign in and pay, and nothing else.
+ * A client is added by the owner, or signs up at /client-reviews/plans. A new client gets a few reviews
+ * free, then pays. When a paid plan has run out a client can sign in and pay, and nothing else.
+ * "free" on a client means no payment and no limit; only the owner can give it.
  * Every review query is limited by a client id that comes from the session.
  * Only the owner may name a different client.
  */
 import crypto from 'node:crypto';
 import { sql, json, hash, isUuid, isSlug, isEmail, clean, cleanUrl, sameSite, siteUrl, rateLimited, readImage, imageResponse } from './_client-reviews-shared.js';
 import { sendEmail } from './_client-reviews-email.js';
-import { PLANS, planOf, planList, startPayment, settle, settleOpen, stateOf, ownerEmail } from './_client-reviews-billing.js';
+import { TRIAL, limitOf, planList, startPayment, settle, settleOpen, stateOf, ownerEmail } from './_client-reviews-billing.js';
 
 const COOKIE = 'cr_session';
 const cookie = (value, maxAge) => `${COOKIE}=${value}; Path=/api/client-reviews-admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
@@ -18,7 +19,7 @@ const tokenOf = (request) =>
   (request.headers.get('cookie') || '').match(new RegExp(`(?:^|;\\s*)${COOKIE}=([A-Za-z0-9_-]{43})(?:;|$)`))?.[1];
 const PAGE = 50;
 
-/** { owner, clientId, open } or null. open is false until the client has paid. A switched-off client is signed out at once. */
+/** { owner, clientId, open } or null. open is false when their paid plan has run out. A switched-off client is signed out at once. */
 async function whoIs(request) {
   const t = tokenOf(request);
   if (!t) return null;
@@ -53,7 +54,7 @@ export async function GET(request) {
       from clients c left join reviews r on r.client_id = c.id where c.id = ${id} group by c.id`;
     if (!row) return json(404, { ok: false, error: 'not_found' });
     const { free, plan, paid_until, new: waiting, live, hidden, ...client } = row;
-    const billing = { state: stateOf(row), plan, paid_until, used: live + hidden, limit: free ? null : planOf(plan)?.limit ?? null };
+    const billing = { state: stateOf(row), plan, paid_until, used: live + hidden, limit: limitOf(row) };
     if (!who.owner && !free) Object.assign(billing, await planList());
     if (!who.open) return json(200, { ok: true, owner: false, locked: true, client, billing });
     const status = ['new', 'live', 'hidden'].includes(q.get('status')) ? q.get('status') : waiting || !live ? 'new' : 'live';
@@ -77,7 +78,6 @@ async function sendCode(request, d) {
     signup = { name: clean(d.name, 80), website: cleanUrl(d.website) };
     if (!signup.name) return json(400, { ok: false, error: 'client_name' });
     if (clean(d.website, 200) && !signup.website) return json(400, { ok: false, error: 'website' });
-    if (!(await planList()).ready) return json(503, { ok: false, error: 'not_ready' });
   }
   await sql`delete from login_codes where created_at < now() - interval '1 hour'`;
   await sql`delete from sessions where expires_at < now()`;
@@ -107,7 +107,7 @@ async function createClient(email, signup) {
     const [made] = await sql`insert into clients (slug, name, email, website) values (${base + end}, ${signup.name}, ${email}, ${signup.website}) on conflict do nothing returning id`;
     if (made) {
       await sendEmail({ to: ownerEmail(), subject: `New sign-up: ${signup.name.replace(/\n/g, ' ')}`, heading: 'A new client signed up',
-        lines: [`${signup.name} (${email})`, signup.website || 'No website given.', 'They have not paid yet. You get another email when they do.'], footer: 'From the client reviews sign-up page.' });
+        lines: [`${signup.name} (${email})`, signup.website || 'No website given.', `They started with ${TRIAL} free reviews. You get another email if they pay for a plan.`], footer: 'From the client reviews sign-up page.' });
       return { id: made.id, created: true };
     }
     const [old] = await sql`select id from clients where email = ${email}`;
@@ -189,7 +189,7 @@ async function pay(request, who, d) {
   if (rateLimited(request, 'pay', 15, 3600_000)) return json(429, { ok: false, error: 'rate_limited' });
   const [c] = await sql`select id, slug, name, email, free from clients where id = ${who.clientId}`;
   if (!c || c.free) return json(409, { ok: false, error: 'changed' });
-  const r = await startPayment(c, d.plan, siteUrl(request) + '/client-reviews');
+  const r = await startPayment(c, d.plan, d.period || 'month', siteUrl(request) + '/client-reviews');
   return r.url ? json(200, { ok: true, url: r.url }) : json(r.error === 'bad_request' ? 400 : 502, { ok: false, error: r.error });
 }
 
@@ -246,10 +246,10 @@ export async function POST(request) {
     if (!isUuid(d.id)) return json(400, { ok: false, error: 'bad_request' });
     /* On a plan with a limit, approved and hidden reviews use it up. New ones still arrive and wait. */
     if (d.action === 'approve' || d.action === 'hide') {
-      const [full] = await sql`select 1 from reviews r join clients c on c.id = r.client_id
-        where r.id = ${d.id} and r.status = 'new' and (${who.owner} or c.id = ${who.clientId}) and not c.free and c.plan = 'starter'
-          and (select count(*) from reviews x where x.client_id = c.id and x.status <> 'new') >= ${PLANS[0].limit}`;
-      if (full) return json(409, { ok: false, error: 'limit' });
+      const [c] = await sql`select c.free, c.plan, c.paid_until, (select count(*)::int from reviews x where x.client_id = c.id and x.status <> 'new') as used
+        from reviews r join clients c on c.id = r.client_id where r.id = ${d.id} and r.status = 'new' and (${who.owner} or c.id = ${who.clientId})`;
+      const limit = c ? limitOf(c) : null;
+      if (limit !== null && c.used >= limit) return json(409, { ok: false, error: 'limit' });
     }
     let rows;
     if (d.action === 'approve') {

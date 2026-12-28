@@ -1,6 +1,6 @@
 /* /api/client-reviews-cron: once a day (see "crons" in vercel.json).
  * Finds payments that finished after the client closed the page, then sends renewal reminders:
- * 5 days before the month ends, when it ends, and when the reviews come off the website. */
+ * 5 days before the paid time ends, when it ends, and when the reviews come off the website. */
 import crypto from 'node:crypto';
 import { sql, json, hash } from './_client-reviews-shared.js';
 import { sendEmail } from './_client-reviews-email.js';

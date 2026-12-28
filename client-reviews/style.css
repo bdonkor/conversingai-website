@@ -103,7 +103,7 @@ details ol { margin: 0.6rem 0 0; padding-left: 1.25rem; }
 a.brand { text-decoration: none; }
 .intro { max-width: 44rem; margin: 0 auto 2rem; text-align: center; }
 .intro p { margin-top: 0.7rem; font-size: 1.1rem; }
-.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1.25rem; max-width: 46rem; margin: 0 auto 2rem; }
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1.25rem; max-width: 62rem; margin: 0 auto 2rem; }
 .plan { display: flex; flex-direction: column; }
 .plan.chosen { outline: 4px solid #6f95ff; outline-offset: 2px; }
 .price { margin-top: 0.4rem; } .price b { font-size: 2.6rem; line-height: 1.1; letter-spacing: -0.03em; }
@@ -120,3 +120,8 @@ a.brand { text-decoration: none; }
 #billing .plans { max-width: none; margin: 1.25rem 0 0; }
 #profile { margin-bottom: 1.5rem; }
 .more { display: flex; justify-content: center; margin: 1.25rem 0; }
+.period { display: flex; justify-content: center; gap: 0.3rem; width: fit-content; max-width: 100%; margin: 0 auto 1.5rem; padding: 0.3rem; border: 2px solid var(--navy); border-radius: 0.9rem; background: #fff; }
+#billing .period { margin: 1.25rem 0 0; }
+.period button { min-height: 2.75rem; padding: 0.3rem 1.1rem; border: 0; border-radius: 0.6rem; background: none; color: var(--navy); font-weight: 700; cursor: pointer; }
+.period button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.period b { margin-left: 0.35rem; padding: 0.15rem 0.5rem; border-radius: 0.4rem; background: var(--gold); color: #000; font-size: 0.82rem; white-space: nowrap; }

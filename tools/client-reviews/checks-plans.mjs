@@ -1,5 +1,5 @@
-/* Sign-up, payment, limits and reminders. Runs against dev.mjs in this folder, which pretends to be Paystack.
-   The important part: nobody gets in without a real, complete payment, and one payment buys one month only. */
+/* Sign-up, free trial, payment, limits and reminders. Runs against dev.mjs in this folder, which pretends to be Paystack.
+   The important part: nobody gets past the 10 free reviews without a real, complete payment, and one payment buys one month only. */
 import fs from 'node:fs';
 import { neon } from '@neondatabase/serverless';
 const B = 'http://localhost:8091', local = new URL('.local/', import.meta.url);
@@ -38,15 +38,22 @@ const { v, c } = await enter({ action: 'signup', name, email: E, website: 'examp
 ok('signed up', v.s === 200 && v.d.created === true, v.d);
 ok('owner told of sign-up', mail('owner@example.com', name).length === 1);
 const first = await admin(null, c);
-ok('new client is NOT the owner and is locked', first.d.locked && !first.d.owner && !first.d.clients && !first.d.reviews && first.d.billing.state === 'unpaid' && first.d.client.slug === slug, first.d);
-ok('unpaid: review page closed', (await see(slug)).s === 404);
+ok('new client is NOT the owner and is on the trial', !first.d.locked && !first.d.owner && !first.d.clients && first.d.billing.state === 'trial' && first.d.billing.limit === 10 && first.d.client.slug === slug, first.d);
+const id = first.d.client.id;
 const review = (o) => ({ client: slug, rating: 5, body: 'Sample words for a test review only. ' + Math.random(), name: 'Sample', consent: true, ...o });
-ok('unpaid: form closed', (await call('/api/client-reviews', review())).s === 404);
-for (const action of ['approve', 'hide', 'delete']) ok('unpaid: no ' + action, (await admin({ action, id: crypto.randomUUID() }, c)).s === 402);
+await db`insert into reviews (client_id, status, name, rating, body, consent_at) select ${id}, 'live', 'Sample ' || i, 5, 'Sample review ' || i, now() from generate_series(1, 9) i`;
+for (let i = 0; i < 3; i++) await call('/api/client-reviews', review());
+const tr = (await call('/api/client-reviews-admin?status=new', null, c)).d.reviews.map((r) => r.id);
+ok('trial: 10th approved', tr.length === 3 && (await admin({ action: 'approve', id: tr[0] }, c)).s === 200);
+ok('trial: 11th refused', (await admin({ action: 'approve', id: tr[1] }, c)).d.error === 'limit' && (await admin({ action: 'hide', id: tr[1] }, c)).d.error === 'limit');
+ok('trial: the 10 show, the 11th does not', (await see(slug)).d.reviews.length === 10);
+ok('trial: customers can still send', (await call('/api/client-reviews', review())).s === 200);
+ok('trial: a deleted one makes room', (await admin({ action: 'delete', id: tr[0] }, c)).s === 200 && (await admin({ action: 'approve', id: tr[1] }, c)).s === 200);
+await db`delete from reviews where client_id = ${id}`;
 for (const action of ['save-client', 'switch']) ok('client cannot ' + action, (await admin({ action, id: first.d.client.id, on: true, free: true, name, email: E, color: '#000000' }, c)).s === 403);
 await admin({ action: 'save-profile', name, website: 'example.org', color: '#0b4aea', free: true, plan: 'unlimited', paid_until: '2099-01-01', email: 'h@example.com', slug: 'h' }, c);
 const prof = await admin(null, c);
-ok('own details saved, nothing else', prof.d.locked && prof.d.client.color === '#0b4aea' && prof.d.client.website === 'https://example.org/' && prof.d.client.slug === slug
+ok('own details saved, nothing else', prof.d.billing.state === 'trial' && prof.d.client.color === '#0b4aea' && prof.d.client.website === 'https://example.org/' && prof.d.client.slug === slug
   && (await db`select 1 from clients where email = ${E} and not free and plan is null and paid_until is null`).length === 1, prof.d);
 
 /* payment */
@@ -54,7 +61,7 @@ ok('pay needs sign in', (await admin({ action: 'pay', plan: 'starter' })).s === 
 ok('unknown plan', (await admin({ action: 'pay', plan: 'gold' }, c)).s === 400);
 const p1 = await admin({ action: 'pay', plan: 'starter' }, c), r1 = refOf(p1.d), asked = (await pretend(r1, '')).d.asked;
 ok('Paystack asked for the right money', asked.amount === 22900 && asked.currency === 'GHS' && asked.email === E && asked.callback_url === B + '/client-reviews', asked);
-const locked = async () => (await admin(null, c)).d.locked === true;
+const locked = async () => { const b = (await admin(null, c)).d.billing; return b.state === 'trial' && b.plan === null && b.limit === 10; };
 ok('not finished', (await confirm(r1)).d.payment === 'failed' && await locked());
 await pretend(r1, 'status=success&amount=100');
 ok('too little money refused', (await confirm(r1)).d.payment === 'failed' && await locked());
@@ -72,7 +79,6 @@ ok('one receipt, one note to owner', mail(E, 'Payment received').length === 1 &&
 ok('review page open', (await see(slug)).s === 200);
 
 /* 1,000 reviews */
-const id = paid.d.client.id;
 await db`insert into reviews (client_id, status, name, rating, body, consent_at, submitted_at) select ${id}, case when i <= 950 then 'live' else 'hidden' end, 'Sample ' || i, 5, 'Sample review ' || i, now(), now() - interval '2 days' - i * interval '1 minute' from generate_series(1, 999) i`;
 ip++;
 for (let i = 0; i < 3; i++) await call('/api/client-reviews', review());
@@ -112,6 +118,7 @@ await set(-3.1);
 await cron('pretend'); await cron('pretend');
 const off = await admin(null, c);
 ok('one when it goes off', mail(E, 'off your website').length === 1 && off.d.locked && off.d.billing.state === 'ended' && !off.d.reviews, off.d);
+for (const action of ['approve', 'hide', 'delete']) ok('off: no ' + action, (await admin({ action, id: a }, c)).s === 402);
 ok('off: closed to visitors', (await see(slug)).s === 404 && (await call('/api/client-reviews', review())).s === 404);
 const back = await enter({ action: 'code', email: E });
 ok('can still sign in to renew', (await admin(null, back.c)).d.locked === true);
@@ -126,17 +133,18 @@ const twice = await enter({ action: 'signup', name: 'Other', email: E });
 ok('signing up again just signs in', twice.v.d.created === false && (await admin(null, twice.c)).d.client.slug === slug, twice.v.d);
 const two = await enter({ action: 'signup', name, email: 'b' + E });
 const t = await admin(null, two.c);
-ok('same name gets another link', t.d.client.slug === slug + '-2' && t.d.locked, t.d);
-ok("cannot reach the first one's reviews", !(await call('/api/client-reviews-admin?client=' + id, null, two.c)).d.reviews);
+ok('same name gets another link', t.d.client.slug === slug + '-2' && t.d.billing.state === 'trial', t.d);
+const nosy = (await call('/api/client-reviews-admin?client=' + id, null, two.c)).d;
+ok("cannot reach the first one's reviews", nosy.reviews.length === 0 && nosy.client.slug === slug + '-2');
 const own = await enter({ action: 'signup', name: 'x', email: 'owner@example.com' });
 const o = await admin(null, own.c);
 ok('owner email stays the owner', o.d.owner && own.v.d.created === false && o.d.clients.find((x) => x.id === id).state === 'active');
 ok('owner has nothing to pay', (await admin({ action: 'pay', plan: 'starter' }, own.c)).s === 403);
 const save = (free) => admin({ action: 'save-client', id: t.d.client.id, name, email: 'b' + E, color: '#12224a', free }, own.c);
 await save(true);
-ok('owner gives free access', !(await admin(null, two.c)).d.locked && (await admin({ action: 'pay', plan: 'starter' }, two.c)).s === 409);
+ok('owner gives free access', (await admin(null, two.c)).d.billing.limit === null && (await admin({ action: 'pay', plan: 'starter' }, two.c)).s === 409);
 await save(false);
-ok('and takes it back', (await admin(null, two.c)).d.locked === true);
+ok('and takes it back', (await admin(null, two.c)).d.billing.limit === 10);
 await admin({ action: 'switch', id, on: false }, own.c);
 const had = mail(E).length;
 await admin({ action: 'signup', name, email: E });
