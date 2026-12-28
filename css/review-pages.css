@@ -10,8 +10,8 @@ h2 { font-size: 1.2rem; letter-spacing: -0.02em; }
 button, input, textarea { font: inherit; color: inherit; }
 :is(button, a, input, textarea):focus-visible { outline: 3px solid #8fa9ff; outline-offset: 2px; }
 
-.top { display: flex; align-items: center; justify-content: space-between; min-height: 4rem; padding: 0.5rem clamp(1rem, 4vw, 2.5rem); background: #fff; border-bottom: 1px solid var(--line); }
-.brand { display: flex; align-items: center; gap: 0.7rem; color: #000; font-weight: 800; font-size: 1.15rem; text-decoration: none; }
+.top { display: flex; align-items: center; justify-content: space-between; min-height: 4rem; padding: 0.5rem clamp(1rem, 4vw, 2.5rem); background: var(--navy); }
+.brand { display: flex; align-items: center; gap: 0.7rem; color: #fbf9f4; font-weight: 800; font-size: 1.15rem; text-decoration: none; }
 .brand img { width: 3.2rem; height: auto; }
 .narrow { width: min(100% - 2rem, 42rem); margin: 2rem auto 4rem; }
 .wide-page { width: min(100% - 2rem, 62rem); margin: 2rem auto 5rem; }
@@ -130,3 +130,5 @@ input::file-selector-button { margin-right: 0.8rem; min-height: 2.75rem; padding
 @media (max-width: 859px) { #see-reviews { float: none; display: inline-block; margin: 0 0 0.75rem; } }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.top .btn.ghost { border-color: #fbf9f4; color: #fbf9f4; }
+.top .btn.ghost:hover { background: #fbf9f4; color: var(--navy); }

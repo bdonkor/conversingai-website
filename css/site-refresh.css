@@ -2216,3 +2216,14 @@ a.back-btn:hover svg { transform: translateX(-3px); }
 .hero .hero-video-overlay {
   background: radial-gradient(46rem 24rem at 50% 18rem, rgba(6, 12, 30, 0.35), rgba(6, 12, 30, 0) 100%), rgba(6, 12, 30, 0.55) !important;
 }
+
+/* ------------------------------------------- HEADER: blue-black, milky white text */
+.header { background: #12224a !important; border-bottom-color: rgba(251, 249, 244, 0.16) !important; }
+.header .logo-text, .header .nav-pill .nav-link { color: #fbf9f4 !important; }
+.header .nav-pill .nav-link:hover, .header .dropdown:hover > .nav-link { color: #b9caff !important; }
+.header .dropdown-arrow { color: inherit !important; opacity: 0.8; }
+.header .mobile-toggle span { background: #fbf9f4 !important; }
+.header :is(a, .nav-link):focus-visible { outline: 3px solid #b9caff !important; outline-offset: 3px; }
+.mobile-menu { background: #12224a !important; }
+.mobile-menu > .nav-link, .mobile-menu .dropdown-trigger { color: #fbf9f4 !important; border-bottom-color: rgba(251, 249, 244, 0.18) !important; }
+.mobile-menu .btn.btn { margin-top: 1rem; min-height: 3rem; border: 0 !important; border-radius: 0.7rem !important; background: #1a4bff !important; color: #fff !important; box-shadow: none !important; }
