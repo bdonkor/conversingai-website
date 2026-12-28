@@ -139,3 +139,14 @@ html { scroll-behavior: smooth; }
 .panel.ready .linkbox { background: #fbf9f4; color: #000; }
 .panel.ready .btn.ghost { border-color: #fbf9f4; color: #fbf9f4; }
 .panel.ready .btn.ghost:hover { background: #fbf9f4; color: var(--navy); }
+
+/* the client form and its thank-you message: blue-black, milky white text, light boxes to type in */
+.review .panel { background: var(--navy); border-color: var(--navy); color: #fbf9f4; }
+.review .panel :is(h1, .lead, legend, .check, #state-text) { color: #fbf9f4; }
+.review .field em, .review .field small, .review .fine { color: #ccd6f0; }
+.review .field :is(input:not([type="file"]), textarea) { background: #fbf9f4; border-color: #fbf9f4; color: #000; }
+.review .panel :is(input, textarea, button, a):focus-visible { outline: 3px solid #8fb0ff; outline-offset: 2px; }
+.review .star-row svg { fill: transparent; stroke: #ffd257; }
+.review .star-row label.on svg { fill: var(--gold); stroke: var(--gold); }
+.review #see-reviews { color: #a9c6ff; }
+.review input::file-selector-button { background: #fbf9f4; color: var(--navy); }
