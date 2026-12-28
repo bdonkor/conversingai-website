@@ -6,7 +6,7 @@ Customer reviews for any client's website (HTML, Next.js, React, WordPress, Wix,
 - `/client-reviews/plans`: a new client proves their email and gets 10 free reviews, or picks a plan and pays with Paystack. Starter is $19 a month for 1,000 reviews, Unlimited is $50, and paying yearly costs 10 months. Prices live in `api/_client-reviews-billing.js` and are also written on `plans.html`/`plans.js`.
 - `/r/<client>`: the page a customer uses to leave a review, in the client's name, logo and colour (`client-reviews/form.html`).
 - `/client-reviews/widget.js`: shows approved reviews on the client's website. `/client-reviews` gives the two lines to paste.
-- Server: `api/client-reviews.js` (anyone) and `api/client-reviews-admin.js` (signed in). Payment: `api/_client-reviews-billing.js`. Daily reminders: `api/client-reviews-cron.js`. Tables: `schema.sql`, then `schema-2-plans.sql` , `schema-3-yearly.sql` and `schema-4-trial.sql`.
+- Server: `api/client-reviews.js` (anyone) and `api/client-reviews-admin.js` (signed in). Payment: `api/_client-reviews-billing.js`. Daily reminders and renewal invoices: `api/client-reviews-cron.js`. Tables: `schema.sql`, then `schema-2-plans.sql` , `schema-3-yearly.sql` , `schema-4-trial.sql` and `schema-5-invoices.sql`.
 
 Settings in Vercel: `CLIENT_REVIEWS_DATABASE_URL`, the site's existing `SMTP_*`, `CRON_SECRET`, `PAYSTACK_SECRET_KEY` (paying stays closed until a live key is set; the free trial works without it), and optionally `CLIENT_REVIEWS_OWNER` (default info@conversingai.com).
 

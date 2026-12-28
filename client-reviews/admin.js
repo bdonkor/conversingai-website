@@ -230,33 +230,52 @@
     price.append(el('b', '', '$' + (yearly ? p.year : p.usd)), yearly ? ' a year' : ' a month');
     list.append(el('li', '', p.limit ? `Up to ${p.limit.toLocaleString('en-GB')} reviews` : 'Unlimited reviews'));
     box.append(el('h2', '', p.name), price, el('p', 'ghs', ghs ? `You pay GH₵${ghs.toLocaleString('en-GB')}` : ''), list,
-      button('wide', now === p.id ? `Pay for another ${period}` : `Pay for ${p.name}`, async (b) => {
-        b.disabled = true;
-        const d = await api({ action: 'pay', plan: p.id, period });
-        if (d.ok) { location.href = d.url; return; }
-        b.disabled = false;
-        toast(problem(d));
-      }));
+      button('wide', now === p.id ? `Pay for another ${period}` : `Pay for ${p.name}`, (b) => pay(b, p.id, period)));
     return box;
   }
+  async function pay(b, plan, period) {
+    b.disabled = true;
+    const d = await api({ action: 'pay', plan, period });
+    if (d.ok) { location.href = d.url; return; }
+    b.disabled = false;
+    toast(problem(d));
+  }
+  function invoice(b) {
+    const i = b.invoice;
+    $('invoice').hidden = !i;
+    if (!i) return;
+    const plan = b.plans.find((p) => p.id === i.plan), ghs = i.period === 'year' ? plan.ghsYear : plan.ghs;
+    $('inv-number').textContent = `Invoice ${i.number}`;
+    $('inv-dates').textContent = `Issued ${date(i.issued_at)}. Please pay by ${date(i.due_at)}.`;
+    $('inv-to').replaceChildren(i.name, el('br'), i.email);
+    $('inv-item').textContent = `Customer reviews, ${plan.name} plan, one ${i.period}`;
+    $('inv-usd').textContent = `$${i.usd}`;
+    $('inv-total').textContent = `$${i.usd}` + (ghs ? ` (GH₵${ghs.toLocaleString('en-GB')})` : '');
+    $('inv-note').textContent = 'You pay in cedis at the rate on the day you pay, by mobile money or card.' + (b.ready ? '' : ' Online payment is not available right now. Please contact us to pay.');
+    $('inv-pay').hidden = !b.ready;
+    $('inv-pay').onclick = (e) => pay(e.target, i.plan, i.period);
+  }
+  $('inv-print').onclick = () => print();
   function billing(d) {
     const b = d.billing, used = b.limit ? `${b.used} of ${b.limit.toLocaleString('en-GB')} reviews used. ` : '';
     $('billing').hidden = d.owner;
+    $('invoice').hidden = true;
     if (d.owner) return;
+    invoice(b);
     const full = b.limit !== null && b.used >= b.limit;
     const [title, text] = {
       free: ['Your account', 'Your account is active.'],
       trial: ['Free trial', `${b.used} of ${b.limit} free reviews used. ` + (full ? 'New reviews still arrive. Choose a plan to approve them.' : 'Try everything first. You only pay if you want more.')],
       active: [`${planName(b.plan)} plan`, `${used}Paid until ${date(b.paid_until)}.` + (full ? ' New reviews still arrive, but you need Unlimited to approve them.' : '')],
-      grace: ['Your plan has ended', `It ended on ${date(b.paid_until)}. Renew now, before your reviews come off your website.`],
-      ended: ['Your reviews are off your website', `Your plan ended on ${date(b.paid_until)}. Nothing was deleted. Renew and everything comes back.`],
+      grace: ['Your plan has ended', `It ended on ${date(b.paid_until)}. Pay the invoice above before your reviews come off your website.`],
+      ended: ['Your reviews are off your website', `Your plan ended on ${date(b.paid_until)}. Nothing was deleted. Pay the invoice above and everything comes back.`],
     }[b.state];
     $('plan-title').textContent = title;
     $('plan-text').textContent = text;
     if (b.ready === false) $('plan-text').textContent += ' Paid plans open soon.';
-    $('show-plans').textContent = b.state === 'trial' ? 'See plans' : 'Renew or change plan';
-    $('show-plans').hidden = !b.ready || !['active', 'trial'].includes(b.state);
-    const open = b.ready && (b.state === 'grace' || b.state === 'ended' || (b.state === 'trial' && full));
+    $('show-plans').textContent = b.state === 'trial' ? 'See plans' : b.invoice ? 'Choose another plan' : 'Renew or change plan';
+    $('show-plans').hidden = !b.ready || b.state === 'free';
+    const open = b.ready && b.state === 'trial' && full;
     const cards = () => {
       document.querySelectorAll('[data-period]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.period === period)));
       $('plan-list').replaceChildren(...(b.plans || []).map((p) => planCard(p, b.plan)));

@@ -11,7 +11,7 @@
 import crypto from 'node:crypto';
 import { sql, json, hash, isUuid, isSlug, isEmail, clean, cleanUrl, sameSite, siteUrl, rateLimited, readImage, imageResponse } from './_client-reviews-shared.js';
 import { sendEmail } from './_client-reviews-email.js';
-import { TRIAL, limitOf, planList, startPayment, settle, settleOpen, stateOf, ownerEmail } from './_client-reviews-billing.js';
+import { TRIAL, limitOf, openInvoice, planList, startPayment, settle, settleOpen, stateOf, ownerEmail } from './_client-reviews-billing.js';
 
 const COOKIE = 'cr_session';
 const cookie = (value, maxAge) => `${COOKIE}=${value}; Path=/api/client-reviews-admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
@@ -55,7 +55,10 @@ export async function GET(request) {
     if (!row) return json(404, { ok: false, error: 'not_found' });
     const { free, plan, paid_until, new: waiting, live, hidden, ...client } = row;
     const billing = { state: stateOf(row), plan, paid_until, used: live + hidden, limit: limitOf(row) };
-    if (!who.owner && !free) Object.assign(billing, await planList());
+    if (!who.owner && !free) {
+      const [list, invoice] = await Promise.all([planList(), paid_until ? openInvoice(id) : null]);
+      Object.assign(billing, list, { invoice });
+    }
     if (!who.open) return json(200, { ok: true, owner: false, locked: true, client, billing });
     const status = ['new', 'live', 'hidden'].includes(q.get('status')) ? q.get('status') : waiting || !live ? 'new' : 'live';
     const from = Math.min(Math.max(parseInt(q.get('from'), 10) || 0, 0), 1e6);

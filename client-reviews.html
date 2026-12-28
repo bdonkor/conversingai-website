@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Customer reviews</title><meta name="robots" content="noindex">
-  <link rel="icon" href="/client-reviews/favicon.png"><link rel="stylesheet" href="/client-reviews/style.css?v=20261228e">
+  <link rel="icon" href="/client-reviews/favicon.png"><link rel="stylesheet" href="/client-reviews/style.css?v=20261228f">
 </head>
 <body>
   <header class="top"><span class="brand"><img src="/client-reviews/logo.webp" alt="" width="335" height="167"><span>Customer Reviews</span></span><button id="logout" class="btn ghost" type="button" hidden>Sign out</button></header>
@@ -46,6 +46,14 @@
   <main id="app" class="page" hidden>
     <button id="back" class="textlink" type="button" hidden>&larr; All clients</button>
     <div class="title"><div><h1 id="title">Reviews</h1><p>Send your link, read what comes back, choose what goes on your website.</p></div></div>
+    <section id="invoice" class="panel" hidden>
+      <div class="title"><div><h2 id="inv-number"></h2><p id="inv-dates"></p></div><span class="tag due">Not paid</span></div>
+      <div class="two"><p><b>From</b><br>Conversing AI<br>conversingai.com<br>info@conversingai.com</p><p><b>To</b><br><span id="inv-to"></span></p></div>
+      <table><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody><tr><td id="inv-item"></td><td id="inv-usd"></td></tr></tbody>
+        <tfoot><tr><th>Total to pay</th><th id="inv-total"></th></tr></tfoot></table>
+      <p id="inv-note" class="fine"></p>
+      <div class="actions"><button id="inv-pay" class="btn" type="button">Pay this invoice</button><button id="inv-print" class="btn ghost" type="button">Print or save as PDF</button></div>
+    </section>
     <section id="billing" class="panel" hidden>
       <h2 id="plan-title"></h2><p id="plan-text"></p>
       <div class="actions"><button id="show-plans" class="btn ghost" type="button">Renew or change plan</button><button id="edit-profile" class="btn ghost" type="button">Edit my details</button></div>
@@ -86,6 +94,6 @@
     </div>
   </main>
   <p id="toast" role="status"></p>
-  <script src="/client-reviews/picture.js?v=20261228a" defer></script><script src="/client-reviews/admin.js?v=20261228e" defer></script>
+  <script src="/client-reviews/picture.js?v=20261228a" defer></script><script src="/client-reviews/admin.js?v=20261228f" defer></script>
 </body>
 </html>

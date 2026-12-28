@@ -40,6 +40,21 @@ await Promise.all([confirm(r1), confirm(r1), confirm(r1)]);
 const y = (await admin(null, c)).d;
 ok('one year, once', !y.locked && days(y.billing.paid_until) > 364 && days(y.billing.paid_until) < 366.5, y.billing);
 
+/* the last day: one invoice in the workspace and one by email, for what they paid last time */
+ok('no invoice before the last day', y.billing.invoice === null);
+await db`update clients set paid_until = now() + interval '30 seconds' where email = ${E}`;
+await Promise.all([cron('pretend'), cron('pretend'), admin(null, c), admin(null, c)]);
+const last = (await admin(null, c)).d, inv = last.billing.invoice;
+ok('invoice in the workspace', !last.locked && inv && /^CR-\d{4,}$/.test(inv.number) && inv.usd === 190 && inv.period === 'year' && inv.plan === 'starter', last.billing);
+ok('only one, and one email', (await db`select 1 from invoices where email = ${E}`).length === 1 && mail(E, 'Invoice ' + inv.number).length === 1 && mail(E, 'Invoice').length === 1);
+ok('email has the amounts', /\$190/.test(mail(E, 'Invoice')[0].text) && /2286/.test(mail(E, 'Invoice')[0].text));
+const other = await enter({ action: 'signup', name: 'Nosy ' + tag, email: 'n' + E });
+ok('nobody else sees it', !JSON.stringify((await admin(null, other.c)).d).includes(inv.number));
+const ri = refOf((await admin({ action: 'pay', plan: inv.plan, period: inv.period }, c)).d);
+await pretend(ri, 'status=success'); await confirm(ri);
+const after = (await admin(null, c)).d;
+ok('paid: invoice closed, another year', after.billing.invoice === null && days(after.billing.paid_until) > 364 && (await db`select status from invoices where email = ${E}`)[0].status === 'paid', after.billing);
+
 const r2 = refOf((await admin({ action: 'pay', plan: 'starter' }, c)).d);
 ok('no period means a month', (await pretend(r2, '')).d.amount === 22900);
 await pretend(r2, 'status=success'); await confirm(r2);
@@ -56,6 +71,7 @@ ok('no reminder a year early', mail(E, 'ends soon').length === 0);
 
 /* tidy: only what this run made */
 await db`delete from payments where email = ${E}`;
-await db`delete from clients where email = ${E}`;
+await db`delete from invoices where email = ${E}`;
+await db`delete from clients where email in (${E}, ${'n' + E})`;
 console.log(`${n - bad} of ${n} yearly checks passed`);
 process.exit(bad ? 1 : 0);

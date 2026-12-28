@@ -80,7 +80,9 @@ export async function settle(id) {
   }
   /* One statement, so a payment can add its month or year only once. Days left on another plan are kept at their value. */
   const [starter, unlimited] = PLANS.map((x) => x.usd);
-  const [c] = await sql`with p as (update payments set status = 'paid', paid_at = now() where id = ${p.id} and status = 'pending' returning client_id, plan, period)
+  const [c] = await sql`with p as (update payments set status = 'paid', paid_at = now() where id = ${p.id} and status = 'pending' returning client_id, plan, period),
+    i as (update invoices i set closed_at = now(), status = case when i.plan = p.plan and i.period = p.period then 'paid' else 'replaced' end
+      from p where i.client_id = p.client_id and i.status = 'open')
     update clients c set plan = p.plan, notice = 0, paid_until = now() + (case p.period when 'year' then interval '1 year' else interval '1 month' end) + case when c.paid_until > now() then (c.paid_until - now())
         * ((case c.plan when 'starter' then ${starter}::float8 else ${unlimited}::float8 end) / (case p.plan when 'starter' then ${starter}::float8 else ${unlimited}::float8 end))
         else interval '0' end
@@ -98,6 +100,20 @@ export async function settle(id) {
     ]);
   }
   return 'paid';
+}
+
+/** The client's unpaid invoice, or null. Made on the day their paid time ends, for the plan they last paid for. One at a time. */
+export async function openInvoice(clientId) {
+  const [starter, unlimited] = PLANS;
+  await sql`insert into invoices (client_id, client_name, email, plan, period, usd, period_end)
+    select id, name, email, plan, period, case when plan = 'starter' then case when period = 'year' then ${starter.year}::int else ${starter.usd}::int end
+        else case when period = 'year' then ${unlimited.year}::int else ${unlimited.usd}::int end end, paid_until
+    from (select c.*, coalesce((select p.period from payments p where p.client_id = c.id and p.status = 'paid' order by p.paid_at desc limit 1), 'month') as period
+      from clients c where c.id = ${clientId} and c.active and not c.free and c.plan is not null and c.paid_until < date_trunc('day', now()) + interval '1 day') x
+    on conflict do nothing`;
+  const [i] = await sql`select 'CR-' || i.number as number, i.client_name as name, i.email, i.plan, i.period, i.usd, i.issued_at, i.period_end, greatest(i.period_end + interval '3 days', i.issued_at) as due_at
+    from invoices i join clients c on c.id = i.client_id where i.client_id = ${clientId} and i.status = 'open' and not c.free`;
+  return i || null;
 }
 
 /** Payments somebody started and never came back from. */

@@ -125,3 +125,14 @@ a.brand { text-decoration: none; }
 .period button { min-height: 2.75rem; padding: 0.3rem 1.1rem; border: 0; border-radius: 0.6rem; background: none; color: var(--navy); font-weight: 700; cursor: pointer; }
 .period button[aria-pressed="true"] { background: var(--navy); color: #fff; }
 .period b { margin-left: 0.35rem; padding: 0.15rem 0.5rem; border-radius: 0.4rem; background: var(--gold); color: #000; font-size: 0.82rem; white-space: nowrap; }
+#invoice { margin-bottom: 1.5rem; }
+#invoice table { width: 100%; margin-top: 1.25rem; border-collapse: collapse; }
+#invoice :is(th, td) { padding: 0.65rem 0; border-top: 1px solid var(--line); text-align: left; }
+#invoice :is(th, td):last-child { text-align: right; }
+#invoice tfoot th { border-top: 2px solid var(--navy); font-size: 1.15rem; }
+.tag.due { background: #ffe7ea; color: #a01616; }
+@media print {
+  body { background: #fff; }
+  .top, #back, #app > .title, #billing, #profile, #work, #toast, #invoice .actions { display: none !important; }
+  #invoice { border: 0; padding: 0; }
+}

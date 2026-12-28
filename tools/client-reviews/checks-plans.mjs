@@ -113,7 +113,7 @@ await Promise.all([cron('pretend'), cron('pretend')]);
 ok('one reminder before', mail(E, 'ends soon').length === 1, mail(E).map((m) => m.subject));
 await set(-1);
 await cron('pretend'); await cron('pretend');
-ok('one when it ends, still open', mail(E, 'plan has ended').length === 1 && (await see(slug)).s === 200 && (await admin(null, c)).d.billing.state === 'grace');
+ok('one invoice when it ends, still open', mail(E, 'Invoice CR-').length === 1 && (await see(slug)).s === 200 && (await admin(null, c)).d.billing.state === 'grace');
 await set(-3.1);
 await cron('pretend'); await cron('pretend');
 const off = await admin(null, c);
@@ -126,6 +126,7 @@ const r3 = refOf((await admin({ action: 'pay', plan: 'starter' }, back.c)).d);
 await pretend(r3, 'status=success');
 await cron('pretend');
 const again = await admin(null, back.c);
+ok('paid for another plan: old invoice is replaced', off.d.billing.invoice.plan === 'unlimited' && again.d.billing.invoice === null && (await db`select status from invoices where client_id = ${id}`).map((x) => x.status).join() === 'replaced', off.d.billing.invoice);
 ok('daily check finds it, everything is back', !again.d.locked && again.d.counts.live === 953 && days(again.d.billing.paid_until) < 31.5 && (await see(slug)).s === 200, again.d.billing);
 
 /* accounts */
@@ -155,5 +156,6 @@ await admin({ action: 'switch', id: t.d.client.id, on: false }, own.c);
 for (const x of [id, t.d.client.id]) ok('delete', (await admin({ action: 'delete-client', id: x }, own.c)).s === 200);
 ok('payment records are kept', (await db`select 1 from payments where email = ${E} and status = 'paid'`).length === 3);
 await db`delete from payments where email = ${E}`;
+await db`delete from invoices where email = ${E}`;
 console.log(`${n - bad} of ${n} plan checks passed`);
 process.exit(bad ? 1 : 0);
