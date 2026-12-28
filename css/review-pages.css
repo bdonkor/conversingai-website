@@ -132,3 +132,10 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .top .btn.ghost { border-color: #fbf9f4; color: #fbf9f4; }
 .top .btn.ghost:hover { background: #fbf9f4; color: var(--navy); }
+
+/* the "Your review link" card: blue-black, milky white text */
+.panel.ready { background: var(--navy); border-color: var(--navy); color: #fbf9f4; }
+.panel.ready h2, .panel.ready > p:not(.linkbox) { color: #fbf9f4; }
+.panel.ready .linkbox { background: #fbf9f4; color: #000; }
+.panel.ready .btn.ghost { border-color: #fbf9f4; color: #fbf9f4; }
+.panel.ready .btn.ghost:hover { background: #fbf9f4; color: var(--navy); }
