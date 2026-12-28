@@ -39,7 +39,7 @@
     slug: 'The short name can only have small letters, numbers and single dashes.',
     website: 'That website address does not look right.', color: 'Please choose a colour.',
     photo: 'We could not use that picture. Please try a JPG or PNG.',
-    limit: 'You have used all 500 reviews on the Starter plan. Move to Unlimited, or delete some old ones.',
+    limit: 'You have used all 1,000 reviews on the Starter plan. Move to Unlimited, or delete some old ones.',
     payment_needed: 'Please choose a plan first.', payment: 'The payment page did not open. Please try again in a moment.',
     not_ready: 'Payment is not available right now. Please try again later.',
     changed: 'This has already changed. The list is now up to date.', signed_out: 'Please sign in again.',
@@ -228,7 +228,7 @@
   function planCard(p, now) {
     const box = el('section', 'panel plan' + (p.limit ? '' : ' dark')), price = el('p', 'price'), list = el('ul');
     price.append(el('b', '', '$' + p.usd), ' a month');
-    list.append(el('li', '', p.limit ? `Up to ${p.limit} reviews` : 'Unlimited reviews'));
+    list.append(el('li', '', p.limit ? `Up to ${p.limit.toLocaleString('en-GB')} reviews` : 'Unlimited reviews'));
     box.append(el('h2', '', p.name), price, el('p', 'ghs', p.ghs ? `You pay GH₵${p.ghs}` : ''), list,
       button('wide', now === p.id ? `Pay for another month` : `Pay for ${p.name}`, async (b) => {
         b.disabled = true;
@@ -240,7 +240,7 @@
     return box;
   }
   function billing(d) {
-    const b = d.billing, used = b.limit ? `${b.used} of ${b.limit} reviews used. ` : '';
+    const b = d.billing, used = b.limit ? `${b.used} of ${b.limit.toLocaleString('en-GB')} reviews used. ` : '';
     $('billing').hidden = d.owner;
     if (d.owner) return;
     const [title, text] = {

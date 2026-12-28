@@ -66,28 +66,30 @@ ok('made-up reference', (await confirm('cr-' + crypto.randomUUID())).d.payment =
 await pretend(r1, 'reference=' + r1);
 const five = await Promise.all([1, 2, 3, 4, 5].map(() => confirm(r1)));
 const paid = await admin(null, c);
-ok('paid: open', five.every((x) => x.d.payment === 'paid') && !paid.d.locked && paid.d.billing.plan === 'starter' && paid.d.billing.limit === 500, paid.d);
+ok('paid: open', five.every((x) => x.d.payment === 'paid') && !paid.d.locked && paid.d.billing.plan === 'starter' && paid.d.billing.limit === 1000, paid.d);
 ok('one payment, one month', days(paid.d.billing.paid_until) > 27 && days(paid.d.billing.paid_until) < 31.5, paid.d.billing);
 ok('one receipt, one note to owner', mail(E, 'Payment received').length === 1 && mail('owner@example.com', name + ' paid').length === 1);
 ok('review page open', (await see(slug)).s === 200);
 
-/* 500 reviews */
+/* 1,000 reviews */
 const id = paid.d.client.id;
-await db`insert into reviews (client_id, status, name, rating, body, consent_at, submitted_at) select ${id}, case when i <= 450 then 'live' else 'hidden' end, 'Sample ' || i, 5, 'Sample review ' || i, now(), now() - interval '2 days' - i * interval '1 minute' from generate_series(1, 499) i`;
+await db`insert into reviews (client_id, status, name, rating, body, consent_at, submitted_at) select ${id}, case when i <= 950 then 'live' else 'hidden' end, 'Sample ' || i, 5, 'Sample review ' || i, now(), now() - interval '2 days' - i * interval '1 minute' from generate_series(1, 999) i`;
 ip++;
 for (let i = 0; i < 3; i++) await call('/api/client-reviews', review());
 let l = await admin(null, c);
-ok('new ones wait', l.d.counts.new === 3 && l.d.billing.used === 499, l.d.counts);
+ok('new ones wait', l.d.counts.new === 3 && l.d.billing.used === 999, l.d.counts);
 const [a, b, z] = l.d.reviews.map((r) => r.id);
-ok('500th approved', (await admin({ action: 'approve', id: a }, c)).s === 200);
-ok('501st refused', (await admin({ action: 'approve', id: b }, c)).d.error === 'limit' && (await admin({ action: 'hide', id: b }, c)).d.error === 'limit');
+ok('1000th approved', (await admin({ action: 'approve', id: a }, c)).s === 200);
+ok('1001st refused', (await admin({ action: 'approve', id: b }, c)).d.error === 'limit' && (await admin({ action: 'hide', id: b }, c)).d.error === 'limit');
 ok('hiding and showing old ones still works', (await admin({ action: 'hide', id: a }, c)).s === 200 && (await admin({ action: 'approve', id: a }, c)).s === 200);
 ok('full: customers can still send', (await call('/api/client-reviews', review())).s === 200);
 const seen = new Set();
-for (let from = 0, more = true; more; from += 60) { const p = await see(slug, '&from=' + from); p.d.reviews.forEach((r) => seen.add(r.id)); more = p.d.more; }
-ok('visitors can reach every review', seen.size === 451, seen.size);
-const pg = await call('/api/client-reviews-admin?status=live&from=450', null, c);
-ok('client can reach every review', pg.d.reviews.length === 1 && pg.d.counts.live === 451, pg.d.counts);
+const pages = await Promise.all(Array.from({ length: 16 }, (_, i) => see(slug, '&from=' + i * 60)));
+pages.forEach((p) => p.d.reviews.forEach((r) => seen.add(r.id)));
+ok('last page says so', pages.every((p, i) => p.d.more === (i < 15)));
+ok('visitors can reach every review', seen.size === 951, seen.size);
+const pg = await call('/api/client-reviews-admin?status=live&from=950', null, c);
+ok('client can reach every review', pg.d.reviews.length === 1 && pg.d.counts.live === 951, pg.d.counts);
 
 /* upgrade; the browser never comes back from Paystack */
 const r2 = refOf((await admin({ action: 'pay', plan: 'unlimited' }, c)).d);
@@ -117,7 +119,7 @@ const r3 = refOf((await admin({ action: 'pay', plan: 'starter' }, back.c)).d);
 await pretend(r3, 'status=success');
 await cron('pretend');
 const again = await admin(null, back.c);
-ok('daily check finds it, everything is back', !again.d.locked && again.d.counts.live === 453 && days(again.d.billing.paid_until) < 31.5 && (await see(slug)).s === 200, again.d.billing);
+ok('daily check finds it, everything is back', !again.d.locked && again.d.counts.live === 953 && days(again.d.billing.paid_until) < 31.5 && (await see(slug)).s === 200, again.d.billing);
 
 /* accounts */
 const twice = await enter({ action: 'signup', name: 'Other', email: E });

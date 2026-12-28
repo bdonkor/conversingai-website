@@ -8,7 +8,7 @@
 import { sql } from './_client-reviews-shared.js';
 import { sendEmail } from './_client-reviews-email.js';
 
-export const PLANS = [{ id: 'starter', name: 'Starter', usd: 19, limit: 500 }, { id: 'unlimited', name: 'Unlimited', usd: 50, limit: null }];
+export const PLANS = [{ id: 'starter', name: 'Starter', usd: 19, limit: 1000 }, { id: 'unlimited', name: 'Unlimited', usd: 50, limit: null }];
 export const planOf = (id) => PLANS.find((p) => p.id === id);
 export const SITE = 'https://conversingai.com';
 export const ownerEmail = () => (process.env.CLIENT_REVIEWS_OWNER || 'info@conversingai.com').trim().toLowerCase();
