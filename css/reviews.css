@@ -41,4 +41,19 @@
   .rv-grid:not([data-count="1"]) { flex-wrap: nowrap; justify-content: flex-start; margin: 0 -1rem; padding: 0.25rem 1rem 1.1rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 1rem; }
   .rv-grid:not([data-count="1"]) .rv-card { flex: 0 0 min(80%, 18rem); scroll-snap-align: start; }
 }
-@media (prefers-reduced-motion: reduce) { .rv-card { transition: none; } }
+
+/* four or more reviews: the row glides right to left, and stops while someone reads */
+.rv-grid.rv-glide { display: block; margin: 0; padding: 0.4rem 0 1.4rem; overflow: hidden; container-type: inline-size; }
+.rv-track { display: flex; gap: 1rem; width: max-content; animation: rvGlide var(--time, 40s) linear infinite; }
+.rv-grid.rv-glide .rv-card { flex: 0 0 calc((100cqw - 3rem) / 4); }
+.rv-glide:has(:focus-visible) .rv-track, .rv-hold .rv-track { animation-play-state: paused; }
+/* only for a real mouse: on a touch screen "hover" sticks after a tap and would never let go */
+@media (hover: hover) and (pointer: fine) { .rv-glide:hover .rv-track { animation-play-state: paused; } }
+@keyframes rvGlide { to { transform: translateX(calc(-50% - 0.5rem)); } }
+@media (max-width: 960px) { .rv-grid.rv-glide .rv-card { flex-basis: min(80cqw, 18rem); } }
+@media (prefers-reduced-motion: reduce) {
+  .rv-card { transition: none; }
+  .rv-track { animation: none; }
+  .rv-copy { display: none; }
+  .rv-grid.rv-glide { overflow-x: auto; }
+}

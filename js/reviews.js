@@ -1,12 +1,12 @@
-/* Approved reviews, newest first: the homepage shows the latest four as
-   cards, /review shows them all as a plain list.
+/* Approved reviews, newest first: the homepage glides through the latest
+   ones as cards (four in view, paused while someone reads), /review shows them all as a plain list.
    The section stays hidden while there is nothing approved in /admin. */
 (function () {
   'use strict';
   const section = document.getElementById('reviews');
   if (!section) return;
   const plain = section.dataset.show === 'all';
-  const first = plain ? Infinity : 4;
+  const first = plain ? Infinity : 10;
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -65,6 +65,27 @@
     return c;
   }
 
+  /* The row moves right to left. A second copy follows the first, so the loop has no gap.
+     The mouse or keyboard focus pauses it (css); on a touch screen, a tap pauses it to read. */
+  function glide(grid, cards, copies) {
+    const track = el('div', 'rv-track');
+    copies.forEach((c) => {
+      c.querySelectorAll('a').forEach((a) => { a.tabIndex = -1; });
+      c.classList.add('rv-copy'); c.setAttribute('aria-hidden', 'true'); });
+    track.append(...cards, ...copies);
+    track.style.setProperty('--time', cards.length * 7 + 's');
+    grid.classList.add('rv-glide');
+    grid.append(track);
+    let t;
+    grid.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      clearTimeout(t);
+      grid.classList.add('rv-hold');
+      t = setTimeout(() => grid.classList.remove('rv-hold'), 6000);
+    });
+    grid.addEventListener('focusout', () => { grid.scrollLeft = 0; });
+  }
+
   /* Long reviews are cut to five lines, with a button to open them. */
   function trim(cards) {
     cards.forEach((c) => {
@@ -78,6 +99,7 @@
         b.textContent = short ? 'Read more' : 'Read less';
         b.setAttribute('aria-expanded', String(!short));
       };
+      if (c.classList.contains('rv-copy')) b.tabIndex = -1;
       p.after(b);
     });
   }
@@ -87,9 +109,11 @@
     const cards = d.reviews.map(plain ? row : card);
     const grid = section.querySelector('.rv-grid, .rv-list');
     grid.dataset.count = cards.length;
-    grid.append(...cards.slice(0, first));
+    const shown = cards.slice(0, first);
+    if (!plain && shown.length > 3) glide(grid, shown, d.reviews.slice(0, first).map(card));
+    else grid.append(...shown);
     const more = section.querySelector('.rv-more');
-    if (more) more.hidden = cards.length <= first;      // links to the full list on /review
+    if (more) more.hidden = cards.length <= 4;      // links to the full list on /review
     /* our own app's users are not clients, so do not call them that */
     if (d.reviews.some((r) => r.kind === 'user')) section.querySelector('.highlight').textContent = 'Customers Say';
     section.hidden = false;
@@ -97,7 +121,8 @@
     if (jump) jump.hidden = false;
     /* the list was hidden when the page opened, so go to it now */
     if (plain && location.hash === '#reviews') section.scrollIntoView();
-    trim(cards);
-    if (document.fonts) document.fonts.ready.then(() => trim(cards));
+    const all = [...grid.querySelectorAll('.rv-card')];
+    trim(all);
+    if (document.fonts) document.fonts.ready.then(() => trim(all));
   }).catch(() => {});
 })();
