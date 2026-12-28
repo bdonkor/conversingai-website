@@ -122,3 +122,6 @@ dist
 
 # Microsoft Office temporary lock files
 ~$*
+
+# Client reviews: test database address and pretend mailbox
+tools/client-reviews/.local/

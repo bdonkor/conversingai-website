@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leave a review</title><meta name="robots" content="noindex">
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="/client-reviews/style.css?v=20261228a">
+</head>
+<body>
+  <header class="head" id="head"></header>
+  <main class="page review">
+    <section id="state" class="panel stack"><h1 id="state-title">Opening the review page&hellip;</h1><p id="state-text"></p><a id="state-link" class="btn" hidden>Visit our website</a></section>
+    <form id="form" class="panel" hidden novalidate>
+      <h1>How did we do?</h1>
+      <p>Two or three honest sentences are enough.</p>
+      <fieldset class="stars"><legend>Your rating</legend><div class="star-row"><input type="radio" name="rating" id="r1" value="1"><label for="r1" title="Poor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><span class="sr">1 out of 5, Poor</span></label><input type="radio" name="rating" id="r2" value="2"><label for="r2" title="Fair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><span class="sr">2 out of 5, Fair</span></label><input type="radio" name="rating" id="r3" value="3"><label for="r3" title="Good"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><span class="sr">3 out of 5, Good</span></label><input type="radio" name="rating" id="r4" value="4"><label for="r4" title="Very good"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><span class="sr">4 out of 5, Very good</span></label><input type="radio" name="rating" id="r5" value="5"><label for="r5" title="Excellent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><span class="sr">5 out of 5, Excellent</span></label></div><output id="star-word" aria-live="polite"></output></fieldset>
+      <label class="field"><span>Your review</span><textarea name="body" rows="5" maxlength="700" placeholder="What did you buy or have done, and how did it go?"></textarea><small id="count">0 of 700</small></label>
+      <div class="two">
+        <label class="field"><span>Your name</span><input name="name" maxlength="80" autocomplete="name"></label>
+        <label class="field"><span>Job title <em>optional</em></span><input name="role" maxlength="80" autocomplete="organization-title"></label>
+        <label class="field"><span>Business <em>optional</em></span><input name="business" maxlength="100" autocomplete="organization"></label>
+        <div class="field"><span id="photo-label">Photo <em>optional</em></span><div class="photo-row"><span id="preview" class="avatar" aria-hidden="true">+</span><input type="file" id="photo" accept="image/*" aria-labelledby="photo-label"></div></div>
+      </div>
+      <label class="check"><input type="checkbox" name="consent"><span id="consent-text"></span></label>
+      <label class="sr" aria-hidden="true">Leave this empty<input name="leave_blank" tabindex="-1" autocomplete="off"></label>
+      <p id="error" class="error" role="alert" hidden></p>
+      <button class="btn wide" type="submit">Send my review</button>
+      <p class="fine" id="fine"></p>
+    </form>
+  </main>
+  <section id="reviews" class="said" hidden><h2>What customers say</h2><div id="rows"></div></section>
+  <script src="/client-reviews/picture.js?v=20261228a" defer></script><script src="/client-reviews/review.js?v=20261228a" defer></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customer reviews</title><meta name="robots" content="noindex">
+  <link rel="icon" href="/client-reviews/favicon.png"><link rel="stylesheet" href="/client-reviews/style.css?v=20261228a">
+</head>
+<body>
+  <header class="top"><span class="brand"><img src="/client-reviews/logo.webp" alt="" width="335" height="167"><span>Customer Reviews</span></span><button id="logout" class="btn ghost" type="button" hidden>Sign out</button></header>
+
+  <main id="login" class="page narrow" hidden>
+    <div class="panel">
+      <h1>Sign in</h1>
+      <form id="ask" novalidate><p>We send a 6-digit code to your email.</p>
+        <label class="field"><span>Your email</span><input id="email" type="email" autocomplete="email" maxlength="120"></label>
+        <div class="actions"><button class="btn wide" type="submit">Send my code</button></div></form>
+      <form id="code-form" hidden novalidate><p id="sent-to"></p>
+        <label class="field"><span>Code</span><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+        <div class="actions"><button class="btn wide" type="submit">Sign in</button></div>
+        <button id="again" class="textlink" type="button">Use another email or get a new code</button></form>
+      <p id="login-error" class="error" role="alert" hidden></p>
+    </div>
+  </main>
+
+  <main id="clients" class="page" hidden>
+    <div class="title"><div><h1>Clients</h1><p>Add a client, give them their code, and open their reviews.</p></div>
+      <button id="add" class="btn" type="button">+ Add client</button></div>
+    <form id="client-form" class="panel" hidden novalidate>
+      <h2 id="form-title">Add a client</h2>
+      <div class="two">
+        <label class="field"><span>Business name</span><input name="name" maxlength="80"></label>
+        <label class="field"><span>Email they sign in with</span><input name="email" type="email" maxlength="120" autocomplete="off"></label>
+        <label class="field" id="slug-field"><span>Short name for their link</span><input name="slug" maxlength="40" autocapitalize="off" placeholder="hydrocom"><small>Small letters, numbers and dashes. It cannot be changed later.</small></label>
+        <label class="field"><span>Website <em>optional</em></span><input name="website" maxlength="200" inputmode="url" placeholder="example.com"></label>
+        <label class="field"><span>Colour of the cards and form</span><input name="color" type="color" value="#12224a"></label>
+        <label class="field"><span>Logo <em>optional</em></span><input id="logo" type="file" accept="image/*"></label>
+      </div>
+      <p id="form-error" class="error" role="alert" hidden></p>
+      <div class="actions"><button class="btn" type="submit">Save</button><button id="cancel" class="btn ghost" type="button">Cancel</button></div>
+    </form>
+    <div id="client-list" class="list"></div>
+  </main>
+
+  <main id="app" class="page" hidden>
+    <button id="back" class="textlink" type="button" hidden>&larr; All clients</button>
+    <div class="title"><div><h1 id="title">Reviews</h1><p>Send your link, read what comes back, choose what goes on your website.</p></div></div>
+    <section id="share" class="panel dark">
+      <h2>Your review link</h2>
+      <p>Send this same link to any customer. Their review comes back here for you to approve.</p>
+      <p class="box" id="link"></p>
+      <div class="actions"><a id="wa" class="btn" target="_blank" rel="noopener">Send on WhatsApp</a><button id="copy-link" class="btn ghost" type="button">Copy link</button></div>
+      <details id="install"><summary>Show the reviews on a website</summary>
+        <label class="field"><span>What is the website made with?</span>
+          <select id="kind"><option value="html">HTML files (GitHub, Vercel, cPanel)</option><option value="next">Next.js</option><option value="react">React (Vite)</option><option value="wordpress">WordPress</option><option value="builder">Wix, Shopify or Squarespace</option></select></label>
+        <ol id="steps"></ol>
+        <pre class="box" id="snippet"></pre>
+        <div class="actions"><button id="copy-code" class="btn ghost" type="button">Copy code</button></div>
+        <p class="fine">You do this once. Reviews appear and disappear by themselves after that.</p>
+      </details>
+    </section>
+    <nav class="tabs" aria-label="Reviews"><button type="button" data-tab="new">To approve <b></b></button><button type="button" data-tab="live">On the website <b></b></button><button type="button" data-tab="hidden">Hidden <b></b></button></nav>
+    <div id="list" class="list"></div>
+  </main>
+  <p id="toast" role="status"></p>
+  <script src="/client-reviews/picture.js?v=20261228a" defer></script><script src="/client-reviews/admin.js?v=20261228a" defer></script>
+</body>
+</html>

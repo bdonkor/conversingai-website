@@ -448,9 +448,30 @@
           "value": "public, max-age=0, must-revalidate"
         }
       ]
+    },
+    {
+      "source": "/client-reviews/widget.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=600" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cross-Origin-Resource-Policy", "value": "cross-origin" }
+      ]
+    },
+    {
+      "source": "/(client-reviews|client-reviews/form|r/.*)",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; img-src 'self' data: blob:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Robots-Tag", "value": "noindex" }
+      ]
     }
   ],
   "rewrites": [
+    {
+      "source": "/r/:slug",
+      "destination": "/client-reviews/form"
+    },
     {
       "source": "/ai-chat-agents/customer-service",
       "destination": "/ai-chat-agents-customer-service"
