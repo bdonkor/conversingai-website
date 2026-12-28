@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  let reviews = [], client = null, tab = '', codeId = '', editing = null, logo = '';
+  let reviews = [], counts = {}, client = null, tab = '', codeId = '', editing = null, logo = '', profile = null, profileLogo = '';
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -39,6 +39,9 @@
     slug: 'The short name can only have small letters, numbers and single dashes.',
     website: 'That website address does not look right.', color: 'Please choose a colour.',
     photo: 'We could not use that picture. Please try a JPG or PNG.',
+    limit: 'You have used all 500 reviews on the Starter plan. Move to Unlimited, or delete some old ones.',
+    payment_needed: 'Please choose a plan first.', payment: 'The payment page did not open. Please try again in a moment.',
+    not_ready: 'Payment is not available right now. Please try again later.',
     changed: 'This has already changed. The list is now up to date.', signed_out: 'Please sign in again.',
   };
   const problem = (d) => messages[d.error] || 'Something went wrong. Please try again.';
@@ -90,11 +93,17 @@
   };
 
   /* ------------------------------------------------------------- clients */
+  const date = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const planName = (id) => (id === 'unlimited' ? 'Unlimited' : 'Starter');
+  function standing(c) {
+    return { free: 'No payment needed', unpaid: 'Not paid yet', active: `${planName(c.plan)}, paid until ${date(c.paid_until)}`,
+      grace: `${planName(c.plan)}, ended ${date(c.paid_until)}`, ended: `Not renewed since ${date(c.paid_until)}` }[c.state];
+  }
   function clientItem(c) {
     const box = el('article', 'item ' + (c.active ? 'live' : 'off'));
     const who = el('div', 'who'), text = el('div');
     text.append(el('strong', '', c.name), el('small', '', [c.email, c.website.replace(/^https?:\/\//, '').replace(/\/$/, '')].filter(Boolean).join(' · ')));
-    who.append(text, el('span', 'tag', c.active ? `${c.live} on the website` : 'Switched off'));
+    who.append(text, el('span', 'tag', c.active ? `${c.live} on the website` : 'Switched off'), el('span', 'tag', standing(c)));
     if (c.waiting) who.append(el('span', 'tag', `${c.waiting} to approve`));
     const actions = el('div', 'actions');
     actions.append(button('', 'Open', () => { client = c.id; tab = ''; load(); scrollTo(0, 0); }), button('ghost', 'Edit', () => form(c)));
@@ -121,7 +130,10 @@
     fault('form-error');
     $('form-title').textContent = c ? `Edit ${c.name}` : 'Add a client';
     $('slug-field').hidden = !!c;
-    if (c) for (const k of ['name', 'email', 'website', 'color']) f.elements[k].value = c[k];
+    if (c) {
+      for (const k of ['name', 'email', 'website', 'color']) f.elements[k].value = c[k];
+      f.elements.free.checked = c.free;
+    }
     f.hidden = false;
     f.scrollIntoView({ block: 'center' });
     f.elements.name.focus({ preventScroll: true });
@@ -144,7 +156,7 @@
     const f = e.target, b = f.querySelector('[type=submit]'), v = f.elements;
     b.disabled = true;
     const d = await api({ action: 'save-client', id: editing ? editing.id : undefined, name: v.name.value, email: v.email.value,
-      slug: v.slug.value, website: v.website.value, color: v.color.value, logo });
+      slug: v.slug.value, website: v.website.value, color: v.color.value, free: v.free.checked, logo });
     b.disabled = false;
     if (!d.ok) return fault('form-error', problem(d));
     f.hidden = true;
@@ -165,6 +177,7 @@
     b.disabled = false;
     toast(d.ok ? done : problem(d));
     if (d.ok || d.error === 'changed') load();
+    if (d.error === 'payment_needed') load();
   }
   function item(r) {
     const box = el('article', 'item ' + (r.status === 'hidden' ? 'off' : r.status));
@@ -192,14 +205,102 @@
   }
   function draw() {
     document.querySelectorAll('.tabs button').forEach((b) => {
-      b.querySelector('b').textContent = reviews.filter((r) => r.status === b.dataset.tab).length;
+      b.querySelector('b').textContent = counts[b.dataset.tab];
       b.setAttribute('aria-current', String(b.dataset.tab === tab));
     });
-    const rows = reviews.filter((r) => r.status === tab);
-    $('list').replaceChildren(...(rows.length ? rows.map(item) : [el('p', 'empty', empty[tab])]));
+    $('list').replaceChildren(...(reviews.length ? reviews.map(item) : [el('p', 'empty', empty[tab])]));
+    $('more').hidden = reviews.length >= counts[tab];
   }
-  document.querySelectorAll('.tabs button').forEach((b) => { b.onclick = () => { tab = b.dataset.tab; draw(); }; });
+  document.querySelectorAll('.tabs button').forEach((b) => { b.onclick = () => { tab = b.dataset.tab; load(); }; });
+  $('more').onclick = async (e) => {
+    e.target.disabled = true;
+    const d = await api(null, address(reviews.length));
+    e.target.disabled = false;
+    if (!d.ok) return toast(problem(d));
+    const seen = new Set(reviews.map((r) => r.id));
+    reviews.push(...d.reviews.filter((r) => !seen.has(r.id)));
+    counts = d.counts;
+    draw();
+  };
   $('back').onclick = () => { client = null; load(); };
+
+  /* ------------------------------------------------------------- plan and payment */
+  function planCard(p, now) {
+    const box = el('section', 'panel plan' + (p.limit ? '' : ' dark')), price = el('p', 'price'), list = el('ul');
+    price.append(el('b', '', '$' + p.usd), ' a month');
+    list.append(el('li', '', p.limit ? `Up to ${p.limit} reviews` : 'Unlimited reviews'));
+    box.append(el('h2', '', p.name), price, el('p', 'ghs', p.ghs ? `You pay GH₵${p.ghs}` : ''), list,
+      button('wide', now === p.id ? `Pay for another month` : `Pay for ${p.name}`, async (b) => {
+        b.disabled = true;
+        const d = await api({ action: 'pay', plan: p.id });
+        if (d.ok) { location.href = d.url; return; }
+        b.disabled = false;
+        toast(problem(d));
+      }));
+    return box;
+  }
+  function billing(d) {
+    const b = d.billing, used = b.limit ? `${b.used} of ${b.limit} reviews used. ` : '';
+    $('billing').hidden = d.owner;
+    if (d.owner) return;
+    const [title, text] = {
+      free: ['Your account', 'Your account is active.'],
+      unpaid: ['Choose a plan to start', 'Your review link and website code appear here as soon as you have paid.'],
+      active: [`${planName(b.plan)} plan`, `${used}Paid until ${date(b.paid_until)}.` + (b.limit && b.used >= b.limit ? ' New reviews still arrive, but you need Unlimited to approve them.' : '')],
+      grace: ['Your plan has ended', `It ended on ${date(b.paid_until)}. Renew now, before your reviews come off your website.`],
+      ended: ['Your reviews are off your website', `Your plan ended on ${date(b.paid_until)}. Nothing was deleted. Pay for a month and everything comes back.`],
+    }[b.state];
+    $('plan-title').textContent = title;
+    $('plan-text').textContent = text;
+    $('show-plans').hidden = b.state !== 'active';
+    const open = b.state !== 'active' && b.state !== 'free';
+    $('plan-list').replaceChildren(...(b.plans || []).map((p) => planCard(p, b.plan)));
+    $('plan-list').hidden = $('plan-fine').hidden = !open;
+  }
+  $('show-plans').onclick = () => { $('plan-list').hidden = $('plan-fine').hidden = !$('plan-list').hidden; };
+
+  $('edit-profile').onclick = () => {
+    const f = $('profile');
+    f.reset();
+    profileLogo = '';
+    fault('profile-error');
+    for (const k of ['name', 'website', 'color']) f.elements[k].value = profile[k];
+    f.hidden = false;
+    f.scrollIntoView({ block: 'center' });
+  };
+  $('profile-cancel').onclick = () => { $('profile').hidden = true; };
+  $('profile').elements.logo.onchange = async (e) => {
+    profileLogo = '';
+    fault('profile-error');
+    if (!e.target.files[0]) return;
+    try { profileLogo = await window.shrinkPicture(e.target.files[0], 'logo'); } catch { e.target.value = ''; fault('profile-error', messages.photo); }
+  };
+  $('profile').onsubmit = async (e) => {
+    e.preventDefault();
+    const v = e.target.elements, b = e.target.querySelector('[type=submit]');
+    b.disabled = true;
+    const d = await api({ action: 'save-profile', name: v.name.value, website: v.website.value, color: v.color.value, logo: profileLogo });
+    b.disabled = false;
+    if (!d.ok) return fault('profile-error', problem(d));
+    $('profile').hidden = true;
+    toast('Saved');
+    load();
+  };
+
+  /* Coming back from Paystack. Mobile money can take a moment, so ask a few times. */
+  async function returned(reference) {
+    history.replaceState(null, '', location.pathname);
+    toast('Checking your payment…');
+    let d;
+    for (let i = 0; i < 6; i++) {
+      d = await api({ action: 'confirm', reference });
+      if (d.payment !== 'pending') break;
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+    await load();
+    toast({ paid: $('login').hidden ? 'Thank you. Your payment was received.' : 'Payment received. Sign in to continue.',
+      pending: 'Your payment is still being confirmed. We will email you as soon as it arrives.' }[d.payment] || 'The payment was not finished, so nothing has changed.');
+  }
 
   /* The code to paste, and where, for each kind of website */
   function showCode(link) {
@@ -219,8 +320,9 @@
     $('snippet').textContent = code;
   }
 
+  const address = (from) => '?' + new URLSearchParams({ ...(client && { client }), ...(tab && { status: tab }), ...(from && { from }) });
   async function load() {
-    const d = await api(null, client ? '?client=' + client : '');
+    const d = await api(null, address());
     if (!d.ok) {
       if (d.error === 'signed_out') return;
       if ($('clients').hidden && $('app').hidden) { show('login'); fault('login-error', problem(d)); } else toast(problem(d));
@@ -230,10 +332,15 @@
       $('client-list').replaceChildren(...(d.clients.length ? d.clients.map(clientItem) : [el('p', 'empty', 'No clients yet. Press “Add client” to start.')]));
       return show('clients');
     }
-    reviews = d.reviews;
-    if (!tab) tab = reviews.some((r) => r.status === 'new') || !reviews.some((r) => r.status === 'live') ? 'new' : 'live';
+    profile = d.client;
+    billing(d);
+    $('work').hidden = !!d.locked;
     $('back').hidden = !d.owner;
     $('title').textContent = d.client.name + (d.client.active ? '' : ' (switched off)');
+    if (d.locked) return show('app');
+    reviews = d.reviews;
+    counts = d.counts;
+    tab = d.status;
     const link = `${location.origin}/r/${d.client.slug}`;
     $('link').textContent = link;
     showCode(link);
@@ -244,5 +351,6 @@
     show('app');
     draw();
   }
-  load();
+  const reference = new URLSearchParams(location.search).get('reference');
+  if (reference) returned(reference); else load();
 })();

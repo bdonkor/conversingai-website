@@ -34,6 +34,15 @@
     $('fine').textContent = `${d.name} reads every review before it appears. To change or remove yours later, contact them.`;
     $('state').hidden = true;
     form.hidden = false;
+    add(d);
+    $('reviews').hidden = !d.reviews.length;
+    if (location.hash === '#reviews') $('reviews').scrollIntoView();
+  }).catch(() => say('We could not open this page', 'Please check your internet connection and refresh the page.'));
+
+  let shown = 0;
+  function add(d) {
+    shown += d.reviews.length;
+    $('more').hidden = !d.more;
     d.reviews.forEach((r) => {
       const row = el('article', 'row'), by = el('p'), stars = el('span', 'rating', '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating));
       stars.setAttribute('role', 'img');
@@ -43,9 +52,12 @@
       row.append(stars, el('p', '', r.body), by);
       $('rows').append(row);
     });
-    $('reviews').hidden = !d.reviews.length;
-    if (location.hash === '#reviews') $('reviews').scrollIntoView();
-  }).catch(() => say('We could not open this page', 'Please check your internet connection and refresh the page.'));
+  }
+  $('more').onclick = async (e) => {
+    e.target.disabled = true;
+    try { add(await (await fetch(`/api/client-reviews?c=${encodeURIComponent(client)}&from=${shown}`)).json()); } catch { /* the button stays, to try again */ }
+    e.target.disabled = false;
+  };
 
   form.addEventListener('change', (e) => {
     if (e.target.name !== 'rating') return;

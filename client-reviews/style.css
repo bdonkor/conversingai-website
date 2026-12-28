@@ -98,3 +98,25 @@ details ol { margin: 0.6rem 0 0; padding-left: 1.25rem; }
 .said { width: min(100% - 2rem, 44rem); margin: 0 auto 4rem; }
 .row { padding: 1.1rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .said h2 { margin-bottom: 1rem; text-align: center; }
+
+/* plans and payment */
+a.brand { text-decoration: none; }
+.intro { max-width: 44rem; margin: 0 auto 2rem; text-align: center; }
+.intro p { margin-top: 0.7rem; font-size: 1.1rem; }
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1.25rem; max-width: 46rem; margin: 0 auto 2rem; }
+.plan { display: flex; flex-direction: column; }
+.plan.chosen { outline: 4px solid #6f95ff; outline-offset: 2px; }
+.price { margin-top: 0.4rem; } .price b { font-size: 2.6rem; line-height: 1.1; letter-spacing: -0.03em; }
+.ghs { min-height: 1.5rem; font-size: 0.95rem; }
+.plan ul { flex: 1; margin: 1rem 0 1.4rem; padding: 0; list-style: none; }
+.plan li { padding: 0.45rem 0; border-top: 1px solid var(--line); }
+.plan.dark li { border-color: #4a5d92; }
+.page > .narrow { margin: 0 auto 2rem; }
+.fine a, .faq a { color: var(--blue); }
+.faq { max-width: 44rem; margin: 2.5rem auto 0; }
+.faq h3 { margin: 1.2rem 0 0.2rem; font-size: 1.05rem; }
+.faq h3 + p + p { margin-top: 1.4rem; }
+#billing { margin-bottom: 1.5rem; }
+#billing .plans { max-width: none; margin: 1.25rem 0 0; }
+#profile { margin-bottom: 1.5rem; }
+.more { display: flex; justify-content: center; margin: 1.25rem 0; }

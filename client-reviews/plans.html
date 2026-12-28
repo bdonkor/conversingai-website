@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customer reviews for your website | Conversing AI</title><meta name="robots" content="noindex">
+  <meta name="description" content="Collect reviews from your customers, approve the ones you want, and show them on the website you already have. From $19 a month.">
+  <link rel="icon" href="/client-reviews/favicon.png"><link rel="stylesheet" href="/client-reviews/style.css?v=20261228b">
+</head>
+<body>
+  <header class="top"><a class="brand" href="/"><img src="/client-reviews/logo.webp" alt="Conversing AI" width="335" height="167"><span>Customer Reviews</span></a><a class="btn ghost" href="/client-reviews">Sign in</a></header>
+
+  <main class="page">
+    <div class="intro"><h1>Put your customers’ reviews on your website</h1>
+      <p>Send one link. Your customers write, you approve, and the reviews appear on the website you already have.</p></div>
+
+    <div class="plans" id="plans">
+      <section class="panel plan"><h2>Starter</h2><p class="price"><b>$19</b> a month</p><p class="ghs" data-ghs="starter"></p>
+        <ul><li>Up to 500 reviews</li><li>Your own review link</li><li>Your logo and colour</li><li>An email for each new review</li></ul>
+        <button class="btn wide" type="button" data-plan="starter">Choose Starter</button></section>
+      <section class="panel plan dark"><h2>Unlimited</h2><p class="price"><b>$50</b> a month</p><p class="ghs" data-ghs="unlimited"></p>
+        <ul><li>Unlimited reviews</li><li>Your own review link</li><li>Your logo and colour</li><li>An email for each new review</li></ul>
+        <button class="btn wide" type="button" data-plan="unlimited">Choose Unlimited</button></section>
+    </div>
+
+    <section id="soon" class="panel narrow stack" hidden><h2>Sign-up opens soon</h2><p>We are finishing the payment page. Tell us about your business and we will set you up ourselves.</p><a class="btn" href="/contact">Contact us</a></section>
+
+    <section id="join" class="panel narrow" hidden>
+      <h2 id="join-title">Create your account</h2>
+      <form id="signup" novalidate>
+        <label class="field"><span>Business name</span><input name="name" maxlength="80" autocomplete="organization"></label>
+        <label class="field"><span>Your email</span><input name="email" type="email" maxlength="120" autocomplete="email"><small>You sign in with this email. There is no password.</small></label>
+        <label class="field"><span>Website <em>optional</em></span><input name="website" maxlength="200" inputmode="url" placeholder="example.com"></label>
+        <div class="actions"><button class="btn wide" type="submit">Continue</button></div>
+        <p class="fine">By continuing you agree to our <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</p>
+      </form>
+      <form id="prove" hidden novalidate><p id="sent-to"></p>
+        <label class="field"><span>Code</span><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+        <div class="actions"><button class="btn wide" type="submit">Continue to payment</button></div>
+        <button id="again" class="textlink" type="button">Change my details or get a new code</button></form>
+      <p id="error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section class="faq"><h2>Good to know</h2>
+      <h3>How do I pay?</h3><p>With mobile money or a card, through Paystack. Prices are in dollars and you are charged the same amount in Ghana cedis at the day’s rate.</p>
+      <h3>Does it renew by itself?</h3><p>No. Each payment covers one month. We email you before it ends so you can pay for the next one.</p>
+      <h3>What if I stop paying?</h3><p>Your reviews come off your website 3 days after the month ends. Nothing is deleted, and they return when you pay again.</p>
+      <h3>What counts towards the 500?</h3><p>Every review you approve or hide. New reviews still arrive after that. They wait for you until you move to Unlimited or delete old ones.</p>
+      <h3>Which websites does it work on?</h3><p>Any website where you can add a few lines of code: WordPress, HTML, Next.js, React, Wix, Shopify and Squarespace. Some website builders only allow this on their paid plans.</p>
+      <p>Read our <a href="/refund">refund policy</a>, or <a href="/contact">ask us a question</a>.</p>
+      <p class="fine" id="rates" hidden>Cedi amounts: <a href="https://www.exchangerate-api.com" rel="noopener">Rates By Exchange Rate API</a></p></section>
+  </main>
+  <script src="/client-reviews/plans.js?v=20261228b" defer></script>
+</body>
+</html>
