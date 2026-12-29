@@ -116,6 +116,25 @@ details ol { margin: 0.6rem 0 0; padding-left: 1.25rem; }
 .row { padding: 1.1rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .said h2 { margin-bottom: 1rem; text-align: center; }
 
+/* the guide */
+.guide .tabs { flex-wrap: wrap; justify-content: center; overflow: visible; margin-bottom: 1.5rem; }
+.guide .tabs a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 1.05rem; border: 1.5px solid var(--navy); border-radius: 0.7rem; background: #fff; color: var(--navy); font-weight: 700; text-decoration: none; }
+.guide .tabs a:hover { background: #e8eeff; }
+.guide .tabs a[aria-current] { border-color: var(--blue); background: var(--blue); color: #fff; }
+.way { scroll-margin-top: 60rem; max-width: 50rem; margin: 0 auto 1.5rem; }
+.way h2 { font-size: 1.5rem; }
+.way h3 { margin: 1.4rem 0 0.2rem; font-size: 1.05rem; }
+.need { margin-top: 0.6rem; }
+.steps { margin: 1.4rem 0 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { position: relative; min-height: 2.2rem; padding: 0.25rem 0 1.3rem 3.2rem; counter-increment: step; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 0.6rem; background: var(--navy); color: #fff; font-weight: 800; }
+.steps li:not(:last-child)::after { content: ""; position: absolute; left: 1.05rem; top: 2.5rem; bottom: 0.3rem; width: 2px; background: var(--line); }
+.guide code { padding: 0.05rem 0.35rem; border-radius: 0.3rem; background: #e8eeff; font: 500 0.92em Consolas, Menlo, monospace; overflow-wrap: anywhere; }
+.guide .code { border: 1.5px solid var(--line); }
+.copy { margin-top: 0.7rem; }
+.note { max-width: 50rem; margin: 0 auto 1.25rem; padding: 0.8rem 1rem; border-radius: 0.7rem; background: #e8eeff; }
+.note a { color: var(--blue); font-weight: 700; }
+
 /* plans and payment */
 a.brand { text-decoration: none; }
 .intro { max-width: 44rem; margin: 0 auto 2rem; text-align: center; }

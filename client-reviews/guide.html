@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to show reviews on your website | Conversing AI</title><meta name="robots" content="noindex">
+  <meta name="description" content="Step by step: put your customer reviews on WordPress, HTML, Next.js, React, Wix, Shopify, Squarespace, Webflow and other websites.">
+  <link rel="icon" href="/client-reviews/favicon.png"><link rel="stylesheet" href="/client-reviews/style.css?v=20261229c">
+</head>
+<body>
+  <header class="top"><a class="brand" href="/"><img src="/client-reviews/logo.webp" alt="Conversing AI" width="335" height="167"><span>Customer Reviews</span></a><a class="btn ghost" href="/client-reviews">My reviews</a></header>
+  <main class="page guide">
+    <div class="intro"><h1>Show the reviews on your website</h1>
+      <p>Choose what your website is made with and follow the steps. You do this once. After that, reviews appear by themselves when you approve them.</p></div>
+    <nav class="tabs" aria-label="What your website is made with"><a href="#wordpress">WordPress</a><a href="#html">HTML files</a><a href="#next">Next.js</a><a href="#react">React</a><a href="#wix">Wix</a><a href="#shopify">Shopify</a><a href="#squarespace">Squarespace</a><a href="#webflow">Webflow</a><a href="#other">Other</a></nav>
+    <p class="note" id="sample">The code below is an example. <a href="/client-reviews">Sign in</a> and open this guide from “Show the reviews on a website” to get your own code, ready to copy.</p>
+    <section class="panel way" id="wordpress"><h2>WordPress</h2>
+      <p class="need"><b>You need:</b> an administrator sign-in for the website. On WordPress.com you also need a paid plan with its hosting features switched on.</p>
+      <ol class="steps">
+        <li><b>Copy your code.</b><pre class="box code">&lt;div data-client-reviews="https://conversingai.com/r/YOUR-LINK"&gt;&lt;/div&gt;
+&lt;script src="https://conversingai.com/client-reviews/widget.js" async&gt;&lt;/script&gt;</pre><button class="btn copy" type="button" hidden>Copy code</button></li>
+        <li><b>Open the page.</b> Sign in to WordPress, go to Pages, and press Edit on the page that should show the reviews.</li>
+        <li><b>Add the block.</b> Press the + button where the reviews should go, search for “Custom HTML” and choose it.</li>
+        <li><b>Paste the code.</b> If the block shows separate HTML, CSS and JavaScript panels, paste all of it into the HTML panel.</li>
+        <li><b>Press Save or Update,</b> then open the page on your website. The editor itself may show an empty or grey box. That is normal.</li>
+      </ol>
+      <h3>Using Elementor?</h3><p>Edit the page with Elementor, search the widgets for “HTML”, drag it to where the reviews should go, paste the code and press Publish or Update.</p>
+      <h3>Using Divi?</h3><p>Add a “Code” module, paste the code into it and save the page.</p>
+      <h3>The code disappears when you save?</h3><p>WordPress removes code from people who are not allowed to add it. Sign in as an administrator. If the website is part of a WordPress network, ask the network’s owner.</p>
+      <h3>Saved, but nothing on the page?</h3><p>If you use a caching plugin, clear its cache, then refresh the page.</p>
+    </section>
+    <section class="panel way" id="html"><h2>HTML files on cPanel, GitHub or Vercel</h2>
+      <p class="need"><b>You need:</b> access to the website’s files.</p>
+      <ol class="steps">
+        <li><b>Copy your code.</b><pre class="box code">&lt;div data-client-reviews="https://conversingai.com/r/YOUR-LINK"&gt;&lt;/div&gt;
+&lt;script src="https://conversingai.com/client-reviews/widget.js" async&gt;&lt;/script&gt;</pre><button class="btn copy" type="button" hidden>Copy code</button></li>
+        <li><b>Open the page’s file.</b> In cPanel, open File Manager, go to <code>public_html</code>, right-click the file and press Edit. On GitHub, open the file and press the pencil. The home page is usually <code>index.html</code>.</li>
+        <li><b>Find the place.</b> Look for the words that come just before where the reviews should go. Go to the end of that section, after its closing <code>&lt;/section&gt;</code> or <code>&lt;/div&gt;</code>.</li>
+        <li><b>Paste the code there.</b> Keep both lines together.</li>
+        <li><b>Save.</b> In cPanel press Save Changes. On GitHub press Commit changes, and a website connected to Vercel updates itself in a minute or two.</li>
+        <li><b>Open your website</b> and refresh the page.</li>
+      </ol>
+      <h3>Is your website built from a project folder?</h3><p>If the files on your hosting are made by a build, for example a <code>dist</code> folder, change the original project and build it again. Anything you change only on the hosting is lost at the next upload.</p>
+      <h3>More than one page?</h3><p>Paste the same code into each page where you want the reviews.</p>
+    </section>
+    <section class="panel way" id="next"><h2>Next.js</h2>
+      <p class="need"><b>You need:</b> the project’s code, and a way to publish it.</p>
+      <ol class="steps">
+        <li><b>Open the page or component</b> where the reviews should go, for example <code>app/page.tsx</code>.</li>
+        <li><b>Add this line at the top,</b> with the other imports.<pre class="box code">import Script from 'next/script';</pre><button class="btn copy" type="button" hidden>Copy line</button></li>
+        <li><b>Add these two lines</b> where the reviews should appear.<pre class="box code">&lt;div data-client-reviews="https://conversingai.com/r/YOUR-LINK" /&gt;
+&lt;Script src="https://conversingai.com/client-reviews/widget.js" /&gt;</pre><button class="btn copy" type="button" hidden>Copy lines</button></li>
+        <li><b>Try it on your computer</b> with <code>npm run dev</code>. Your approved reviews should show.</li>
+        <li><b>Publish</b> the way you normally do, for example by pushing to GitHub.</li>
+      </ol>
+      <h3>Does it work with both routers?</h3><p>Yes, with the App Router and the Pages Router. You do not need “use client”.</p>
+      <h3>Nothing shows after publishing?</h3><p>Look for a Content-Security-Policy in <code>next.config</code>, <code>proxy</code> or <code>middleware</code>. If there is one, see “A security rule” at the bottom of this page.</p>
+    </section>
+    <section class="panel way" id="react"><h2>React with Vite</h2>
+      <p class="need"><b>You need:</b> the project’s code, and a way to publish it.</p>
+      <ol class="steps">
+        <li><b>Open <code>index.html</code></b> in the main folder and paste this line just before <code>&lt;/body&gt;</code>.<pre class="box code">&lt;script src="https://conversingai.com/client-reviews/widget.js" async&gt;&lt;/script&gt;</pre><button class="btn copy" type="button" hidden>Copy line</button></li>
+        <li><b>Open the component</b> where the reviews should go and add this line.<pre class="box code">&lt;div data-client-reviews="https://conversingai.com/r/YOUR-LINK" /&gt;</pre><button class="btn copy" type="button" hidden>Copy line</button></li>
+        <li><b>Try it on your computer</b> with <code>npm run dev</code>. Your approved reviews should show.</li>
+        <li><b>Build and publish</b> the way you normally do.</li>
+      </ol>
+      <h3>Do the reviews stay when people move between pages?</h3><p>Yes. The code watches for the reviews to come back on screen, so you do not need to reload anything.</p>
+      <h3>Using Vue, Svelte or Angular?</h3><p>Do the same: the script line in the main HTML file, and the <code>div</code> line in the component. Write it with a closing <code>&lt;/div&gt;</code>.</p>
+    </section>
+    <section class="panel way" id="wix"><h2>Wix</h2>
+      <p class="need"><b>You need:</b> edit access to the website.</p>
+      <ol class="steps">
+        <li><b>Copy your code.</b><pre class="box code">&lt;div data-client-reviews="https://conversingai.com/r/YOUR-LINK"&gt;&lt;/div&gt;
+&lt;script src="https://conversingai.com/client-reviews/widget.js" async&gt;&lt;/script&gt;</pre><button class="btn copy" type="button" hidden>Copy code</button></li>
+        <li><b>Open the Wix Editor</b> on the page that should show the reviews.</li>
+        <li><b>Add the box.</b> Press Add Elements, choose Embed Code, then Embed HTML. In the newer Wix Harmony editor press + Add, then Elements, then Embed, and drag “Embed code” onto the page.</li>
+        <li><b>Paste the code.</b> Press Enter Code (in Harmony, the Settings icon), paste, then press Apply or Update.</li>
+        <li><b>Make the box big enough.</b> Stretch it across the page and make it about 400 pixels high, so the cards are not cut off.</li>
+        <li><b>Check the mobile view</b> in the editor and set the box there too.</li>
+        <li><b>Press Publish</b> and open your website.</li>
+      </ol>
+      <h3>Are the cards cut off?</h3><p>Wix keeps the reviews inside the size you draw. Make the box taller. If a visitor opens a long review with “Read more”, they can scroll inside the box.</p>
+    </section>
+    <section class="panel way" id="shopify"><h2>Shopify</h2>
+      <p class="need"><b>You need:</b> an account that can edit the store’s theme.</p>
+      <ol class="steps">
+        <li><b>Copy your code.</b><pre class="box code">&lt;div data-client-reviews="https://conversingai.com/r/YOUR-LINK"&gt;&lt;/div&gt;
+&lt;script src="https://conversingai.com/client-reviews/widget.js" async&gt;&lt;/script&gt;</pre><button class="btn copy" type="button" hidden>Copy code</button></li>
+        <li><b>Open the theme editor.</b> In your Shopify admin go to Online Store, then Themes, and press Edit theme or Customize.</li>
+        <li><b>Choose the page</b> from the menu at the top. It opens on your home page.</li>
+        <li><b>Press Add section</b> where the reviews should go and choose “Custom Liquid”.</li>
+        <li><b>Paste the code</b> into the Custom Liquid field.</li>
+        <li><b>Press Save</b> and open your store.</li>
+      </ol>
+      <h3>No “Custom Liquid” in the list?</h3><p>Some themes do not have it. Look for “Custom HTML” instead, or ask whoever looks after your theme to add the code for you.</p>
+      <h3>Changing your theme later?</h3><p>Add the section again in the new theme. Your reviews are kept with us, so nothing is lost.</p>
+    </section>
+    <section class="panel way" id="squarespace"><h2>Squarespace</h2>
+      <p class="need"><b>You need:</b> the Core, Plus or Advanced plan. Some older plans also work. The Basic plan does not run this kind of code.</p>
+      <ol class="steps">
+        <li><b>Copy your code.</b><pre class="box code">&lt;div data-client-reviews="https://conversingai.com/r/YOUR-LINK"&gt;&lt;/div&gt;
+&lt;script src="https://conversingai.com/client-reviews/widget.js" async&gt;&lt;/script&gt;</pre><button class="btn copy" type="button" hidden>Copy code</button></li>
+        <li><b>Open the page</b> and press Edit.</li>
+        <li><b>Press Add Block</b> where the reviews should go and choose “Code”.</li>
+        <li><b>Paste the code.</b> Remove any example text first, and keep the type as HTML.</li>
+        <li><b>Save the page.</b></li>
+        <li><b>Look at it in a private window.</b> Squarespace may not run the code while you are signed in, so the reviews can seem to be missing when they are not.</li>
+      </ol>
+      <h3>You see the code instead of the reviews?</h3><p>Open the block again, set the type to HTML and switch off “Display source” if you see it.</p>
+    </section>
+    <section class="panel way" id="webflow"><h2>Webflow</h2>
+      <p class="need"><b>You need:</b> a paid Site plan or a paid Workspace. The free plan does not allow the Code Embed element.</p>
+      <ol class="steps">
+        <li><b>Copy your code.</b><pre class="box code">&lt;div data-client-reviews="https://conversingai.com/r/YOUR-LINK"&gt;&lt;/div&gt;
+&lt;script src="https://conversingai.com/client-reviews/widget.js" async&gt;&lt;/script&gt;</pre><button class="btn copy" type="button" hidden>Copy code</button></li>
+        <li><b>Open the website</b> in the Webflow Designer.</li>
+        <li><b>Add the element.</b> Open the Add panel, find “Code Embed” and drag it to where the reviews should go.</li>
+        <li><b>Paste the code</b> and press Save &amp; close.</li>
+        <li><b>Set the width to 100%</b> if the element sits inside a flex or grid layout.</li>
+        <li><b>Press Publish</b> and open your live website. The Designer may only show an empty box.</li>
+      </ol>
+    </section>
+    <section class="panel way" id="other"><h2>Other websites</h2>
+      <p class="need"><b>You need:</b> a place to add HTML. It is usually called Embed, HTML, Code or Custom code.</p>
+      <ol class="steps">
+        <li><b>Copy your code.</b><pre class="box code">&lt;div data-client-reviews="https://conversingai.com/r/YOUR-LINK"&gt;&lt;/div&gt;
+&lt;script src="https://conversingai.com/client-reviews/widget.js" async&gt;&lt;/script&gt;</pre><button class="btn copy" type="button" hidden>Copy code</button></li>
+        <li><b>Open the page in your website builder</b> and add its HTML or embed block. The names for some builders are below.</li>
+        <li><b>Paste the code,</b> save and publish.</li>
+      </ol>
+      <h3>GoDaddy Websites + Marketing</h3><p>Add a section, search for “HTML”, press Add and paste into the Custom Code field.</p>
+      <h3>Google Sites</h3><p>Press Insert, then Embed, then “Embed code”. Paste, then make the box about 400 pixels high.</p>
+      <h3>Blogger</h3><p>Go to Layout, press “Add a Gadget”, choose “HTML/JavaScript”, paste and save.</p>
+      <h3>Your website does not allow code?</h3><p>You can still show your reviews. Add a button or link called “Read our reviews” that opens this address.</p><pre class="box code">https://conversingai.com/r/YOUR-LINK#reviews</pre><button class="btn copy" type="button" hidden>Copy address</button>
+    </section>
+    <section class="faq"><h2>If the reviews do not show</h2>
+      <h3>Have you approved a review?</h3><p>The space stays empty until at least one review is under “On the website” in your account.</p>
+      <h3>Is it your own code?</h3><p>The code must have your own review link in it. Copy it again from your account and paste it exactly as it is, with straight quote marks.</p>
+      <h3>Are you seeing an old copy of the page?</h3><p>Refresh with Ctrl + F5, or open the page in a private window.</p>
+      <h3>A security rule</h3><p>Some websites have a Content-Security-Policy that blocks other sites. Ask your developer to allow https://conversingai.com in <code>script-src</code>, <code>connect-src</code> and <code>img-src</code>.</p>
+      <h3>Do you want to remove the reviews?</h3><p>Delete the code from the page. Your reviews stay safe in your account.</p>
+      <p>Still stuck? <a href="/contact">Ask us for help</a> and tell us your website’s address.</p></section>
+  </main>
+  <p id="toast" role="status"></p>
+  <script src="/client-reviews/guide.js?v=20261229c" defer></script>
+</body>
+</html>

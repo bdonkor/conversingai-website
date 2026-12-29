@@ -95,6 +95,8 @@ a { color: inherit; font-size: 14px; font-weight: 700; }
     const box = el('div', 'box'), row = el('div', 'row'), track = el('div', 'track');
     box.style.setProperty('--bg', d.color);
     box.style.setProperty('--fg', d.text);
+    // Wix and Google Sites put the code alone in a frame, with no font of its own
+    if (window !== window.parent && !document.styleSheets.length) box.style.fontFamily = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
     const style = el('style', '', css);
     list.forEach((r) => track.append(card(r, url.origin)));
     list.forEach((r) => {

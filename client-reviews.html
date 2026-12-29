@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Customer reviews</title><meta name="robots" content="noindex">
-  <link rel="icon" href="/client-reviews/favicon.png"><link rel="stylesheet" href="/client-reviews/style.css?v=20261229b">
+  <link rel="icon" href="/client-reviews/favicon.png"><link rel="stylesheet" href="/client-reviews/style.css?v=20261229c">
 </head>
 <body>
   <header class="top"><span class="brand"><img src="/client-reviews/logo.webp" alt="" width="335" height="167"><span>Customer Reviews</span></span><button id="logout" class="btn ghost" type="button" hidden>Sign out</button></header>
@@ -80,10 +80,10 @@
       <div class="actions"><a id="wa" class="btn" target="_blank" rel="noopener">Send on WhatsApp</a><button id="copy-link" class="btn ghost" type="button">Copy link</button></div>
       <details id="install"><summary><svg class="code" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg><span><b>Show the reviews on a website</b><small>Click here for the code and the steps</small></span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></summary>
         <label class="field"><span>What is the website made with?</span>
-          <select id="kind"><option value="html">HTML files (GitHub, Vercel, cPanel)</option><option value="next">Next.js</option><option value="react">React (Vite)</option><option value="wordpress">WordPress</option><option value="builder">Wix, Shopify or Squarespace</option></select></label>
+          <select id="kind"><option value="html">HTML files (GitHub, Vercel, cPanel)</option><option value="next">Next.js</option><option value="react">React (Vite)</option><option value="wordpress">WordPress</option><option value="wix">Wix</option><option value="shopify">Shopify</option><option value="squarespace">Squarespace</option><option value="webflow">Webflow</option><option value="other">Something else</option></select></label>
         <ol id="steps"></ol>
         <pre class="box" id="snippet"></pre>
-        <div class="actions"><button id="copy-code" class="btn ghost" type="button">Copy code</button></div>
+        <div class="actions"><button id="copy-code" class="btn ghost" type="button">Copy code</button><a id="guide" class="btn" target="_blank" rel="noopener">Open the step-by-step guide</a></div>
         <p class="fine">You do this once. Reviews appear and disappear by themselves after that.</p>
         <p class="fine">Approved a review but nothing shows? The website may have a security rule (Content-Security-Policy) that blocks other sites. Ask its developer to allow https://conversingai.com for scripts, connections and images.</p>
       </details>
@@ -94,6 +94,6 @@
     </div>
   </main>
   <p id="toast" role="status"></p>
-  <script src="/client-reviews/picture.js?v=20261228a" defer></script><script src="/client-reviews/admin.js?v=20261228f" defer></script>
+  <script src="/client-reviews/picture.js?v=20261228a" defer></script><script src="/client-reviews/admin.js?v=20261229c" defer></script>
 </body>
 </html>

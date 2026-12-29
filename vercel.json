@@ -458,7 +458,7 @@
       ]
     },
     {
-      "source": "/(client-reviews|client-reviews/form|client-reviews/plans|r/.*)",
+      "source": "/(client-reviews|client-reviews/form|client-reviews/plans|client-reviews/guide|r/.*)",
       "headers": [
         { "key": "Content-Security-Policy", "value": "default-src 'self'; img-src 'self' data: blob:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },

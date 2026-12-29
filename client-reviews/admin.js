@@ -341,8 +341,13 @@
       react: [['Put the script line in index.html, before </body>.', 'Put the div line in the component where the reviews should appear.', 'Push to publish.'],
         `<!-- index.html -->\n${tag}\n\n{/* your component */}\n${place.replace('></div>', ' />')}`],
       wordpress: [['Open the page and add a “Custom HTML” block.', 'Paste the code into it.', 'Press Update. You need to be an administrator of the site.'], plain],
-      builder: [['Add the “Embed”, “Custom Liquid” or “Code” block to the page.', 'Paste the code into it.', 'Publish. Some cheaper plans do not allow custom code.'], plain],
+      wix: [['Add an “Embed HTML” box to the page.', 'Paste the code into it and make the box about 400 pixels high.', 'Publish.'], plain],
+      shopify: [['In the theme editor, add a “Custom Liquid” section.', 'Paste the code into it.', 'Save.'], plain],
+      squarespace: [['Add a “Code” block to the page.', 'Paste the code into it.', 'Save. You need the Core plan or higher.'], plain],
+      webflow: [['Add a “Code Embed” element to the page.', 'Paste the code into it.', 'Publish. You need a paid plan.'], plain],
+      other: [['Add your website builder’s HTML or embed block to the page.', 'Paste the code into it.', 'Save and publish.'], plain],
     };
+    $('guide').href = `/client-reviews/guide?c=${link.split('/').pop()}#${$('kind').value}`;
     const [steps, code] = ways[$('kind').value];
     $('steps').replaceChildren(...steps.map((s) => el('li', '', s)));
     $('snippet').textContent = code;
