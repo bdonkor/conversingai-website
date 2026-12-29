@@ -32,7 +32,7 @@
     network: 'No connection. Please check your internet and try again.',
     rate_limited: 'Too many tries. Please wait a while and try again.',
     email: 'The email could not be sent. Please try again in a moment.',
-    code: 'That code is wrong or has expired. Check it, or get a new one.',
+    code: 'That code did not work. Use a code from the last 30 minutes, or get a new one.',
     email_address: 'Please check the email address.', client_name: 'Please add the business name.',
     owner_email: 'That is your own sign-in email. Each client needs a different one.',
     email_taken: 'Another client already uses that email.', slug_taken: 'That short name is taken. Please choose another.',
@@ -66,7 +66,7 @@
     b.disabled = false;
     if (!d.ok) return fault('login-error', problem(d));
     codeId = d.id;
-    $('sent-to').textContent = `If ${$('email').value.trim()} has an account, a code is on its way. Check your spam folder too.`;
+    $('sent-to').textContent = `If ${$('email').value.trim()} has an account, a code is on its way. It can take a minute or two. Check your spam folder too.`;
     $('ask').hidden = true;
     $('code-form').hidden = false;
     $('code').value = '';

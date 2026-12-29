@@ -73,7 +73,7 @@ export async function GET(request) {
 
 /** For signing in, and with d.signup for a new client, who is only created once the code proves the email is theirs. */
 async function sendCode(request, d) {
-  if (rateLimited(request, 'code', 8, 3600_000)) return json(429, { ok: false, error: 'rate_limited' });
+  if (rateLimited(request, 'code', 20, 3600_000)) return json(429, { ok: false, error: 'rate_limited' });
   const email = clean(d.email, 120).toLowerCase();
   if (!isEmail(email)) return json(400, { ok: false, error: 'email_address' });
   let signup = null;
@@ -91,14 +91,14 @@ async function sendCode(request, d) {
   const [client] = owner ? [] : await sql`select id, active from clients where email = ${email}`;
   if (owner || client) signup = null;                                  // already has an account: just sign in
   if (!owner && !signup && !client?.active) return json(200, { ok: true, id });
-  const [{ n }] = await sql`select count(*)::int as n from login_codes where email = ${email}`;
-  if (n >= 6) return json(429, { ok: false, error: 'rate_limited' });
+  const [{ n, tries }] = await sql`select count(*)::int as n, coalesce(sum(attempts), 0)::int as tries from login_codes where email = ${email}`;
+  if (n >= 8 || tries >= 15) return json(429, { ok: false, error: 'rate_limited' });
 
   const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
   await sql`insert into login_codes (id, email, client_id, signup, code_hash, expires_at)
-    values (${id}, ${email}, ${client ? client.id : null}, ${signup && JSON.stringify(signup)}::jsonb, ${hash(id + code)}, now() + interval '10 minutes')`;
-  const sent = await sendEmail({ to: email, subject: 'Your sign-in code', heading: 'Your sign-in code',
-    lines: ['Type this code on the sign-in page. It works for 10 minutes.'], code,
+    values (${id}, ${email}, ${client ? client.id : null}, ${signup && JSON.stringify(signup)}::jsonb, ${hash(id + code)}, now() + interval '30 minutes')`;
+  const sent = await sendEmail({ to: email, subject: `${code} is your sign-in code`, heading: 'Your sign-in code',
+    lines: ['Type this code on the sign-in page. It works for 30 minutes.'], code,
     footer: 'If you did not ask for this, ignore this email and do not share the code.' });
   return sent ? json(200, { ok: true, id }) : json(502, { ok: false, error: 'email' });
 }
@@ -124,10 +124,17 @@ async function verify(request, d) {
   const code = String(d.code || '').replace(/\D/g, '');
   if (!isUuid(d.id) || code.length !== 6) return json(400, { ok: false, error: 'code' });
   /* Count the guess first, so guesses made at the same moment cannot share one attempt. */
-  const [row] = await sql`update login_codes set attempts = attempts + 1
-    where id = ${d.id} and expires_at > now() and attempts < 5 returning code_hash`;
-  if (!row || row.code_hash !== hash(d.id + code)) return json(400, { ok: false, error: 'code' });
-  const [used] = await sql`delete from login_codes where id = ${d.id} returning client_id, email, signup`;
+  const [asked] = await sql`update login_codes set attempts = attempts + 1
+    where id = ${d.id} and attempts < 5 returning email`;
+  if (!asked) return json(400, { ok: false, error: 'code' });
+  /* Emails can arrive late or out of order, so any code sent to this address that is still in date will do.
+     Fifteen guesses for the address in all, however many codes were asked for. */
+  const sent = await sql`select id, code_hash, expires_at > now() as fresh, attempts from login_codes where email = ${asked.email}`;
+  if (sent.reduce((n, r) => n + r.attempts, 0) > 15) return json(400, { ok: false, error: 'code' });
+  const match = sent.find((r) => r.fresh && r.code_hash === hash(r.id + code));
+  if (!match) return json(400, { ok: false, error: 'code' });
+  const gone = await sql`delete from login_codes where email = ${asked.email} returning id, client_id, email, signup`;
+  const used = gone.find((r) => r.id === match.id);                    // two tries at once: only one gets in
   if (!used) return json(400, { ok: false, error: 'code' });
   const made = used.signup ? await createClient(used.email, used.signup) : null;
   const clientId = made ? made.id : used.client_id;

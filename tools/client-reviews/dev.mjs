@@ -85,7 +85,7 @@ async function byHand(url) {
   if (url.pathname === '/pretend-inbox') {
     const all = fs.readFileSync(outbox, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse).reverse().slice(0, 15);
     return page('Pretend inbox', '<p>Newest first. Refresh to see new emails.</p>' + (all.map((m) => {
-      const code = m.subject === 'Your sign-in code' && /\b(\d{6})\b/.exec(m.text.split('\n\n').slice(1).join('\n\n'))?.[1];
+      const code = m.subject.endsWith('is your sign-in code') && /\b(\d{6})\b/.exec(m.text.split('\n\n').slice(1).join('\n\n'))?.[1];
       return `<div class="row"><b>${esc(m.subject)}</b><br><small>To ${esc(m.to)}</small>${code ? `<p class="price"><b>${code}</b></p>` : ''}${m.subject.startsWith('Payment received')
         ? `<p><a class="btn ghost" href="/pretend-end?email=${encodeURIComponent(m.to)}">Make this plan end today</a></p>` : ''}</div>`;
     }).join('') || '<p>No emails yet.</p>'));

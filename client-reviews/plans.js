@@ -6,7 +6,7 @@
   const errors = {
     client_name: 'Please add your business name.', email_address: 'Please check your email address.', website: 'That website address does not look right.',
     rate_limited: 'Too many tries. Please wait a while and try again.', email: 'The email could not be sent. Please try again in a moment.',
-    code: 'That code is wrong or has expired. Check it, or get a new one.', not_ready: 'Payment is not available right now. Please try again later or contact us.',
+    code: 'That code did not work. Use a code from the last 30 minutes, or get a new one.', not_ready: 'Payment is not available right now. Please try again later or contact us.',
     network: 'No connection. Please check your internet and try again.',
   };
   const fault = (d) => { $('error').textContent = d ? errors[d.error] || 'Something went wrong. Please try again.' : ''; $('error').hidden = !d; };
@@ -65,7 +65,7 @@
     const d = await busy(e.target, { action: 'signup', name: f.name.value, email: f.email.value, website: f.website.value });
     if (!d.ok) return;
     codeId = d.id;
-    $('sent-to').textContent = `We’ve sent a 6-digit code to ${f.email.value.trim()}. Check your spam folder too.`;
+    $('sent-to').textContent = `We’ve sent a 6-digit code to ${f.email.value.trim()}. It can take a minute or two. Check your spam folder too.`;
     $('signup').hidden = true;
     $('prove').hidden = false;
     $('code').value = '';

@@ -115,6 +115,14 @@ ip++;
 const g = await admin({ action: 'code', email: A }), real = /\b(\d{6})\b/.exec(mail(A).at(-1).text.split('\n\n').slice(1).join('\n\n'))[1];
 for (let i = 0; i < 5; i++) await admin({ action: 'verify', id: g.d.id, code: String((Number(real) + i + 1) % 1e6).padStart(6, '0') });
 ok('locked after 5 guesses', (await admin({ action: 'verify', id: g.d.id, code: real })).s === 400);
+/* asked three times: the first email still works, with spaces in it, and then every code is spent */
+{
+  const O = 'owner@example.com', codes = [], ids = [];
+  for (let i = 0; i < 3; i++) { ids.push((await admin({ action: 'code', email: O })).d.id); codes.push(/^(\d{6}) is/.exec(mail(O).at(-1).subject)[1]); }
+  const v = await admin({ action: 'verify', id: ids[2], code: ` ${codes[0].slice(0, 3)} ${codes[0].slice(3)} ` });
+  ok('an earlier code still works', v.s === 200, v);
+  ok('then all are spent', (await admin({ action: 'verify', id: ids[2], code: codes[2] })).s === 400 && (await admin({ action: 'verify', id: ids[1], code: codes[1] })).s === 400);
+}
 await admin({ action: 'logout' }, ca);
 ok('logout', (await admin(null, ca)).s === 401);
 
