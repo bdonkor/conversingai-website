@@ -52,7 +52,7 @@
   document.querySelectorAll('[data-plan]').forEach((b) => {
     b.onclick = () => {
       plan = b.dataset.plan;
-      document.querySelectorAll('.plan').forEach((p) => p.classList.toggle('chosen', p.contains(b)));
+      document.querySelectorAll('.plan').forEach((p) => p.classList.toggle('chosen', !!p.querySelector(`[data-plan=${plan}]`)));
       prices();
       $('join').hidden = false;
       $('join').scrollIntoView({ block: 'center' });
