@@ -21,6 +21,7 @@ await call('/api/client-reviews-admin', { action: 'verify', id: a.d.id, code: /^
 const [c] = await db`select id, slug from clients where email = ${E}`, w = mail(E, 'Welcome');
 ok('one welcome', w.length === 1, w.length);
 ok('welcome has the link, the account and the guide', [`/r/${c.slug}`, 'conversingai.com/client-reviews\n', `/client-reviews/guide?c=${c.slug}`].every((x) => w[0].text.includes(x)), w[0].text.slice(0, 900));
+ok('sent from the info address', /^From: .*<info@conversingai\.com>/m.test(w[0].text), w[0].text.slice(0, 200));
 ok('the owner still hears about it', mail('owner@example.com', 'New sign-up: Tips ' + tag).length === 1);
 await db`insert into clients (slug, name, email, free, created_at) values (${'f' + tag}, 'Free', ${F}, true, now() - interval '30 days')`;
 

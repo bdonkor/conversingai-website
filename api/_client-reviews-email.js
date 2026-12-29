@@ -30,9 +30,16 @@ ${button ? `<p style="margin:8px 0 14px;"><a href="${esc(button.url)}" style="di
 <p style="margin:14px 0 0;font:400 13px/1.6 ${font};color:#64748b;">${esc(footer)}${stop ? ` <a href="${esc(stop)}" style="color:#64748b;">Stop these tips</a>` : ''}</p></td></tr></table></body></html>`;
   const text = [heading, ...lines, code, ...steps.map((s, i) => [`${i + 1}. ${s.title}`, s.text, s.url].filter(Boolean).join('\n')), ...after,
     button && `${button.label}: ${button.url}`, footer, stop && `Stop these tips: ${stop}`].filter(Boolean).join('\n\n');
+  /* Clients see this address. We still sign in to the mail server, and take returned mail, as SMTP_USER on the same domain. */
+  const from = MAIL_FROM || 'info@conversingai.com';
+  const post = (address) => transport().sendMail({ from: { name: 'Conversing AI Reviews', address }, envelope: { from: SMTP_USER, to }, to, replyTo, subject, text, html,
+    headers: stopNow && { 'List-Unsubscribe': `<${stopNow}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } });
   try {
-    const info = await transport().sendMail({ from: { name: 'Conversing AI Reviews', address: MAIL_FROM || SMTP_USER }, to, replyTo, subject, text, html,
-      headers: stopNow && { 'List-Unsubscribe': `<${stopNow}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } });
+    const info = await post(from).catch((err) => {
+      if (!(err?.responseCode >= 500) || from === SMTP_USER) throw err;
+      console.error('sender refused, sent from the mailbox itself:', err.message);   // a sign-in code must still arrive
+      return post(SMTP_USER);
+    });
     return info.accepted.length > 0;
   } catch (err) { console.error('email failed:', err?.code, err?.message); return false; }
 }
