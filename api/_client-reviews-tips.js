@@ -18,11 +18,12 @@ const [starter, unlimited] = PLANS;
 export function sendWelcome(c) {
   const state = stateOf(c);
   return sendEmail({ to: c.email, replyTo: ownerEmail(), subject: `Welcome, ${one(c.name)}: how to start`, heading: 'Your customer reviews are ready',
-    lines: [`Hello ${c.name},`, 'Three steps and your customers’ reviews are on your website. Keep this email, it has everything you need.'],
+    lines: [`Hello ${c.name},`, 'Your account is ready. Follow these four steps to collect reviews and show them on your website. Keep this email, so you always have your links.'],
     steps: [
-      { title: 'Send your review link to customers', text: 'This link is for your customers. The same one works for everybody.', url: link(c) },
-      { title: 'Approve what comes back', text: `We email you when a review arrives. Sign in with this email address (${c.email}) and press Approve. There is no password: we send you a 6-digit code.`, url: HOME },
-      { title: 'Show the reviews on your website', text: 'You add a small piece of code once. This guide has your own code and the steps for WordPress, Wix, Shopify and others.', url: guide(c) },
+      { title: 'Sign in to your account', text: `Use the link below to sign in with your email address: ${c.email}. Type it in, press “Send my code”, then enter the 6-digit code we email you. You do not need a password.`, url: HOME },
+      { title: 'Send your review link to your customers', text: 'Copy the link below and send it to your customers on WhatsApp or by email. They use it to write their review. The same link works for everybody.', url: link(c) },
+      { title: 'Approve the reviews you receive', text: 'We email you each time a review arrives. Sign in as in step 1, read the review and press “Approve”. Only the reviews you approve appear on your website.' },
+      { title: 'Show the reviews on your website', text: 'Use the link below to open your guide. Choose the kind of website you have, copy your code and follow the steps. You only do this once.', url: guide(c) },
     ],
     after: state === 'trial' ? [`Your first ${TRIAL} reviews are free, with no time limit. You only pay if you want more.`] : [],
     button: { label: 'Sign in to my account', url: HOME }, footer: `Need help? Reply to this email or write to ${ownerEmail()}.` });
