@@ -152,14 +152,14 @@ html { scroll-behavior: smooth; }
 .review input::file-selector-button { background: #fbf9f4; color: var(--navy); }
 
 /* whose page this is, and where other companies should go */
-.about { display: grid; gap: 0.75rem; width: min(100% - 2rem, 62rem); margin: 1.25rem auto 0; }
+.about { display: grid; gap: 0.75rem; width: min(100% - 2rem, 62rem); margin: 1.75rem auto 0; }
 .about-title { font-size: 1.5rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; }
 .about > p { padding-left: 0.9rem; border-left: 4px solid var(--blue); font-size: 0.95rem; }
 .about a { color: var(--blue); font-weight: 700; }
 .about + main, .about + main + main { margin-top: 1.25rem; }
 @media (min-width: 860px) {
   .about { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 2.5rem; }
-  .about:has(+ .review) { width: min(100% - 2rem, 58rem); margin-top: 0.7rem; font-size: 0.9rem; }
+  .about:has(+ .review) { width: min(100% - 2rem, 58rem); margin-top: 1.5rem; font-size: 0.9rem; }
   .about:has(+ .review) > p { font-size: 0.88rem; }
   .about + .review { margin-top: 0.7rem; }
 }
