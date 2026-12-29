@@ -10,7 +10,7 @@ function transport() {
 }
 
 /** Every value is escaped here. Never throws; returns whether it was sent.
-    steps: [{ title, text, url }], numbered. stop: the page that ends these emails; stopNow: the address mail programs call for that. */
+    steps: [{ title, text, url, button, bright }], numbered. button puts words on the link, bright makes the step stand out. stop: the page that ends these emails; stopNow: the address mail programs call for that. */
 export async function sendEmail({ to, replyTo, subject, heading, lines, code, steps = [], after = [], button, footer, stop, stopNow }) {
   const { SMTP_HOST, SMTP_USER, SMTP_PASS, MAIL_FROM } = process.env;
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) { console.error('email is not set up: SMTP_* missing'); return false; }
@@ -22,9 +22,11 @@ export async function sendEmail({ to, replyTo, subject, heading, lines, code, st
 <tr><td style="padding:22px 24px 24px;font:400 15px/1.65 ${font};color:#000;">
 ${lines.map((l) => `<p style="margin:0 0 14px;white-space:pre-wrap;">${esc(l)}</p>`).join('')}
 ${code ? `<p style="margin:6px 0 14px;font:800 34px/1.2 ${font};letter-spacing:.22em;color:#12224a;">${esc(code)}</p>` : ''}
-${steps.length ? `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:4px 0 6px;">${steps.map((s, i) => `<tr>
-<td width="44" valign="top" style="padding:0 0 18px;"><div style="width:30px;height:30px;border-radius:8px;background:#12224a;color:#fff;font:800 15px/30px ${font};text-align:center;">${i + 1}</div></td>
-<td valign="top" style="padding:3px 0 18px;font:400 15px/1.6 ${font};color:#000;"><strong style="font-size:16px;">${esc(s.title)}</strong><br>${esc(s.text)}${s.url ? `<br><a href="${esc(s.url)}" style="color:#1a4bff;font-weight:700;word-break:break-all;">${esc(s.url.replace('https://', '').replace(/\?.*/, ''))}</a>` : ''}</td></tr>`).join('')}</table>` : ''}
+${steps.length ? `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:4px 0 6px;">${steps.map((s, i) => { const bg = s.bright ? 'background:#fff3c4;' : ''; return `<tr>
+<td width="${bg ? 42 : 44}" valign="top" style="${bg}padding:${bg ? '14px 0 16px 12px' : '0 0 18px'};"><div style="width:30px;height:30px;border-radius:8px;background:#12224a;color:#fff;font:800 15px/30px ${font};text-align:center;">${i + 1}</div></td>
+<td valign="top" style="${bg}padding:${bg ? '17px 14px 18px 2px' : '3px 0 18px'};font:400 15px/1.6 ${font};color:#000;"><strong style="font-size:16px;">${esc(s.title)}</strong><br>${esc(s.text)}${!s.url ? '' : s.button
+    ? `<br><a href="${esc(s.url)}" style="display:inline-block;margin-top:10px;background:#1a4bff;color:#fff;font:700 15px/1.3 ${font};padding:11px 20px;border-radius:8px;text-decoration:none;">${esc(s.button)}</a>`
+    : `<br><a href="${esc(s.url)}" style="color:#1a4bff;font-weight:700;word-break:break-all;">${esc(s.url.replace('https://', '').replace(/\?.*/, ''))}</a>`}</td></tr>${bg ? '<tr><td colspan="2" height="18"></td></tr>' : ''}`; }).join('')}</table>` : ''}
 ${after.map((l) => `<p style="margin:0 0 14px;">${esc(l)}</p>`).join('')}
 ${button ? `<p style="margin:8px 0 14px;"><a href="${esc(button.url)}" style="display:inline-block;background:#1a4bff;color:#fff;font:700 16px/1 ${font};padding:15px 24px;border-radius:8px;text-decoration:none;">${esc(button.label)}</a></p>` : ''}
 <p style="margin:14px 0 0;font:400 13px/1.6 ${font};color:#64748b;">${esc(footer)}${stop ? ` <a href="${esc(stop)}" style="color:#64748b;">Stop these tips</a>` : ''}</p></td></tr></table></body></html>`;
