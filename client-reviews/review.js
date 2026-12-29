@@ -24,6 +24,7 @@
     document.title = `Review ${d.name}`;
     document.body.style.setProperty('--bg', d.color);
     document.body.style.setProperty('--fg', d.text);
+    if (!/^#fff/i.test(d.text)) document.body.style.setProperty('--star', d.text); // yellow would vanish on a light card, so keep black there
     if (d.logo) {
       const img = el('img');
       img.src = '/api/client-reviews?logo=' + encodeURIComponent(client);
