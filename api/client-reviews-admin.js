@@ -11,6 +11,7 @@
 import crypto from 'node:crypto';
 import { sql, json, hash, isUuid, isSlug, isEmail, clean, cleanUrl, sameSite, siteUrl, rateLimited, readImage, imageResponse } from './_client-reviews-shared.js';
 import { sendEmail } from './_client-reviews-email.js';
+import { sendWelcome } from './_client-reviews-tips.js';
 import { TRIAL, limitOf, openInvoice, planList, startPayment, settle, settleOpen, stateOf, ownerEmail } from './_client-reviews-billing.js';
 
 const COOKIE = 'cr_session';
@@ -107,10 +108,10 @@ async function sendCode(request, d) {
 async function createClient(email, signup) {
   const base = signup.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32).replace(/-$/, '') || 'client';
   for (const end of ['', '-2', '-3', ...Array.from({ length: 4 }, () => '-' + crypto.randomBytes(3).toString('hex'))]) {
-    const [made] = await sql`insert into clients (slug, name, email, website) values (${base + end}, ${signup.name}, ${email}, ${signup.website}) on conflict do nothing returning id`;
+    const [made] = await sql`insert into clients (slug, name, email, website) values (${base + end}, ${signup.name}, ${email}, ${signup.website}) on conflict do nothing returning id, slug, name, email, free, paid_until`;
     if (made) {
-      await sendEmail({ to: ownerEmail(), subject: `New sign-up: ${signup.name.replace(/\n/g, ' ')}`, heading: 'A new client signed up',
-        lines: [`${signup.name} (${email})`, signup.website || 'No website given.', `They started with ${TRIAL} free reviews. You get another email if they pay for a plan.`], footer: 'From the client reviews sign-up page.' });
+      await Promise.all([sendWelcome(made), sendEmail({ to: ownerEmail(), subject: `New sign-up: ${signup.name.replace(/\n/g, ' ')}`, heading: 'A new client signed up',
+        lines: [`${signup.name} (${email})`, signup.website || 'No website given.', `They started with ${TRIAL} free reviews. You get another email if they pay for a plan.`], footer: 'From the client reviews sign-up page.' })]);
       return { id: made.id, created: true };
     }
     const [old] = await sql`select id from clients where email = ${email}`;
@@ -212,13 +213,10 @@ async function ownerAction(request, d) {
   } else if (d.action === 'delete-client') {
     rows = await sql`delete from clients where id = ${d.id} and not active returning id`;   // switch off first
   } else {
-    const [c] = await sql`select name, email from clients where id = ${d.id} and active`;
+    const [c] = await sql`select slug, name, email, free, plan, paid_until from clients where id = ${d.id} and active`;
     if (!c) return json(409, { ok: false, error: 'changed' });
     if (rateLimited(request, 'welcome', 30, 3600_000)) return json(429, { ok: false, error: 'rate_limited' });
-    const sent = await sendEmail({ to: c.email, subject: 'Your customer reviews are ready', heading: 'Your customer reviews are ready',
-      lines: [`Hello ${c.name},`, 'You can now collect reviews and choose which ones appear on your website.',
-        'Sign in with this email address. We send you a code each time, so there is no password to remember.'],
-      button: { label: 'Sign in', url: siteUrl(request) + '/client-reviews' }, footer: 'Set up for you by Conversing AI.' });
+    const sent = await sendWelcome(c);
     return sent ? json(200, { ok: true }) : json(502, { ok: false, error: 'email' });
   }
   return rows.length ? json(200, { ok: true }) : json(409, { ok: false, error: 'changed' });

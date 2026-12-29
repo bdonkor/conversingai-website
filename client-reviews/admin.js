@@ -108,8 +108,8 @@
     const actions = el('div', 'actions');
     actions.append(button('', 'Open', () => { client = c.id; tab = ''; load(); scrollTo(0, 0); }), button('ghost', 'Edit', () => form(c)));
     if (c.active) {
-      actions.append(button('ghost', 'Email sign-in steps', (b) => {
-        if (confirm(`Email ${c.email} how to sign in?`)) act(b, { action: 'welcome', id: c.id }, 'Email sent');
+      actions.append(button('ghost', 'Email the welcome steps', (b) => {
+        if (confirm(`Email ${c.email} their link, how to sign in and how to add the code?`)) act(b, { action: 'welcome', id: c.id }, 'Email sent');
       }), button('danger', 'Switch off', (b) => {
         if (confirm(`Switch off ${c.name}? Their reviews disappear from their website and they cannot sign in. Nothing is deleted.`)) act(b, { action: 'switch', id: c.id, on: false }, 'Switched off');
       }));
@@ -275,7 +275,7 @@
     if (b.ready === false) $('plan-text').textContent += ' Paid plans open soon.';
     $('show-plans').textContent = b.state === 'trial' ? 'See plans' : b.invoice ? 'Choose another plan' : 'Renew or change plan';
     $('show-plans').hidden = !b.ready || b.state === 'free';
-    const open = b.ready && b.state === 'trial' && full;
+    const open = b.ready && b.state === 'trial' && (full || location.hash === '#plans');   // #plans comes from the emails
     const cards = () => {
       document.querySelectorAll('[data-period]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.period === period)));
       $('plan-list').replaceChildren(...(b.plans || []).map((p) => planCard(p, b.plan)));

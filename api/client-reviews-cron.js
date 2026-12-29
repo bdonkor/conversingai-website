@@ -1,9 +1,11 @@
 /* /api/client-reviews-cron: once a day (see "crons" in vercel.json).
  * Finds payments that finished after the client closed the page, then sends a reminder
- * 5 days before the paid time ends, the invoice on the day it ends, and a note when the reviews come off the website. */
+ * 5 days before the paid time ends, the invoice on the day it ends, and a note when the reviews come off the website.
+ * Last come the tips for clients on the free trial (api/_client-reviews-tips.js). */
 import crypto from 'node:crypto';
 import { sql, json, hash } from './_client-reviews-shared.js';
 import { sendEmail } from './_client-reviews-email.js';
+import { sendTips } from './_client-reviews-tips.js';
 import { settleOpen, openInvoice, planOf, planList, day, SITE } from './_client-reviews-billing.js';
 
 const words = {
@@ -38,7 +40,8 @@ export async function GET(request) {
       else await sql`update clients set notice = ${c.stage - 1} where id = ${c.id} and notice = ${c.stage}`;
     }
     await sql`delete from sessions where expires_at < now()`;
-    return json(200, { ok: true, paid, emails });
+    const tips = await sendTips();
+    return json(200, { ok: true, paid, emails, tips });
   } catch (err) {
     console.error('client reviews cron failed:', err?.message);
     return json(500, { ok: false });

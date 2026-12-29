@@ -59,6 +59,7 @@ net.createServer((s) => {
 const rules = JSON.parse(fs.readFileSync(path.join(here, '../../vercel.json'), 'utf8')).headers;
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp' };
 const api = { '/api/client-reviews': await import('../../api/client-reviews.js'), '/api/client-reviews-admin': await import('../../api/client-reviews-admin.js'),
+  '/api/client-reviews-emails': await import('../../api/client-reviews-emails.js'),
   '/api/client-reviews-cron': await import('../../api/client-reviews-cron.js') };
 /* For trying it by hand: a pretend payment page and inbox. */
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
