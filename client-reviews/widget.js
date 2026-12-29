@@ -2,7 +2,8 @@
      <div data-client-reviews="https://HOST/r/CLIENT"></div>
      <script src="https://HOST/client-reviews/widget.js" async></script>
    Drawn inside a shadow root, so the website's theme cannot change it and it cannot change the website.
-   Sizes are in px because many themes redefine rem. Shows nothing if there are no reviews or on any error. */
+   Sizes are in px because many themes redefine rem. With no reviews yet it shows one card that invites
+   the first. On any error, or when the account is closed, it shows nothing. */
 (function () {
   'use strict';
   if (window.clientReviewsLoaded) return;      // the code may be on a page twice
@@ -31,6 +32,10 @@ button { align-self: flex-start; margin: -6px 0; padding: 6px 0; border: 0; back
 .who small { font-size: 13px; }
 a { color: inherit; font-size: 14px; font-weight: 700; }
 .all { margin: 0; text-align: center; }
+.first { align-items: center; gap: 10px; max-width: 420px; margin: 6px auto 22px; padding: 26px 22px; text-align: center; }
+.first .stars svg { width: 28px; height: 28px; fill: none; stroke: var(--star); }
+.first strong { font-size: 20px; line-height: 1.25; }
+.first a { margin-top: 6px; padding: 11px 20px; border-radius: 10px; background: var(--fg); color: var(--bg); font-size: 15px; text-decoration: none; }
 :is(a, button):focus-visible { outline: 3px solid #ffc400; outline-offset: 2px; }
 .copy { display: none; }
 /* more cards than fit: glide right to left, stop while someone reads */
@@ -67,7 +72,7 @@ a { color: inherit; font-size: 14px; font-weight: 700; }
     const line = [r.role, r.business].filter(Boolean).join(', ');
     if (line) id.append(el('small', '', line));
     who.append(id);
-    c.append(stars, el('p', 'short', '“' + r.body + '”'), who);
+    c.append(stars, el('p', 'short', '\u201c' + r.body + '\u201d'), who);
     return c;
   }
 
@@ -89,6 +94,18 @@ a { color: inherit; font-size: 14px; font-weight: 700; }
     });
   }
 
+  /* No reviews yet: ask for the first one, which also shows the owner that the code works. */
+  function invite(url) {
+    const c = el('div', 'card first'), stars = el('div', 'stars'), a = el('a', '', 'Write a review');
+    stars.setAttribute('aria-hidden', 'true');
+    stars.innerHTML = star.repeat(5);
+    a.href = url.href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    c.append(stars, el('strong', '', 'Be the first to review us'), el('p', '', 'Tell others about your experience.'), a);
+    return c;
+  }
+
   function draw(host, d, url) {
     const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
     const list = d.reviews.slice(0, 10);
@@ -98,6 +115,11 @@ a { color: inherit; font-size: 14px; font-weight: 700; }
     // Wix and Google Sites put the code alone in a frame, with no font of its own
     if (window !== window.parent && !document.styleSheets.length) box.style.fontFamily = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
     const style = el('style', '', css);
+    if (!list.length) {
+      box.style.setProperty('--star', d.text === '#ffffff' ? '#ffc400' : d.text);   // yellow would vanish on a light card
+      box.append(invite(url));
+      return root.replaceChildren(style, box);
+    }
     list.forEach((r) => track.append(card(r, url.origin)));
     list.forEach((r) => {
       const c = card(r, url.origin);
@@ -149,7 +171,7 @@ a { color: inherit; font-size: 14px; font-weight: 700; }
       try { url = new URL(address); } catch { return; }
       fetch(url.origin + '/api/client-reviews?c=' + encodeURIComponent(url.pathname.split('/').pop()))
         .then((r) => r.json())
-        .then((d) => { if (d.ok && d.reviews.length && drawn.get(host) === address) draw(host, d, url); })
+        .then((d) => { if (d.ok && drawn.get(host) === address) draw(host, d, url); })
         .catch(() => {});
     });
   }
