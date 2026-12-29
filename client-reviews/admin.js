@@ -263,8 +263,9 @@
     if (d.owner) return;
     invoice(b);
     const full = b.limit !== null && b.used >= b.limit;
+    const upgrade = b.state === 'trial' || b.state === 'free';
     const [title, text] = {
-      free: ['Your account', 'Your account is active.'],
+      free: ['Free account', 'Your account is active, with no limit on reviews and nothing to pay. If you upgrade, the plan you choose takes the place of this free account.'],
       trial: ['Free trial', `${b.used} of ${b.limit} free reviews used. ` + (full ? 'New reviews still arrive. Choose a plan to approve them.' : 'Try everything first. You only pay if you want more.')],
       active: [`${planName(b.plan)} plan`, `${used}Paid until ${date(b.paid_until)}.` + (full ? ' New reviews still arrive, but you need Unlimited to approve them.' : '')],
       grace: ['Your plan has ended', `It ended on ${date(b.paid_until)}. Pay the invoice above before your reviews come off your website.`],
@@ -273,9 +274,10 @@
     $('plan-title').textContent = title;
     $('plan-text').textContent = text;
     if (b.ready === false) $('plan-text').textContent += ' Paid plans open soon.';
-    $('show-plans').textContent = b.state === 'trial' ? 'See plans' : b.invoice ? 'Choose another plan' : 'Renew or change plan';
-    $('show-plans').hidden = !b.ready || b.state === 'free';
-    const open = b.ready && b.state === 'trial' && (full || location.hash === '#plans');   // #plans comes from the emails
+    $('show-plans').textContent = upgrade ? 'Upgrade' : b.invoice ? 'Choose another plan' : 'Renew or change plan';
+    $('show-plans').classList.toggle('ghost', !upgrade);
+    $('show-plans').hidden = !b.ready;
+    const open = b.ready && upgrade && (full || location.hash === '#plans');   // #plans comes from the emails
     const cards = () => {
       document.querySelectorAll('[data-period]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.period === period)));
       $('plan-list').replaceChildren(...(b.plans || []).map((p) => planCard(p, b.plan)));

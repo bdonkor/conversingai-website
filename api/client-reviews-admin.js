@@ -56,8 +56,8 @@ export async function GET(request) {
     if (!row) return json(404, { ok: false, error: 'not_found' });
     const { free, plan, paid_until, new: waiting, live, hidden, ...client } = row;
     const billing = { state: stateOf(row), plan, paid_until, used: live + hidden, limit: limitOf(row) };
-    if (!who.owner && !free) {
-      const [list, invoice] = await Promise.all([planList(), paid_until ? openInvoice(id) : null]);
+    if (!who.owner) {   // clients on a free account see the plans too, so they can upgrade
+      const [list, invoice] = await Promise.all([planList(), paid_until && !free ? openInvoice(id) : null]);
       Object.assign(billing, list, { invoice });
     }
     if (!who.open) return json(200, { ok: true, owner: false, locked: true, client, billing });
@@ -198,8 +198,8 @@ async function saveProfile(who, d) {
 
 async function pay(request, who, d) {
   if (rateLimited(request, 'pay', 15, 3600_000)) return json(429, { ok: false, error: 'rate_limited' });
-  const [c] = await sql`select id, slug, name, email, free from clients where id = ${who.clientId}`;
-  if (!c || c.free) return json(409, { ok: false, error: 'changed' });
+  const [c] = await sql`select id, slug, name, email from clients where id = ${who.clientId}`;
+  if (!c) return json(409, { ok: false, error: 'changed' });
   const r = await startPayment(c, d.plan, d.period || 'month', siteUrl(request) + '/client-reviews');
   return r.url ? json(200, { ok: true, url: r.url }) : json(r.error === 'bad_request' ? 400 : 502, { ok: false, error: r.error });
 }

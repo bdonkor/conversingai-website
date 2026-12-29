@@ -78,12 +78,12 @@ export async function settle(id) {
     console.error('payment does not match:', p.id);
     return 'failed';
   }
-  /* One statement, so a payment can add its month or year only once. Days left on another plan are kept at their value. */
+  /* One statement, so a payment can add its month or year only once. Paying ends a free account: the plan takes its place. Days left on another plan are kept at their value. */
   const [starter, unlimited] = PLANS.map((x) => x.usd);
   const [c] = await sql`with p as (update payments set status = 'paid', paid_at = now() where id = ${p.id} and status = 'pending' returning client_id, plan, period),
     i as (update invoices i set closed_at = now(), status = case when i.plan = p.plan and i.period = p.period then 'paid' else 'replaced' end
       from p where i.client_id = p.client_id and i.status = 'open')
-    update clients c set plan = p.plan, notice = 0, paid_until = now() + (case p.period when 'year' then interval '1 year' else interval '1 month' end) + case when c.paid_until > now() then (c.paid_until - now())
+    update clients c set plan = p.plan, free = false, notice = 0, paid_until = now() + (case p.period when 'year' then interval '1 year' else interval '1 month' end) + case when c.paid_until > now() and not c.free then (c.paid_until - now())
         * ((case c.plan when 'starter' then ${starter}::float8 else ${unlimited}::float8 end) / (case p.plan when 'starter' then ${starter}::float8 else ${unlimited}::float8 end))
         else interval '0' end
     from p where c.id = p.client_id returning c.name, c.email, c.plan, c.paid_until`;

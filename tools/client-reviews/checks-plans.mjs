@@ -143,7 +143,16 @@ ok('owner email stays the owner', o.d.owner && own.v.d.created === false && o.d.
 ok('owner has nothing to pay', (await admin({ action: 'pay', plan: 'starter' }, own.c)).s === 403);
 const save = (free) => admin({ action: 'save-client', id: t.d.client.id, name, email: 'b' + E, color: '#12224a', free }, own.c);
 await save(true);
-ok('owner gives free access', (await admin(null, two.c)).d.billing.limit === null && (await admin({ action: 'pay', plan: 'starter' }, two.c)).s === 409);
+const fr = (await admin(null, two.c)).d.billing;
+ok('owner gives free access, plans are offered', fr.state === 'free' && fr.limit === null && fr.ready && fr.plans.length === 2 && !fr.invoice, fr);
+const upRef = refOf((await admin({ action: 'pay', plan: 'starter' }, two.c)).d);
+ok('opening the payment page changes nothing', (await confirm(upRef)).d.payment === 'failed' && (await admin(null, two.c)).d.billing.state === 'free');
+await pretend(upRef, `status=success&amount=22900&currency=GHS&reference=${upRef}`);
+const upped = (await confirm(upRef)).d.payment, ub = (await admin(null, two.c)).d.billing;
+ok('free account upgraded', upped === 'paid' && ub.state === 'active' && ub.plan === 'starter' && ub.limit === 1000 && days(ub.paid_until) > 27 && days(ub.paid_until) < 31.5, ub);
+await save(true);
+ok('free again', (await admin(null, two.c)).d.billing.state === 'free');
+await db`update clients set plan = null, paid_until = null where id = ${t.d.client.id}`;
 await save(false);
 ok('and takes it back', (await admin(null, two.c)).d.billing.limit === 10);
 await admin({ action: 'switch', id, on: false }, own.c);
@@ -155,7 +164,7 @@ ok('switched off: signing up does not get round it', mail(E).length === had && (
 await admin({ action: 'switch', id: t.d.client.id, on: false }, own.c);
 for (const x of [id, t.d.client.id]) ok('delete', (await admin({ action: 'delete-client', id: x }, own.c)).s === 200);
 ok('payment records are kept', (await db`select 1 from payments where email = ${E} and status = 'paid'`).length === 3);
-await db`delete from payments where email = ${E}`;
+await db`delete from payments where email in (${E}, ${'b' + E})`;
 await db`delete from invoices where email = ${E}`;
 console.log(`${n - bad} of ${n} plan checks passed`);
 process.exit(bad ? 1 : 0);
