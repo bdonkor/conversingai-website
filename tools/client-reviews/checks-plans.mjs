@@ -1,5 +1,5 @@
 /* Sign-up, free trial, payment, limits and reminders. Runs against dev.mjs in this folder, which pretends to be Paystack.
-   The important part: nobody gets past the 10 free reviews without a real, complete payment, and one payment buys one month only. */
+   The important part: nobody gets past the 50 free reviews without a real, complete payment, and one payment buys one month only. */
 import fs from 'node:fs';
 import { neon } from '@neondatabase/serverless';
 const B = 'http://localhost:8091', local = new URL('.local/', import.meta.url);
@@ -38,15 +38,15 @@ const { v, c } = await enter({ action: 'signup', name, email: E, website: 'examp
 ok('signed up', v.s === 200 && v.d.created === true, v.d);
 ok('owner told of sign-up', mail('owner@example.com', name).length === 1);
 const first = await admin(null, c);
-ok('new client is NOT the owner and is on the trial', !first.d.locked && !first.d.owner && !first.d.clients && first.d.billing.state === 'trial' && first.d.billing.limit === 10 && first.d.client.slug === slug, first.d);
+ok('new client is NOT the owner and is on the trial', !first.d.locked && !first.d.owner && !first.d.clients && first.d.billing.state === 'trial' && first.d.billing.limit === 50 && first.d.client.slug === slug, first.d);
 const id = first.d.client.id;
 const review = (o) => ({ client: slug, rating: 5, body: 'Sample words for a test review only. ' + Math.random(), name: 'Sample', consent: true, ...o });
-await db`insert into reviews (client_id, status, name, rating, body, consent_at) select ${id}, 'live', 'Sample ' || i, 5, 'Sample review ' || i, now() from generate_series(1, 9) i`;
+await db`insert into reviews (client_id, status, name, rating, body, consent_at) select ${id}, 'live', 'Sample ' || i, 5, 'Sample review ' || i, now() from generate_series(1, 49) i`;
 for (let i = 0; i < 3; i++) await call('/api/client-reviews', review());
 const tr = (await call('/api/client-reviews-admin?status=new', null, c)).d.reviews.map((r) => r.id);
-ok('trial: 10th approved', tr.length === 3 && (await admin({ action: 'approve', id: tr[0] }, c)).s === 200);
-ok('trial: 11th refused', (await admin({ action: 'approve', id: tr[1] }, c)).d.error === 'limit' && (await admin({ action: 'hide', id: tr[1] }, c)).d.error === 'limit');
-ok('trial: the 10 show, the 11th does not', (await see(slug)).d.reviews.length === 10);
+ok('trial: 50th approved', tr.length === 3 && (await admin({ action: 'approve', id: tr[0] }, c)).s === 200);
+ok('trial: 51st refused', (await admin({ action: 'approve', id: tr[1] }, c)).d.error === 'limit' && (await admin({ action: 'hide', id: tr[1] }, c)).d.error === 'limit');
+ok('trial: the 50 show, the 51st does not', (await see(slug)).d.reviews.length === 50);
 ok('trial: customers can still send', (await call('/api/client-reviews', review())).s === 200);
 ok('trial: a deleted one makes room', (await admin({ action: 'delete', id: tr[0] }, c)).s === 200 && (await admin({ action: 'approve', id: tr[1] }, c)).s === 200);
 await db`delete from reviews where client_id = ${id}`;
@@ -61,7 +61,7 @@ ok('pay needs sign in', (await admin({ action: 'pay', plan: 'starter' })).s === 
 ok('unknown plan', (await admin({ action: 'pay', plan: 'gold' }, c)).s === 400);
 const p1 = await admin({ action: 'pay', plan: 'starter' }, c), r1 = refOf(p1.d), asked = (await pretend(r1, '')).d.asked;
 ok('Paystack asked for the right money', asked.amount === 22900 && asked.currency === 'GHS' && asked.email === E && asked.callback_url === B + '/client-reviews', asked);
-const locked = async () => { const b = (await admin(null, c)).d.billing; return b.state === 'trial' && b.plan === null && b.limit === 10; };
+const locked = async () => { const b = (await admin(null, c)).d.billing; return b.state === 'trial' && b.plan === null && b.limit === 50; };
 ok('not finished', (await confirm(r1)).d.payment === 'failed' && await locked());
 await pretend(r1, 'status=success&amount=100');
 ok('too little money refused', (await confirm(r1)).d.payment === 'failed' && await locked());
@@ -154,7 +154,7 @@ await save(true);
 ok('free again', (await admin(null, two.c)).d.billing.state === 'free');
 await db`update clients set plan = null, paid_until = null where id = ${t.d.client.id}`;
 await save(false);
-ok('and takes it back', (await admin(null, two.c)).d.billing.limit === 10);
+ok('and takes it back', (await admin(null, two.c)).d.billing.limit === 50);
 await admin({ action: 'switch', id, on: false }, own.c);
 const had = mail(E).length;
 await admin({ action: 'signup', name, email: E });

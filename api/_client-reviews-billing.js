@@ -9,7 +9,7 @@ import { sql } from './_client-reviews-shared.js';
 import { sendEmail } from './_client-reviews-email.js';
 
 export const PLANS = [{ id: 'starter', name: 'Starter', usd: 19, year: 190, limit: 1000 }, { id: 'unlimited', name: 'Unlimited', usd: 50, year: 500, limit: null }];
-export const TRIAL = 10;   // free reviews for a client who has never paid
+export const TRIAL = 50;   // free reviews for a client who has never paid
 export const planOf = (id) => PLANS.find((p) => p.id === id);
 export const SITE = 'https://conversingai.com';
 export const ownerEmail = () => (process.env.CLIENT_REVIEWS_OWNER || 'info@conversingai.com').trim().toLowerCase();

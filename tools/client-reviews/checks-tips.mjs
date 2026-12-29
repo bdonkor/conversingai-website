@@ -38,11 +38,11 @@ await cron();
 ok('no second one the same day', tips() === 1);
 await age(5); await cron();
 ok('second tip', mail(E, 'on your website').length === 1 && tips() === 2);
-await age(9); await add(7, 'live'); await cron();
-ok('few left comes first', mail(E, '3 free reviews left').length === 1 && tips() === 3);
+await age(9); await add(40, 'live'); await cron();
+ok('few left comes first', mail(E, '10 free reviews left').length === 1 && tips() === 3);
 await age(9); await cron();
 ok('then the third tip', mail(E, 'Three easy ways').length === 1 && tips() === 4);
-await add(3, 'live'); await add(1, 'new'); await age(10); await cron();
+await add(10, 'live'); await add(1, 'new'); await age(10); await cron();
 ok('all used', mail(E, 'You have used your free reviews').length === 1 && mail(E, 'used your free')[0].text.includes('1 new review is waiting'), mail(E).map((m) => m.subject));
 
 /* the stop link */
@@ -55,7 +55,7 @@ let was = tips();
 await age(20); await cron();
 ok('stopped means stopped', tips() === was);
 await call('/api/client-reviews-emails' + q + '&on=1', null, 'POST'); await cron();
-ok('on again: the plans tip', mail(E, 'when you upgrade').length === 1 && tips() === was + 1);
+ok('on again: the plans tip', mail(E, 'when you upgrade').length === 1 && mail(E, 'when you upgrade')[0].text.includes('of your 50 free') && tips() === was + 1);
 await db`update clients set plan = 'starter', paid_until = now() + interval '20 days' where id = ${c.id}`;
 was = tips(); await age(40); await cron();
 ok('no tips after paying', tips() === was);

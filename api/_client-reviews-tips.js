@@ -61,7 +61,7 @@ const TIPS = [
     button: { label: 'Open my account', url: HOME },
   }) },
   { day: 14, plans: true, make: (c) => ({
-    subject: 'What you get when you upgrade', heading: 'Ready for more than 10 reviews?',
+    subject: 'What you get when you upgrade', heading: `Ready for more than ${TRIAL} reviews?`,
     lines: [`You have used ${Math.min(c.used, TRIAL)} of your ${TRIAL} free reviews. When you want more room, there are two plans:`],
     steps: [
       { title: `Starter: $${starter.usd} a month`, text: `Up to ${starter.limit.toLocaleString('en-GB')} reviews.` },
@@ -115,7 +115,7 @@ export async function sendTips() {
   let sent = 0;
   for (const c of rows) {
     if (sent >= 60) break;                                        // the rest go tomorrow
-    const level = !ready ? 0 : c.used >= TRIAL ? 2 : c.used >= TRIAL - 3 ? 1 : 0;
+    const level = !ready ? 0 : c.used >= TRIAL ? 2 : c.used >= TRIAL - 10 ? 1 : 0;
     let m, tip = c.tip, notice = c.used_notice;
     if (level > notice && (c.since === null || c.since > 0.5)) {
       m = USED[level](c);
