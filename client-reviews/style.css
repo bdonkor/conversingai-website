@@ -150,7 +150,9 @@ a.brand { text-decoration: none; }
 .page > .narrow { margin: 0 auto 2rem; }
 .fine a, .faq a { color: var(--blue); }
 .faq { max-width: 44rem; margin: 2.5rem auto 0; }
-.faq h2 { margin-bottom: 1.25rem; font-size: clamp(1.6rem, 3.4vw, 2.1rem); letter-spacing: -0.02em; text-align: center; }
+.wide-page .faq h2 { margin-bottom: 1.25rem; font-size: clamp(1.6rem, 3.4vw, 2.1rem); letter-spacing: -0.02em; text-align: center; }
+.faq h3 { margin: 1.2rem 0 0.2rem; font-size: 1.05rem; }
+.faq h3 + p + p { margin-top: 1.4rem; }
 .faq details { margin-top: 0.7rem; border: 1.5px solid var(--navy); border-radius: 0.8rem; background: #fff; overflow: hidden; }
 .faq summary { min-height: 3.5rem; padding: 0.7rem 1.1rem; border-radius: 0.7rem; background: none; color: #000; font-size: 1.08rem; font-weight: 700; }
 .faq summary:hover { background: #e8eeff; }
