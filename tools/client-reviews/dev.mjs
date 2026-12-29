@@ -11,7 +11,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), pub = path.join(here,
 const outbox = path.join(local, 'outbox.jsonl');
 fs.writeFileSync(outbox, '');
 Object.assign(process.env, { CLIENT_REVIEWS_DATABASE_URL: fs.readFileSync(path.join(local, 'db.txt'), 'utf8').trim(), CLIENT_REVIEWS_OWNER: 'owner@example.com',
-  SMTP_HOST: '127.0.0.1', SMTP_PORT: '2526', SMTP_USER: 'sender@example.com', SMTP_PASS: 'x',
+  SMTP_HOST: '127.0.0.1', SMTP_PORT: '2526', SMTP_USER: 'sender@example.com', SMTP_PASS: 'x', CLIENT_REVIEWS_SMTP_PASS: 'y',
   PAYSTACK_SECRET_KEY: 'sk_test_pretend', CRON_SECRET: 'pretend' });
 
 /* A pretend Paystack and exchange rate, so no real money or outside service is used.

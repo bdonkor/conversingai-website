@@ -1,18 +1,19 @@
 import nodemailer from 'nodemailer';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-let mailer;
-function transport() {
-  const { SMTP_HOST: host, SMTP_USER: user, SMTP_PASS: pass } = process.env;
-  const port = Number(process.env.SMTP_PORT) || 465;
-  return mailer ||= nodemailer.createTransport({ host, port, secure: port === 465, requireTLS: host !== '127.0.0.1',
+/* The mail server puts the name of the mailbox that signed in on every email, whatever we ask for. So we sign in as
+   FROM when its password is set (CLIENT_REVIEWS_SMTP_PASS), and use the website's own mailbox (SMTP_USER) if that fails. */
+const FROM = 'info@conversingai.com', mailers = {};
+function transport(user, pass) {
+  const host = process.env.SMTP_HOST, port = Number(process.env.SMTP_PORT) || 465;
+  return mailers[user] ||= nodemailer.createTransport({ host, port, secure: port === 465, requireTLS: host !== '127.0.0.1',
     auth: { user, pass }, connectionTimeout: 10_000, socketTimeout: 15_000 });
 }
 
 /** Every value is escaped here. Never throws; returns whether it was sent.
     steps: [{ title, text, url, button, bright }], numbered. button puts words on the link, bright makes the step stand out. stop: the page that ends these emails; stopNow: the address mail programs call for that. */
 export async function sendEmail({ to, replyTo, subject, heading, lines, code, steps = [], after = [], button, footer, stop, stopNow }) {
-  const { SMTP_HOST, SMTP_USER, SMTP_PASS, MAIL_FROM } = process.env;
+  const { SMTP_HOST, SMTP_USER, SMTP_PASS, CLIENT_REVIEWS_SMTP_PASS } = process.env;
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) { console.error('email is not set up: SMTP_* missing'); return false; }
   const font = 'Arial,Helvetica,sans-serif';
   const html = `<!doctype html><html><body style="margin:0;padding:24px 12px;background:#f1f5f9;">
@@ -32,15 +33,13 @@ ${button ? `<p style="margin:8px 0 14px;"><a href="${esc(button.url)}" style="di
 <p style="margin:14px 0 0;font:400 13px/1.6 ${font};color:#64748b;">${esc(footer)}${stop ? ` <a href="${esc(stop)}" style="color:#64748b;">Stop these tips</a>` : ''}</p></td></tr></table></body></html>`;
   const text = [heading, ...lines, code, ...steps.map((s, i) => [`${i + 1}. ${s.title}`, s.text, s.url].filter(Boolean).join('\n')), ...after,
     button && `${button.label}: ${button.url}`, footer, stop && `Stop these tips: ${stop}`].filter(Boolean).join('\n\n');
-  /* Clients see this address. We still sign in to the mail server, and take returned mail, as SMTP_USER on the same domain. */
-  const from = MAIL_FROM || 'info@conversingai.com';
-  const post = (address) => transport().sendMail({ from: { name: 'Conversing AI Reviews', address }, envelope: { from: SMTP_USER, to }, to, replyTo, subject, text, html,
+  const post = (user, pass) => transport(user, pass).sendMail({ from: { name: 'Conversing AI Reviews', address: user }, to, replyTo: replyTo || FROM, subject, text, html,
     headers: stopNow && { 'List-Unsubscribe': `<${stopNow}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } });
   try {
-    const info = await post(from).catch((err) => {
-      if (!(err?.responseCode >= 500) || from === SMTP_USER) throw err;
-      console.error('sender refused, sent from the mailbox itself:', err.message);   // a sign-in code must still arrive
-      return post(SMTP_USER);
+    const info = !CLIENT_REVIEWS_SMTP_PASS ? await post(SMTP_USER, SMTP_PASS) : await post(FROM, CLIENT_REVIEWS_SMTP_PASS).catch((err) => {
+      if (err?.code !== 'EAUTH' && !(err?.responseCode >= 500)) throw err;             // it may have been sent, so do not send it twice
+      console.error(`could not send as ${FROM}, used the other mailbox:`, err.message);   // a sign-in code must still arrive
+      return post(SMTP_USER, SMTP_PASS);
     });
     return info.accepted.length > 0;
   } catch (err) { console.error('email failed:', err?.code, err?.message); return false; }

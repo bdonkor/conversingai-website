@@ -8,7 +8,7 @@ Customer reviews for any client's website (HTML, Next.js, React, WordPress, Wix,
 - `/client-reviews/widget.js`: shows approved reviews on the client's website. `/client-reviews` gives the two lines to paste.
 - Server: `api/client-reviews.js` (anyone) and `api/client-reviews-admin.js` (signed in). Payment: `api/_client-reviews-billing.js`. Daily reminders and renewal invoices: `api/client-reviews-cron.js`. Welcome email and free-trial tips: `api/_client-reviews-tips.js`, with the stop link at `/client-reviews/emails`. Tables: `schema.sql`, then `schema-2-plans.sql` , `schema-3-yearly.sql` , `schema-4-trial.sql`, `schema-5-invoices.sql` and `schema-6-tips.sql`.
 
-Settings in Vercel: `CLIENT_REVIEWS_DATABASE_URL`, the site's existing `SMTP_*`, `CRON_SECRET`, `PAYSTACK_SECRET_KEY` (paying stays closed until a live key is set; the free trial works without it), and optionally `CLIENT_REVIEWS_OWNER` (default info@conversingai.com).
+Settings in Vercel: `CLIENT_REVIEWS_DATABASE_URL`, the site's existing `SMTP_*`, `CLIENT_REVIEWS_SMTP_PASS` (the password of the info@conversingai.com mailbox, so emails come from it; without it, or if it is wrong, they come from `SMTP_USER`), `CRON_SECRET`, `PAYSTACK_SECRET_KEY` (paying stays closed until a live key is set; the free trial works without it), and optionally `CLIENT_REVIEWS_OWNER` (default info@conversingai.com).
 
 **Never move or rename `/client-reviews/widget.js`, `/api/client-reviews` or `/r/`.** They are pasted into clients' websites. The widget has no `?v=`: a change reaches those websites within about ten minutes.
 
