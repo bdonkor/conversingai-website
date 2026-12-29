@@ -49,8 +49,25 @@ input[type=file] { max-width: 100%; }
 .box { margin-top: 0.8rem; padding: 0.65rem 0.9rem; border-radius: 0.6rem; background: var(--milk); color: #000; font-weight: 700; overflow-wrap: anywhere; white-space: pre-wrap; user-select: all; }
 pre.box { margin-bottom: 0; font: 500 0.87rem/1.5 Consolas, Menlo, monospace; }
 #share { margin-bottom: 1.5rem; }
-details { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #4a5d92; }
-summary { min-height: 1.75rem; font-weight: 700; cursor: pointer; }
+details { margin-top: 1.5rem; }
+summary { position: relative; display: flex; align-items: center; gap: 0.9rem; padding: 0.85rem 1rem; border-radius: 0.8rem; background: var(--blue); color: #fff; list-style: none; cursor: pointer; overflow: hidden; }
+summary::-webkit-details-marker { display: none; }
+summary:hover { background: #0f38d6; }
+summary svg { flex: none; display: block; width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+summary span { flex: 1; min-width: 0; }
+summary b { display: block; font-size: 1.08rem; line-height: 1.3; }
+summary small { display: block; font-size: 0.95rem; }
+summary i { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 0.6rem; background: #fff; color: var(--blue); }
+details[open] summary { margin-bottom: 1.1rem; }
+details[open] summary small { display: none; }
+details[open] summary i svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  summary i svg { transition: transform 0.25s; }
+  details:not([open]) summary i svg { animation: nudge 1.6s ease-in-out infinite; }
+  details:not([open]) summary::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 35%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.35), transparent); transform: translateX(-110%); animation: sweep 3.2s ease-in-out infinite; pointer-events: none; }
+}
+@keyframes nudge { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(4px); } }
+@keyframes sweep { 0%, 35% { transform: translateX(-110%); } 85%, 100% { transform: translateX(400%); } }
 details ol { margin: 0.6rem 0 0; padding-left: 1.25rem; }
 #client-form { margin-bottom: 1.5rem; }
 .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; padding: 0.2rem; overflow-x: auto; }
