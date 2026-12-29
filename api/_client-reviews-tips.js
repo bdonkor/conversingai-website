@@ -115,7 +115,7 @@ export async function sendTips() {
   let sent = 0;
   for (const c of rows) {
     if (sent >= 60) break;                                        // the rest go tomorrow
-    const level = !ready ? 0 : c.used >= TRIAL ? 2 : c.used >= TRIAL - 10 ? 1 : 0;
+    const level = !ready ? 0 : c.used >= TRIAL ? 2 : c.used >= TRIAL - 5 ? 1 : 0;
     let m, tip = c.tip, notice = c.used_notice;
     if (level > notice && (c.since === null || c.since > 0.5)) {
       m = USED[level](c);
