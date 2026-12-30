@@ -224,7 +224,7 @@
   function packCard(p) {
     const box = el('section', 'panel plan'), price = el('p', 'price');
     price.append(el('b', '', '$' + p.usd));
-    if (p.best) { box.classList.add('best'); box.append(el('p', 'flag', 'Best value')); }
+    if (p.best) { box.classList.add('best'); box.append(el('p', 'flag', 'Recommended')); }
     box.append(el('h2', '', `${p.credits} credits`), price, el('p', 'ghs', p.ghs ? `You pay GH₵${p.ghs.toLocaleString('en-GB')}` : ''),
       el('p', 'each', `$${(p.usd / p.credits).toFixed(2)} for each review`), button('wide', `Buy ${p.credits} credits`, (b) => pay(b, p.id)));
     return box;
