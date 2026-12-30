@@ -245,3 +245,9 @@ a.brand { text-decoration: none; }
   .versus tbody td { padding: 0.8rem 1rem; font-size: 0.97rem; line-height: 1.45; }
   .versus tbody td::before { content: attr(data-for); display: block; margin-bottom: 0.25rem; font-size: 0.85rem; font-weight: 700; }
 }
+
+/* the way back to conversingai.com, in the header */
+.home { margin-left: auto; padding: 0.6rem 0; color: var(--milk); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.home:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.home span + span { display: none; }
+@media (max-width: 34rem) { .home span { display: none; } .home span + span { display: inline; } .top { gap: 0.8rem; } .top .btn { padding-inline: 0.8rem; white-space: nowrap; } .top .brand { gap: 0.5rem; font-size: 1rem; line-height: 1.15; } .top .brand img { width: 2.5rem; } }

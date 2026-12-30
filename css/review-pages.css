@@ -163,3 +163,10 @@ html { scroll-behavior: smooth; }
   .about:has(+ .review) > p { font-size: 0.88rem; }
   .about + .review { margin-top: 0.7rem; }
 }
+
+/* the way back to conversingai.com, in the header */
+.home { margin-left: auto; padding: 0.6rem 0; color: #fbf9f4; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.home:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.home span + span { display: none; }
+@media (max-width: 34rem) { .home span { display: none; } .home span + span { display: inline; } }
+.top:has(.home) { gap: 1rem; }
