@@ -9,7 +9,7 @@
 import { sql } from './_client-reviews-shared.js';
 import { sendEmail } from './_client-reviews-email.js';
 
-export const PACKS = [{ id: '25', credits: 25, usd: 15 }, { id: '100', credits: 100, usd: 45 }, { id: '300', credits: 300, usd: 99 }];
+export const PACKS = [{ id: '25', credits: 25, usd: 15 }, { id: '100', credits: 100, usd: 45, best: true }, { id: '300', credits: 300, usd: 99 }];
 export const FREE = 5;   // credits a new client starts with; the database column has the same default
 export const SITE = 'https://conversingai.com';
 export const ownerEmail = () => (process.env.CLIENT_REVIEWS_OWNER || 'info@conversingai.com').trim().toLowerCase();

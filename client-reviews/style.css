@@ -144,6 +144,8 @@ a.brand { text-decoration: none; }
 .wide-page .plans { grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); max-width: none; }
 @media (min-width: 34rem) and (max-width: 68rem) { .wide-page .plans { grid-template-columns: 1fr 1fr; } }
 .plan { display: flex; flex-direction: column; }
+.plan.best { position: relative; border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue); }
+.flag { position: absolute; top: 0; left: 50%; padding: 0.3rem 0.9rem; border-radius: 0.5rem; background: var(--gold); color: #000; font-size: 0.95rem; font-weight: 800; line-height: 1.3; white-space: nowrap; transform: translate(-50%, -50%); }
 .plan.chosen { outline: 4px solid #6f95ff; outline-offset: 2px; }
 .price { margin-top: 0.4rem; } .price b { font-size: 2.6rem; line-height: 1.1; letter-spacing: -0.03em; }
 .ghs { min-height: 1.5rem; font-size: 0.95rem; }
