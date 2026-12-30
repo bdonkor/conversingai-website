@@ -1,19 +1,18 @@
-/* Plans, prices and Paystack for the client reviews service.
+/* Credits, prices and Paystack for the client reviews service.
+ * One credit is used the first time a review is approved (api/client-reviews-admin.js). Credits do not expire,
+ * and reviews already on a website stay there when the credits are used up.
  * Prices are in dollars; Paystack in Ghana can only charge cedis, so the day's rate is used.
- * A payment counts only after asking Paystack itself, never because a browser says so. Nothing renews by
- * itself (mobile money cannot): each payment buys one month or one year and api/client-reviews-cron.js sends reminders.
+ * A payment counts only after asking Paystack itself, never because a browser says so. Nothing is charged by itself.
  * No webhook, because the Paystack business has one slot and another site uses it. Unfinished payments are
  * checked when the client comes back, when they next open their page, and once a day.
  */
 import { sql } from './_client-reviews-shared.js';
 import { sendEmail } from './_client-reviews-email.js';
 
-export const PLANS = [{ id: 'starter', name: 'Starter', usd: 19, year: 190, limit: 1000 }, { id: 'unlimited', name: 'Unlimited', usd: 50, year: 500, limit: null }];
-export const TRIAL = 20;   // free reviews for a client who has never paid
-export const planOf = (id) => PLANS.find((p) => p.id === id);
+export const PACKS = [{ id: '25', credits: 25, usd: 15 }, { id: '100', credits: 100, usd: 45 }, { id: '300', credits: 300, usd: 99 }];
+export const FREE = 5;   // credits a new client starts with; the database column has the same default
 export const SITE = 'https://conversingai.com';
 export const ownerEmail = () => (process.env.CLIENT_REVIEWS_OWNER || 'info@conversingai.com').trim().toLowerCase();
-export const day = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 /** The secret key, or '' when payment is not set up. Test keys take pretend money, so the live site refuses them. */
 function key() {
@@ -42,22 +41,22 @@ async function cedis() {
 }
 
 /** What the pages show. ready is false until a live Paystack key is set. */
-export async function planList() {
+export async function packList() {
   const r = await cedis();
-  return { ready: !!key() && r > 0, plans: PLANS.map((p) => ({ ...p, ghs: r ? Math.ceil(p.usd * r) : null, ghsYear: r ? Math.ceil(p.year * r) : null })) };
+  return { ready: !!key() && r > 0, packs: PACKS.map((p) => ({ ...p, ghs: r ? Math.ceil(p.usd * r) : null })) };
 }
 
 /** Starts a payment and returns the Paystack page to open. */
-export async function startPayment(client, planId, period, back) {
-  const { ready, plans } = await planList(), plan = plans.find((p) => p.id === planId);
+export async function startPayment(client, packId, back) {
+  const { ready, packs } = await packList(), pack = packs.find((p) => p.id === packId);
   if (!ready) return { error: 'not_ready' };
-  if (!plan || !['month', 'year'].includes(period)) return { error: 'bad_request' };
-  const amount = (period === 'year' ? plan.ghsYear : plan.ghs) * 100;
-  const [p] = await sql`insert into payments (client_id, client_name, email, plan, period, amount)
-    values (${client.id}, ${client.name}, ${client.email}, ${plan.id}, ${period}, ${amount}) returning id`;
+  if (!pack) return { error: 'bad_request' };
+  const amount = pack.ghs * 100;
+  const [p] = await sql`insert into payments (client_id, client_name, email, credits, amount)
+    values (${client.id}, ${client.name}, ${client.email}, ${pack.credits}, ${amount}) returning id`;
   try {
     const d = await paystack('/transaction/initialize', { email: client.email, amount, currency: 'GHS', reference: 'cr-' + p.id, callback_url: back,
-      channels: ['mobile_money', 'card'], metadata: { service: 'Client reviews', client: client.slug, plan: plan.name, period } });
+      channels: ['mobile_money', 'card'], metadata: { service: 'Conversing Reviews', client: client.slug, credits: pack.credits } });
     return { url: d.authorization_url };
   } catch (err) {
     console.error('payment start failed:', err?.message);
@@ -78,42 +77,23 @@ export async function settle(id) {
     console.error('payment does not match:', p.id);
     return 'failed';
   }
-  /* One statement, so a payment can add its month or year only once. Paying ends a free account: the plan takes its place. Days left on another plan are kept at their value. */
-  const [starter, unlimited] = PLANS.map((x) => x.usd);
-  const [c] = await sql`with p as (update payments set status = 'paid', paid_at = now() where id = ${p.id} and status = 'pending' returning client_id, plan, period),
-    i as (update invoices i set closed_at = now(), status = case when i.plan = p.plan and i.period = p.period then 'paid' else 'replaced' end
-      from p where i.client_id = p.client_id and i.status = 'open')
-    update clients c set plan = p.plan, free = false, notice = 0, paid_until = now() + (case p.period when 'year' then interval '1 year' else interval '1 month' end) + case when c.paid_until > now() and not c.free then (c.paid_until - now())
-        * ((case c.plan when 'starter' then ${starter}::float8 else ${unlimited}::float8 end) / (case p.plan when 'starter' then ${starter}::float8 else ${unlimited}::float8 end))
-        else interval '0' end
-    from p where c.id = p.client_id returning c.name, c.email, c.plan, c.paid_until`;
+  /* One statement, so a payment can add its credits only once. */
+  const [c] = await sql`with p as (update payments set status = 'paid', paid_at = now() where id = ${p.id} and status = 'pending' returning client_id, credits)
+    update clients c set credits = c.credits + p.credits, bought = c.bought + p.credits, used_notice = 0
+    from p where c.id = p.client_id returning c.name, c.email, c.credits, p.credits as added`;
   if (c) {
-    const plan = planOf(c.plan), paid = `GH₵${(d.amount / 100).toFixed(2)}`;
+    const paid = `GH₵${(d.amount / 100).toFixed(2)}`;
     await Promise.all([
-      sendEmail({ to: c.email, subject: 'Payment received: your reviews are on', heading: 'Thank you, your reviews are on',
-        lines: [`Hello ${c.name},`, `We received ${paid} for the ${plan.name} plan. It is paid until ${day(c.paid_until)}.`,
-          'Sign in to get your review link and the code for your website. Nothing renews by itself: we email you before it ends.'],
+      sendEmail({ to: c.email, subject: `Payment received: ${c.added} credits added`, heading: `Thank you, your ${c.added} credits are ready`,
+        lines: [`Hello ${c.name},`, `We received ${paid} for ${c.added} credits. You now have ${c.credits}.`,
+          'Each review you approve uses 1 credit. Credits do not expire, and we never charge you by ourselves. Please keep this email as your receipt.'],
         button: { label: 'Open my reviews', url: SITE + '/client-reviews' }, footer: `Payment reference: cr-${p.id}` }),
-      sendEmail({ to: ownerEmail(), subject: `${c.name} paid for the ${plan.name} plan`, heading: 'A client has paid',
-        lines: [`${c.name} (${c.email}) paid ${paid} for the ${plan.name} plan.`, `Paid until ${day(c.paid_until)}.`],
+      sendEmail({ to: ownerEmail(), subject: `${c.name} bought ${c.added} credits`, heading: 'A client has paid',
+        lines: [`${c.name} (${c.email}) paid ${paid} for ${c.added} credits.`, `They now have ${c.credits}.`],
         button: { label: 'Open clients', url: SITE + '/client-reviews' }, footer: `Payment reference: cr-${p.id}` }),
     ]);
   }
   return 'paid';
-}
-
-/** The client's unpaid invoice, or null. Made on the day their paid time ends, for the plan they last paid for. One at a time. */
-export async function openInvoice(clientId) {
-  const [starter, unlimited] = PLANS;
-  await sql`insert into invoices (client_id, client_name, email, plan, period, usd, period_end)
-    select id, name, email, plan, period, case when plan = 'starter' then case when period = 'year' then ${starter.year}::int else ${starter.usd}::int end
-        else case when period = 'year' then ${unlimited.year}::int else ${unlimited.usd}::int end end, paid_until
-    from (select c.*, coalesce((select p.period from payments p where p.client_id = c.id and p.status = 'paid' order by p.paid_at desc limit 1), 'month') as period
-      from clients c where c.id = ${clientId} and c.active and not c.free and c.plan is not null and c.paid_until < date_trunc('day', now()) + interval '1 day') x
-    on conflict do nothing`;
-  const [i] = await sql`select 'CR-' || i.number as number, i.client_name as name, i.email, i.plan, i.period, i.usd, i.issued_at, i.period_end, greatest(i.period_end + interval '3 days', i.issued_at) as due_at
-    from invoices i join clients c on c.id = i.client_id where i.client_id = ${clientId} and i.status = 'open' and not c.free`;
-  return i || null;
 }
 
 /** Payments somebody started and never came back from. */
@@ -125,13 +105,5 @@ export async function settleOpen(clientId) {
   return done.filter((x) => x === 'paid').length;
 }
 
-/** How many reviews a client may approve or hide, or null for no limit. */
-export const limitOf = (c) => (c.free ? null : c.paid_until ? planOf(c.plan)?.limit ?? null : TRIAL);
-
-/** free, trial, active, grace or ended */
-export function stateOf(c) {
-  if (c.free) return 'free';
-  if (!c.paid_until) return 'trial';
-  const left = new Date(c.paid_until) - Date.now();
-  return left > 0 ? 'active' : left > -3 * 86400_000 ? 'grace' : 'ended';
-}
+/** free: no payment and no limit. trial: still on the credits they started with. paid: has bought credits. */
+export const stateOf = (c) => (c.free ? 'free' : c.bought ? 'paid' : 'trial');

@@ -1,8 +1,8 @@
-/* /client-reviews/plans: start free or choose a plan, prove the email, then the admin page or Paystack. Server: api/client-reviews-admin.js */
+/* /client-reviews/plans: start free or choose a pack of credits, prove the email, then the admin page or Paystack. Server: api/client-reviews-admin.js */
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  let plan = '', period = 'month', codeId = '', plans = [{ id: 'starter', name: 'Starter', usd: 19, year: 190 }, { id: 'unlimited', name: 'Unlimited', usd: 50, year: 500 }];
+  let pack = '', codeId = '';
   const errors = {
     client_name: 'Please add your business name.', email_address: 'Please check your email address.', website: 'That website address does not look right.',
     rate_limited: 'Too many tries. Please wait a while and try again.', email: 'The email could not be sent. Please try again in a moment.',
@@ -25,35 +25,20 @@
     return d;
   }
 
-  function prices() {
-    if (plan === 'trial') $('join-title').textContent = 'Create your free account';
-    const yearly = period === 'year';
-    document.querySelectorAll('[data-period]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.period === period)));
-    plans.forEach((p) => {
-      const ghs = yearly ? p.ghsYear : p.ghs, big = document.createElement('b');
-      big.textContent = '$' + (yearly ? p.year : p.usd);
-      document.querySelector(`[data-price=${p.id}]`).replaceChildren(big, yearly ? ' a year' : ' a month');
-      document.querySelector(`[data-ghs=${p.id}]`).textContent = ghs ? `About GH₵${ghs.toLocaleString('en-GB')} today` : '';
-      if (p.id === plan) $('join-title').textContent = `Create your account: ${p.name}, $${yearly ? `${p.year} a year` : `${p.usd} a month`}`;
-    });
-  }
-  document.querySelectorAll('[data-period]').forEach((b) => { b.onclick = () => { period = b.dataset.period; prices(); }; });
-
   fetch('/api/client-reviews?plans').then((r) => r.json()).then((d) => {
     if (!d.ok) return;
-    plans = d.plans;
-    prices();
-    $('rates').hidden = !d.plans[0].ghs;
+    for (const p of d.packs) document.querySelector(`[data-ghs="${p.id}"]`).textContent = p.ghs ? `About GH₵${p.ghs.toLocaleString('en-GB')} today` : '';
+    $('rates').hidden = !d.packs[0].ghs;
     if (d.ready) return;
     $('soon').hidden = false;
-    document.querySelectorAll('[data-plan]').forEach((b) => { b.hidden = b.dataset.plan !== 'trial'; });
+    document.querySelectorAll('[data-pack]').forEach((b) => { b.hidden = b.dataset.pack !== 'free'; });
   }).catch(() => {});
 
-  document.querySelectorAll('[data-plan]').forEach((b) => {
+  document.querySelectorAll('[data-pack]').forEach((b) => {
     b.onclick = () => {
-      plan = b.dataset.plan;
-      document.querySelectorAll('.plan').forEach((p) => p.classList.toggle('chosen', !!p.querySelector(`[data-plan=${plan}]`)));
-      prices();
+      pack = b.dataset.pack;
+      document.querySelectorAll('.plan').forEach((p) => p.classList.toggle('chosen', !!p.querySelector(`[data-pack="${pack}"]`)));
+      $('join-title').textContent = pack === 'free' ? 'Create your free account' : `Create your account, then buy ${pack} credits`;
       $('join').hidden = false;
       $('join').scrollIntoView({ block: 'center' });
       if ($('prove').hidden) $('signup').elements.name.focus({ preventScroll: true });
@@ -77,7 +62,7 @@
     const d = await busy(e.target, { action: 'verify', id: codeId, code: $('code').value });
     if (!d.ok) return;
     /* Somebody who already has an account sees it first, so nobody pays twice by accident. */
-    const p = d.created && plan !== 'trial' ? await busy(e.target, { action: 'pay', plan, period }) : {};
+    const p = d.created && pack !== 'free' ? await busy(e.target, { action: 'pay', pack }) : {};
     location.href = p.url || '/client-reviews';
   };
 })();

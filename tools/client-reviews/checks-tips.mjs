@@ -1,4 +1,4 @@
-/* The welcome email and the tips during the free trial. Runs against dev.mjs in this folder, like checks-yearly.mjs. */
+/* The welcome email and the tips until a client buys credits. Runs against dev.mjs in this folder, like checks-credits.mjs. */
 import fs from 'node:fs';
 import { neon } from '@neondatabase/serverless';
 const B = 'http://localhost:8091', local = new URL('.local/', import.meta.url);
@@ -38,12 +38,13 @@ await cron();
 ok('no second one the same day', tips() === 1);
 await age(5); await cron();
 ok('second tip', mail(E, 'on your website').length === 1 && tips() === 2);
-await age(9); await add(15, 'live'); await cron();
-ok('few left comes first', mail(E, '5 free reviews left').length === 1 && tips() === 3);
+const have = (k, b = 0) => db`update clients set credits = ${k}, bought = ${b}, used_notice = case when ${k}::int > 5 then 0 else used_notice end where id = ${c.id}`;
+await age(9); await have(2); await cron();
+ok('few left comes first', mail(E, '2 credits left').length === 1 && tips() === 3);
 await age(9); await cron();
 ok('then the third tip', mail(E, 'Three easy ways').length === 1 && tips() === 4);
-await add(5, 'live'); await add(1, 'new'); await age(10); await cron();
-ok('all used', mail(E, 'You have used your free reviews').length === 1 && mail(E, 'used your free')[0].text.includes('1 new review is waiting'), mail(E).map((m) => m.subject));
+await have(0); await add(1, 'new'); await age(10); await cron();
+ok('all used', mail(E, 'You have used all your credits').length === 1 && mail(E, 'used all your')[0].text.includes('1 new review is waiting'), mail(E).map((m) => m.subject));
 
 /* the stop link */
 const m = mail(E, 'Three easy ways')[0].text, q = /client-reviews\/emails(\?c=[0-9a-f-]{36}&k=[0-9a-f]{32})/.exec(m)?.[1];
@@ -55,13 +56,17 @@ let was = tips();
 await age(20); await cron();
 ok('stopped means stopped', tips() === was);
 await call('/api/client-reviews-emails' + q + '&on=1', null, 'POST'); await cron();
-ok('on again: the plans tip', mail(E, 'when you upgrade').length === 1 && mail(E, 'when you upgrade')[0].text.includes('of your 20 free') && tips() === was + 1);
-await db`update clients set plan = 'starter', paid_until = now() + interval '20 days' where id = ${c.id}`;
+ok('on again: the credits tip', mail(E, 'How credits work').length === 1 && mail(E, 'How credits work')[0].text.includes('300 credits for $99') && tips() === was + 1);
+await have(30, 25);
 was = tips(); await age(40); await cron();
 ok('no tips after paying', tips() === was);
-await db`update clients set plan = null, paid_until = null where id = ${c.id}`;
+await have(5, 25); await age(43); await cron(); await cron();
+ok('a buyer hears once at 5 left', mail(E, '5 credits left').length === 1 && tips() === was + 1);
+await have(0, 25); await age(46); await cron(); await age(49); await cron();
+ok('and once at none, again after buying', mail(E, 'used all your').length === 2 && tips() === was + 2);
+await have(0);
 await cron();
-ok('the last tip', mail(E, 'Pay for 10 months').length === 1);
+ok('the last tip', mail(E, 'Is something stopping you').length === 1);
 was = tips(); await age(60); await cron();
 ok('then no more, ever', tips() === was);
 ok('clients who need not pay get none', mail(F).length === 0);

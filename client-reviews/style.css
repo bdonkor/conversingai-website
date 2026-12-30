@@ -141,10 +141,13 @@ a.brand { text-decoration: none; }
 .intro { max-width: 44rem; margin: 0 auto 2rem; text-align: center; }
 .intro p { margin-top: 0.7rem; font-size: 1.1rem; }
 .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1.25rem; max-width: 62rem; margin: 0 auto 2rem; }
+.wide-page .plans { grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); max-width: none; }
+@media (min-width: 34rem) and (max-width: 68rem) { .wide-page .plans { grid-template-columns: 1fr 1fr; } }
 .plan { display: flex; flex-direction: column; }
 .plan.chosen { outline: 4px solid #6f95ff; outline-offset: 2px; }
 .price { margin-top: 0.4rem; } .price b { font-size: 2.6rem; line-height: 1.1; letter-spacing: -0.03em; }
 .ghs { min-height: 1.5rem; font-size: 0.95rem; }
+.each { flex: 1; margin: 0.4rem 0 1.2rem; font-weight: 700; }
 .plan ul { flex: 1; margin: 1rem 0 1.4rem; padding: 0; list-style: none; }
 .plan li { padding: 0.45rem 0; border-top: 1px solid var(--line); }
 .plan.dark li { border-color: #4a5d92; }
@@ -169,23 +172,6 @@ a.brand { text-decoration: none; }
 #billing .plans { max-width: none; margin: 1.25rem 0 0; }
 #profile { margin-bottom: 1.5rem; }
 .more { display: flex; justify-content: center; margin: 1.25rem 0; }
-.period { display: flex; justify-content: center; gap: 0.3rem; width: fit-content; max-width: 100%; margin: 0 auto 1.5rem; padding: 0.3rem; border: 2px solid var(--navy); border-radius: 0.9rem; background: #fff; }
-#billing .period { margin: 1.25rem 0 0; }
-.period button { min-height: 2.75rem; padding: 0.3rem 1.1rem; border: 0; border-radius: 0.6rem; background: none; color: var(--navy); font-weight: 700; cursor: pointer; }
-.period button[aria-pressed="true"] { background: var(--navy); color: #fff; }
-.period b { margin-left: 0.35rem; padding: 0.15rem 0.5rem; border-radius: 0.4rem; background: var(--gold); color: #000; font-size: 0.82rem; white-space: nowrap; }
-#invoice { margin-bottom: 1.5rem; }
-#invoice table { width: 100%; margin-top: 1.25rem; border-collapse: collapse; }
-#invoice :is(th, td) { padding: 0.65rem 0; border-top: 1px solid var(--line); text-align: left; }
-#invoice :is(th, td):last-child { text-align: right; }
-#invoice tfoot th { border-top: 2px solid var(--navy); font-size: 1.15rem; }
-.tag.due { background: #ffe7ea; color: #a01616; }
-@media print {
-  body { background: #fff; }
-  .top, #back, #app > .title, #billing, #profile, #work, #toast, #invoice .actions { display: none !important; }
-  #invoice { border: 0; padding: 0; }
-}
-
 /* the plans page: pictures of the real screens (client-reviews/shots) */
 .wide-page { width: min(100% - 2rem, 70rem); }
 .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(1.5rem, 4vw, 3.5rem); }

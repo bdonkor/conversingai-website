@@ -2,8 +2,8 @@
  * Two kinds of sign-in, both with a 6-digit code sent by email:
  *   owner   CLIENT_REVIEWS_OWNER, or info@conversingai.com; adds clients, switches them off, sees everyone
  *   client  the email saved on their account; sees only their own reviews
- * A client is added by the owner, or signs up at /client-reviews/plans. A new client gets a few reviews
- * free, then pays. When a paid plan has run out a client can sign in and pay, and nothing else.
+ * A client is added by the owner, or signs up at /client-reviews/plans. A new client starts with a few free credits,
+ * then buys more. Without credits everything still works, except putting a new review on the website.
  * "free" on a client means no payment and no limit; only the owner can give it.
  * Every review query is limited by a client id that comes from the session.
  * Only the owner may name a different client.
@@ -12,7 +12,7 @@ import crypto from 'node:crypto';
 import { sql, json, hash, isUuid, isSlug, isEmail, clean, cleanUrl, sameSite, siteUrl, rateLimited, readImage, imageResponse } from './_client-reviews-shared.js';
 import { sendEmail } from './_client-reviews-email.js';
 import { sendWelcome } from './_client-reviews-tips.js';
-import { TRIAL, limitOf, openInvoice, planList, startPayment, settle, settleOpen, stateOf, ownerEmail } from './_client-reviews-billing.js';
+import { FREE, packList, startPayment, settle, settleOpen, stateOf, ownerEmail } from './_client-reviews-billing.js';
 
 const COOKIE = 'cr_session';
 const cookie = (value, maxAge) => `${COOKIE}=${value}; Path=/api/client-reviews-admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
@@ -20,13 +20,13 @@ const tokenOf = (request) =>
   (request.headers.get('cookie') || '').match(new RegExp(`(?:^|;\\s*)${COOKIE}=([A-Za-z0-9_-]{43})(?:;|$)`))?.[1];
 const PAGE = 50;
 
-/** { owner, clientId, open } or null. open is false when their paid plan has run out. A switched-off client is signed out at once. */
+/** { owner, clientId } or null. A switched-off client is signed out at once. */
 async function whoIs(request) {
   const t = tokenOf(request);
   if (!t) return null;
-  const [s] = await sql`select s.client_id, is_open(c) as open from sessions s left join clients c on c.id = s.client_id
+  const [s] = await sql`select s.client_id from sessions s left join clients c on c.id = s.client_id
     where s.token_hash = ${hash(t)} and s.expires_at > now() and (s.client_id is null or c.active)`;
-  return s ? { owner: s.client_id === null, clientId: s.client_id, open: s.client_id === null || s.open === true } : null;
+  return s ? { owner: s.client_id === null, clientId: s.client_id } : null;
 }
 const scope = (who, asked) => (who.owner ? (isUuid(asked) ? asked : null) : who.clientId);
 
@@ -43,27 +43,22 @@ export async function GET(request) {
     }
     const id = scope(who, q.get('client'));
     if (!id) {
-      const clients = await sql`select c.id, c.slug, c.name, c.email, c.website, c.color, c.active, c.created_at, c.logo is not null as logo, c.free, c.plan, c.paid_until,
+      const clients = await sql`select c.id, c.slug, c.name, c.email, c.website, c.color, c.active, c.created_at, c.logo is not null as logo, c.free, c.credits, c.bought,
           count(r.id) filter (where r.status = 'new')::int as waiting, count(r.id) filter (where r.status = 'live')::int as live
         from clients c left join reviews r on r.client_id = c.id group by c.id order by c.created_at desc`;
       return json(200, { ok: true, owner: true, clients: clients.map((c) => ({ ...c, state: stateOf(c) })) });
     }
-    /* A client who paid and closed the page before coming back is let in here. */
-    if (!who.owner && await settleOpen(id)) who.open = true;
-    const [row] = await sql`select c.id, c.slug, c.name, c.active, c.website, c.color, c.free, c.plan, c.paid_until,
+    /* Credits for a client who paid and closed the page before coming back. */
+    if (!who.owner) await settleOpen(id);
+    const [row] = await sql`select c.id, c.slug, c.name, c.active, c.website, c.color, c.free, c.credits, c.bought,
         count(r.id) filter (where r.status = 'new')::int as new, count(r.id) filter (where r.status = 'live')::int as live, count(r.id) filter (where r.status = 'hidden')::int as hidden
       from clients c left join reviews r on r.client_id = c.id where c.id = ${id} group by c.id`;
     if (!row) return json(404, { ok: false, error: 'not_found' });
-    const { free, plan, paid_until, new: waiting, live, hidden, ...client } = row;
-    const billing = { state: stateOf(row), plan, paid_until, used: live + hidden, limit: limitOf(row) };
-    if (!who.owner) {   // clients on a free account see the plans too, so they can upgrade
-      const [list, invoice] = await Promise.all([planList(), paid_until && !free ? openInvoice(id) : null]);
-      Object.assign(billing, list, { invoice });
-    }
-    if (!who.open) return json(200, { ok: true, owner: false, locked: true, client, billing });
+    const { free, credits, bought, new: waiting, live, hidden, ...client } = row;
+    const billing = { state: stateOf(row), credits: free ? null : credits, ...(!who.owner && !free && await packList()) };
     const status = ['new', 'live', 'hidden'].includes(q.get('status')) ? q.get('status') : waiting || !live ? 'new' : 'live';
     const from = Math.min(Math.max(parseInt(q.get('from'), 10) || 0, 0), 1e6);
-    const reviews = await sql`select id, status, name, role, business, rating, body, submitted_at, photo is not null as photo
+    const reviews = await sql`select id, status, charged, name, role, business, rating, body, submitted_at, photo is not null as photo
       from reviews where client_id = ${id} and status = ${status} order by submitted_at desc, id limit ${PAGE} offset ${from}`;
     return json(200, { ok: true, owner: who.owner, client, billing, counts: { new: waiting, live, hidden }, status, reviews });
   } catch (err) {
@@ -108,10 +103,10 @@ async function sendCode(request, d) {
 async function createClient(email, signup) {
   const base = signup.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32).replace(/-$/, '') || 'client';
   for (const end of ['', '-2', '-3', ...Array.from({ length: 4 }, () => '-' + crypto.randomBytes(3).toString('hex'))]) {
-    const [made] = await sql`insert into clients (slug, name, email, website) values (${base + end}, ${signup.name}, ${email}, ${signup.website}) on conflict do nothing returning id, slug, name, email, free, paid_until`;
+    const [made] = await sql`insert into clients (slug, name, email, website) values (${base + end}, ${signup.name}, ${email}, ${signup.website}) on conflict do nothing returning id, slug, name, email, free, credits, bought`;
     if (made) {
       await Promise.all([sendWelcome(made), sendEmail({ to: ownerEmail(), subject: `New sign-up: ${signup.name.replace(/\n/g, ' ')}`, heading: 'A new client signed up',
-        lines: [`${signup.name} (${email})`, signup.website || 'No website given.', `They started with ${TRIAL} free reviews. You get another email if they pay for a plan.`], footer: 'From the client reviews sign-up page.' })]);
+        lines: [`${signup.name} (${email})`, signup.website || 'No website given.', `They started with ${FREE} free credits. You get another email if they buy more.`], footer: 'From the client reviews sign-up page.' })]);
       return { id: made.id, created: true };
     }
     const [old] = await sql`select id from clients where email = ${email}`;
@@ -198,9 +193,9 @@ async function saveProfile(who, d) {
 
 async function pay(request, who, d) {
   if (rateLimited(request, 'pay', 15, 3600_000)) return json(429, { ok: false, error: 'rate_limited' });
-  const [c] = await sql`select id, slug, name, email from clients where id = ${who.clientId}`;
-  if (!c) return json(409, { ok: false, error: 'changed' });
-  const r = await startPayment(c, d.plan, d.period || 'month', siteUrl(request) + '/client-reviews');
+  const [c] = await sql`select id, slug, name, email, free from clients where id = ${who.clientId}`;
+  if (!c || c.free) return json(409, { ok: false, error: 'changed' });
+  const r = await startPayment(c, d.pack, siteUrl(request) + '/client-reviews');
   return r.url ? json(200, { ok: true, url: r.url }) : json(r.error === 'bad_request' ? 400 : 502, { ok: false, error: r.error });
 }
 
@@ -213,7 +208,7 @@ async function ownerAction(request, d) {
   } else if (d.action === 'delete-client') {
     rows = await sql`delete from clients where id = ${d.id} and not active returning id`;   // switch off first
   } else {
-    const [c] = await sql`select slug, name, email, free, plan, paid_until from clients where id = ${d.id} and active`;
+    const [c] = await sql`select slug, name, email, free, credits, bought from clients where id = ${d.id} and active`;
     if (!c) return json(409, { ok: false, error: 'changed' });
     if (rateLimited(request, 'welcome', 30, 3600_000)) return json(429, { ok: false, error: 'rate_limited' });
     const sent = await sendWelcome(c);
@@ -250,19 +245,20 @@ export async function POST(request) {
       if (who.owner) return json(403, { ok: false, error: 'forbidden' });
       return d.action === 'pay' ? await pay(request, who, d) : await saveProfile(who, d);
     }
-    if (!who.open) return json(402, { ok: false, error: 'payment_needed' });
     if (!isUuid(d.id)) return json(400, { ok: false, error: 'bad_request' });
-    /* On a plan with a limit, approved and hidden reviews use it up. New ones still arrive and wait. */
-    if (d.action === 'approve' || d.action === 'hide') {
-      const [c] = await sql`select c.free, c.plan, c.paid_until, (select count(*)::int from reviews x where x.client_id = c.id and x.status <> 'new') as used
-        from reviews r join clients c on c.id = r.client_id where r.id = ${d.id} and r.status = 'new' and (${who.owner} or c.id = ${who.clientId})`;
-      const limit = c ? limitOf(c) : null;
-      if (limit !== null && c.used >= limit) return json(409, { ok: false, error: 'limit' });
-    }
     let rows;
     if (d.action === 'approve') {
-      rows = await sql`update reviews set status = 'live', approved_at = now() where id = ${d.id}
-        and status in ('new', 'hidden') and (${who.owner} or client_id = ${who.clientId}) returning id`;
+      /* One statement: the credit is taken and the review goes up together, or neither happens. A review is charged
+         once, so hiding it and showing it again is free. */
+      rows = await sql`with r as (select id, client_id, charged from reviews where id = ${d.id} and status in ('new', 'hidden') and (${who.owner} or client_id = ${who.clientId}) for update),
+        c as (update clients c set credits = c.credits - 1 from r where c.id = r.client_id and not r.charged and not c.free and c.credits > 0 returning c.id)
+        update reviews v set status = 'live', charged = true, approved_at = coalesce(v.approved_at, now()) from r
+        where v.id = r.id and (r.charged or exists (select 1 from c) or exists (select 1 from clients f where f.id = r.client_id and f.free)) returning v.id`;
+      if (!rows.length) {
+        const [none] = await sql`select 1 from reviews r join clients c on c.id = r.client_id where r.id = ${d.id} and r.status in ('new', 'hidden')
+          and not r.charged and not c.free and c.credits = 0 and (${who.owner} or c.id = ${who.clientId})`;
+        if (none) return json(409, { ok: false, error: 'credits' });
+      }
     } else if (d.action === 'hide') {
       rows = await sql`update reviews set status = 'hidden' where id = ${d.id}
         and status in ('new', 'live') and (${who.owner} or client_id = ${who.clientId}) returning id`;

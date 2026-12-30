@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  let reviews = [], counts = {}, client = null, tab = '', codeId = '', editing = null, logo = '', profile = null, profileLogo = '', period = 'month';
+  let reviews = [], counts = {}, client = null, tab = '', codeId = '', editing = null, logo = '', profile = null, profileLogo = '', credits = null;
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -39,8 +39,7 @@
     slug: 'The short name can only have small letters, numbers and single dashes.',
     website: 'That website address does not look right.', color: 'Please choose a colour.',
     photo: 'We could not use that picture. Please try a JPG or PNG.',
-    limit: 'You have used all the reviews on your plan. Choose a bigger plan, or delete some old ones.',
-    payment_needed: 'Please choose a plan first.', payment: 'The payment page did not open. Please try again in a moment.',
+    credits: 'There are no credits left. Buy more to approve this review.', payment: 'The payment page did not open. Please try again in a moment.',
     not_ready: 'Payment is not available right now. Please try again later.',
     changed: 'This has already changed. The list is now up to date.', signed_out: 'Please sign in again.',
   };
@@ -94,11 +93,8 @@
 
   /* ------------------------------------------------------------- clients */
   const date = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  const planName = (id) => (id === 'unlimited' ? 'Unlimited' : 'Starter');
-  function standing(c) {
-    return { free: 'No payment needed', trial: 'Free trial', active: `${planName(c.plan)}, paid until ${date(c.paid_until)}`,
-      grace: `${planName(c.plan)}, ended ${date(c.paid_until)}`, ended: `Not renewed since ${date(c.paid_until)}` }[c.state];
-  }
+  const left = (n) => `${n.toLocaleString('en-GB')} ${n === 1 ? 'credit' : 'credits'} left`;
+  const standing = (c) => (c.state === 'free' ? 'No limit, no payment' : left(c.credits) + (c.bought ? `, ${c.bought.toLocaleString('en-GB')} bought` : ', none bought yet'));
   function clientItem(c) {
     const box = el('article', 'item ' + (c.active ? 'live' : 'off'));
     const who = el('div', 'who'), text = el('div');
@@ -176,8 +172,7 @@
     const d = await api(body);
     b.disabled = false;
     toast(d.ok ? done : problem(d));
-    if (d.ok || d.error === 'changed') load();
-    if (d.error === 'payment_needed') load();
+    if (d.ok || d.error === 'changed' || d.error === 'credits') load();
   }
   function item(r) {
     const box = el('article', 'item ' + (r.status === 'hidden' ? 'off' : r.status));
@@ -195,10 +190,11 @@
     stars.setAttribute('aria-label', `${r.rating} out of 5 stars`);
     who.append(av, text, stars);
     const actions = el('div', 'actions');
-    if (r.status !== 'live') actions.append(button('', r.status === 'new' ? 'Approve' : 'Put on the website', (b) => act(b, { action: 'approve', id: r.id }, 'Now on the website')));
+    if (r.status !== 'live' && !r.charged && credits === 0 && !$('billing').hidden) actions.append(button('', 'Buy credits to approve', openPacks));
+    else if (r.status !== 'live') actions.append(button('', r.status === 'new' ? 'Approve' : 'Put on the website', (b) => act(b, { action: 'approve', id: r.id }, 'Now on the website')));
     if (r.status !== 'hidden') actions.append(button('ghost', r.status === 'live' ? 'Take off the website' : 'Keep hidden', (b) => act(b, { action: 'hide', id: r.id }, 'Hidden from the website')));
     actions.append(button('danger', 'Delete', (b) => {
-      if (confirm(`Delete the review from ${r.name} for good? This cannot be undone.`)) act(b, { action: 'delete', id: r.id }, 'Deleted');
+      if (confirm(`Delete the review from ${r.name} for good? This cannot be undone.${r.charged && credits !== null ? ' The credit it used does not come back.' : ''}`)) act(b, { action: 'delete', id: r.id }, 'Deleted');
     }));
     box.append(who, el('p', 'quote', r.body), actions);
     return box;
@@ -224,70 +220,42 @@
   };
   $('back').onclick = () => { client = null; load(); };
 
-  /* ------------------------------------------------------------- plan and payment */
-  function planCard(p, now) {
-    const box = el('section', 'panel plan' + (p.limit ? '' : ' dark')), price = el('p', 'price'), yearly = period === 'year', ghs = yearly ? p.ghsYear : p.ghs, list = el('ul');
-    price.append(el('b', '', '$' + (yearly ? p.year : p.usd)), yearly ? ' a year' : ' a month');
-    list.append(el('li', '', p.limit ? `Up to ${p.limit.toLocaleString('en-GB')} reviews` : 'Unlimited reviews'));
-    box.append(el('h2', '', p.name), price, el('p', 'ghs', ghs ? `You pay GH₵${ghs.toLocaleString('en-GB')}` : ''), list,
-      button('wide', now === p.id ? `Pay for another ${period}` : `Pay for ${p.name}`, (b) => pay(b, p.id, period)));
+  /* ------------------------------------------------------------- credits and payment */
+  function packCard(p) {
+    const box = el('section', 'panel plan'), price = el('p', 'price');
+    price.append(el('b', '', '$' + p.usd));
+    box.append(el('h2', '', `${p.credits} credits`), price, el('p', 'ghs', p.ghs ? `You pay GH₵${p.ghs.toLocaleString('en-GB')}` : ''),
+      el('p', 'each', `$${(p.usd / p.credits).toFixed(2)} for each review`), button('wide', `Buy ${p.credits} credits`, (b) => pay(b, p.id)));
     return box;
   }
-  async function pay(b, plan, period) {
+  async function pay(b, pack) {
     b.disabled = true;
-    const d = await api({ action: 'pay', plan, period });
+    const d = await api({ action: 'pay', pack });
     if (d.ok) { location.href = d.url; return; }
     b.disabled = false;
     toast(problem(d));
   }
-  function invoice(b) {
-    const i = b.invoice;
-    $('invoice').hidden = !i;
-    if (!i) return;
-    const plan = b.plans.find((p) => p.id === i.plan), ghs = i.period === 'year' ? plan.ghsYear : plan.ghs;
-    $('inv-number').textContent = `Invoice ${i.number}`;
-    $('inv-dates').textContent = `Issued ${date(i.issued_at)}. Please pay by ${date(i.due_at)}.`;
-    $('inv-to').replaceChildren(i.name, el('br'), i.email);
-    $('inv-item').textContent = `Conversing Reviews, ${plan.name} plan, one ${i.period}`;
-    $('inv-usd').textContent = `$${i.usd}`;
-    $('inv-total').textContent = `$${i.usd}` + (ghs ? ` (GH₵${ghs.toLocaleString('en-GB')})` : '');
-    $('inv-note').textContent = 'You pay in cedis at the rate on the day you pay, by mobile money or card.' + (b.ready ? '' : ' Online payment is not available right now. Please contact us to pay.');
-    $('inv-pay').hidden = !b.ready;
-    $('inv-pay').onclick = (e) => pay(e.target, i.plan, i.period);
-  }
-  $('inv-print').onclick = () => print();
   function billing(d) {
-    const b = d.billing, used = b.limit ? `${b.used} of ${b.limit.toLocaleString('en-GB')} reviews used. ` : '';
+    const b = d.billing, free = b.state === 'free';
+    credits = b.credits;
     $('billing').hidden = d.owner;
-    $('invoice').hidden = true;
     if (d.owner) return;
-    invoice(b);
-    const full = b.limit !== null && b.used >= b.limit;
-    const upgrade = b.state === 'trial' || b.state === 'free';
-    const [title, text] = {
-      free: ['Free account', 'Your account is active, with no limit on reviews and nothing to pay. If you upgrade, the plan you choose takes the place of this free account.'],
-      trial: ['Free trial', `${b.used} of ${b.limit} free reviews used. ` + (full ? 'New reviews still arrive. Choose a plan to approve them.' : 'Try everything first. You only pay if you want more.')],
-      active: [`${planName(b.plan)} plan`, `${used}Paid until ${date(b.paid_until)}.` + (full ? ' New reviews still arrive, but you need Unlimited to approve them.' : '')],
-      grace: ['Your plan has ended', `It ended on ${date(b.paid_until)}. Pay the invoice above before your reviews come off your website.`],
-      ended: ['Your reviews are off your website', `Your plan ended on ${date(b.paid_until)}. Nothing was deleted. Pay the invoice above and everything comes back.`],
-    }[b.state];
-    $('plan-title').textContent = title;
-    $('plan-text').textContent = text;
-    if (b.ready === false) $('plan-text').textContent += ' Paid plans open soon.';
-    $('show-plans').textContent = upgrade ? 'Upgrade' : b.invoice ? 'Choose another plan' : 'Renew or change plan';
-    $('show-plans').classList.toggle('ghost', !upgrade);
-    $('show-plans').hidden = !b.ready;
-    const open = b.ready && upgrade && (full || location.hash === '#plans');   // #plans comes from the emails
-    const cards = () => {
-      document.querySelectorAll('[data-period]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.period === period)));
-      $('plan-list').replaceChildren(...(b.plans || []).map((p) => planCard(p, b.plan)));
-    };
-    document.querySelectorAll('[data-period]').forEach((x) => { x.onclick = () => { period = x.dataset.period; cards(); }; });
-    cards();
-    showPlans(open);
+    $('plan-title').textContent = free ? 'Free account' : left(credits);
+    $('plan-text').textContent = free ? 'Your account has no limit on reviews and nothing to pay.'
+      : (credits ? 'Each review you approve uses 1 credit. Sending your link and receiving reviews is free.'
+        : 'The reviews on your website stay there. New ones still arrive and wait for you. Buy credits to approve them.')
+        + (b.ready ? '' : ' Online payment is not available right now. Please contact us to buy credits.');
+    $('show-packs').hidden = free || !b.ready;
+    $('show-packs').classList.toggle('ghost', credits > 5);
+    $('pack-list').replaceChildren(...(b.packs || []).map(packCard));
+    showPacks(!!b.ready && (credits === 0 || location.hash === '#plans'));   // #plans comes from the emails
   }
-  const showPlans = (on) => ['period', 'plan-list', 'plan-fine'].forEach((id) => { $(id).hidden = !on; });
-  $('show-plans').onclick = () => showPlans($('plan-list').hidden);
+  const showPacks = (on) => ['pack-list', 'pack-fine'].forEach((id) => { $(id).hidden = !on; });
+  $('show-packs').onclick = () => showPacks($('pack-list').hidden);
+  function openPacks() {
+    if (!$('show-packs').hidden) showPacks(true);
+    $('billing').scrollIntoView({ block: 'start' });
+  }
 
   $('edit-profile').onclick = () => {
     const f = $('profile');
@@ -328,8 +296,8 @@
       await new Promise((r) => setTimeout(r, 3000));
     }
     await load();
-    toast({ paid: $('login').hidden ? 'Thank you. Your payment was received.' : 'Payment received. Sign in to continue.',
-      pending: 'Your payment is still being confirmed. We will email you as soon as it arrives.' }[d.payment] || 'The payment was not finished, so nothing has changed.');
+    toast({ paid: $('login').hidden ? 'Thank you. Your credits are ready.' : 'Payment received. Sign in to use your credits.',
+      pending: 'Your payment is still being confirmed. Your credits are added as soon as it arrives, and we email you.' }[d.payment] || 'The payment was not finished, so nothing has changed.');
   }
 
   /* The code to paste, and where, for each kind of website */
@@ -369,10 +337,8 @@
     }
     profile = d.client;
     billing(d);
-    $('work').hidden = !!d.locked;
     $('back').hidden = !d.owner;
     $('title').textContent = d.client.name + (d.client.active ? '' : ' (switched off)');
-    if (d.locked) return show('app');
     reviews = d.reviews;
     counts = d.counts;
     tab = d.status;

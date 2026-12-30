@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Conversing Reviews</title><meta name="robots" content="noindex">
-  <link rel="icon" href="/client-reviews/favicon.png"><link rel="stylesheet" href="/client-reviews/style.css?v=20261230c">
+  <link rel="icon" href="/client-reviews/favicon.png"><link rel="stylesheet" href="/client-reviews/style.css?v=20261230d">
 </head>
 <body>
   <header class="top"><span class="brand"><img src="/client-reviews/logo.webp" alt="" width="335" height="167"><span>Conversing Reviews</span></span><a class="home" href="/">&larr; <span>Main website</span><span>Home</span></a><button id="logout" class="btn ghost" type="button" hidden>Sign out</button></header>
@@ -19,7 +19,7 @@
         <div class="actions"><button class="btn wide" type="submit">Sign in</button></div>
         <button id="again" class="textlink" type="button">Use another email or get a new code</button></form>
       <p id="login-error" class="error" role="alert" hidden></p>
-      <p class="fine">New here? <a href="/client-reviews/plans">Start with 20 free reviews</a></p>
+      <p class="fine">New here? <a href="/client-reviews/plans">Start with 5 free reviews</a></p>
     </div>
   </main>
 
@@ -36,7 +36,7 @@
         <label class="field"><span>Colour of the cards and form</span><input name="color" type="color" value="#12224a"></label>
         <label class="field"><span>Logo <em>optional</em></span><input id="logo" type="file" accept="image/*"></label>
       </div>
-      <label class="check"><input name="free" type="checkbox" checked><span>No online payment needed. Untick this to give them 20 free reviews and then ask them to choose a plan and pay.</span></label>
+      <label class="check"><input name="free" type="checkbox" checked><span>No online payment needed. Untick this to give them 5 free credits and then ask them to buy more. Each review they approve uses 1 credit.</span></label>
       <p id="form-error" class="error" role="alert" hidden></p>
       <div class="actions"><button class="btn" type="submit">Save</button><button id="cancel" class="btn ghost" type="button">Cancel</button></div>
     </form>
@@ -46,20 +46,11 @@
   <main id="app" class="page" hidden>
     <button id="back" class="textlink" type="button" hidden>&larr; All clients</button>
     <div class="title"><div><h1 id="title">Reviews</h1><p>Send your link, read what comes back, choose what goes on your website.</p></div></div>
-    <section id="invoice" class="panel" hidden>
-      <div class="title"><div><h2 id="inv-number"></h2><p id="inv-dates"></p></div><span class="tag due">Not paid</span></div>
-      <div class="two"><p><b>From</b><br>Conversing AI<br>conversingai.com<br>info@conversingai.com</p><p><b>To</b><br><span id="inv-to"></span></p></div>
-      <table><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody><tr><td id="inv-item"></td><td id="inv-usd"></td></tr></tbody>
-        <tfoot><tr><th>Total to pay</th><th id="inv-total"></th></tr></tfoot></table>
-      <p id="inv-note" class="fine"></p>
-      <div class="actions"><button id="inv-pay" class="btn" type="button">Pay this invoice</button><button id="inv-print" class="btn ghost" type="button">Print or save as PDF</button></div>
-    </section>
     <section id="billing" class="panel" hidden>
       <h2 id="plan-title"></h2><p id="plan-text"></p>
-      <div class="actions"><button id="show-plans" class="btn ghost" type="button">Renew or change plan</button><button id="edit-profile" class="btn ghost" type="button">Edit Account</button></div>
-      <div id="period" class="period" hidden role="group" aria-label="How often you pay"><button type="button" data-period="month" aria-pressed="true">Monthly</button><button type="button" data-period="year" aria-pressed="false">Yearly <b>2 months free</b></button></div>
-      <div id="plan-list" class="plans" hidden></div>
-      <p id="plan-fine" class="fine" hidden>Pay with mobile money or card through Paystack, in cedis at the day’s rate. You pay for one month or one year, and nothing renews by itself. <a href="/refund">Refund policy</a> · <a href="https://www.exchangerate-api.com" rel="noopener">Rates By Exchange Rate API</a></p>
+      <div class="actions"><button id="show-packs" class="btn" type="button">Buy credits</button><button id="edit-profile" class="btn ghost" type="button">Edit Account</button></div>
+      <div id="pack-list" class="plans" hidden></div>
+      <p id="pack-fine" class="fine" hidden>Pay once with mobile money or card through Paystack, in cedis at the day’s rate. Credits do not expire, and nothing is charged by itself. <a href="/refund">Refund policy</a> · <a href="https://www.exchangerate-api.com" rel="noopener">Rates By Exchange Rate API</a></p>
     </section>
     <form id="profile" class="panel" hidden novalidate>
       <h2>My account</h2>
@@ -94,6 +85,6 @@
     </div>
   </main>
   <p id="toast" role="status"></p>
-  <script src="/client-reviews/picture.js?v=20261228a" defer></script><script src="/client-reviews/admin.js?v=20261230d" defer></script>
+  <script src="/client-reviews/picture.js?v=20261228a" defer></script><script src="/client-reviews/admin.js?v=20261230e" defer></script>
 </body>
 </html>

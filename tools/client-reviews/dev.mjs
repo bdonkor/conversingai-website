@@ -70,25 +70,18 @@ async function byHand(url) {
     const p = pretend.get(ref);
     if (!p) return page('Not found', '<p>Please start again.</p>');
     const back = `/client-reviews?reference=${esc(ref)}`;
-    return page('Pretend Paystack', `<p>Practice only. No real money is used.</p><p class="price"><b>GH₵${(p.asked.amount / 100).toFixed(2)}</b></p><p>${esc(p.asked.metadata.plan)} plan, one ${esc(p.asked.metadata.period)}<br>${esc(p.asked.email)}</p>
+    return page('Pretend Paystack', `<p>Practice only. No real money is used.</p><p class="price"><b>GH₵${(p.asked.amount / 100).toFixed(2)}</b></p><p>${esc(p.asked.metadata.credits)} credits<br>${esc(p.asked.email)}</p>
       <div class="actions"><a class="btn" href="/pretend-pay?pretend-paystack=${esc(ref)}">Pay with pretend money</a><a class="btn ghost" href="${back}">Cancel</a></div>`);
   }
   if (url.pathname === '/pretend-pay') {
     if (pretend.has(ref)) pretend.get(ref).status = 'success';
     return { to: '/client-reviews?reference=' + encodeURIComponent(ref) };
   }
-  if (url.pathname === '/pretend-end') {
-    const { sql } = await import('../../api/_client-reviews-shared.js');
-    await sql`update clients set paid_until = now(), notice = 1 where email = ${url.searchParams.get('email')} and paid_until is not null and email like '%@example.com'`;
-    await api['/api/client-reviews-cron'].GET(new Request('http://localhost', { headers: { authorization: 'Bearer pretend' } }));
-    return { to: '/client-reviews' };
-  }
   if (url.pathname === '/pretend-inbox') {
     const all = fs.readFileSync(outbox, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse).reverse().slice(0, 15);
     return page('Pretend inbox', '<p>Newest first. Refresh to see new emails.</p>' + (all.map((m) => {
       const code = m.subject.endsWith('is your sign-in code') && /\b(\d{6})\b/.exec(m.text.split('\n\n').slice(1).join('\n\n'))?.[1];
-      return `<div class="row"><b>${esc(m.subject)}</b><br><small>To ${esc(m.to)}</small>${code ? `<p class="price"><b>${code}</b></p>` : ''}${m.subject.startsWith('Payment received')
-        ? `<p><a class="btn ghost" href="/pretend-end?email=${encodeURIComponent(m.to)}">Make this plan end today</a></p>` : ''}</div>`;
+      return `<div class="row"><b>${esc(m.subject)}</b><br><small>To ${esc(m.to)}</small>${code ? `<p class="price"><b>${code}</b></p>` : ''}</div>`;
     }).join('') || '<p>No emails yet.</p>'));
   }
   return null;

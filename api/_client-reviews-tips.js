@@ -1,18 +1,20 @@
-/* The emails that help a new client: the welcome, and short tips while they are on the free trial.
- * Tips go out from api/client-reviews-cron.js: at most one every three days, five in all, plus one when the
- * free reviews are nearly used and one when they are gone. They stop for good when the client pays or presses the stop link.
- * Clients marked "free" never get tips: they have nothing to upgrade to.
+/* The emails that help a new client: the welcome, and short tips until they buy credits.
+ * They go out from api/client-reviews-cron.js: at most one every three days, five in all. Anybody who is nearly out
+ * of credits, or has none left, gets one email about that too, and again after each time they buy.
+ * All of them stop when the client presses the stop link. Clients marked "free" never get any: they have nothing to buy.
  */
 import crypto from 'node:crypto';
 import { sql } from './_client-reviews-shared.js';
 import { sendEmail } from './_client-reviews-email.js';
-import { PLANS, TRIAL, SITE, ownerEmail, planList, stateOf } from './_client-reviews-billing.js';
+import { PACKS, SITE, ownerEmail, packList, stateOf } from './_client-reviews-billing.js';
 
 const HOME = SITE + '/client-reviews', PRICES = HOME + '#plans';
 const link = (c) => `${SITE}/r/${c.slug}`, guide = (c) => `${HOME}/guide?c=${c.slug}`;
 const one = (s) => String(s).replace(/\s+/g, ' ');
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-const [starter, unlimited] = PLANS;
+const small = PACKS[0], big = PACKS.at(-1);
+const each = (p) => `$${(p.usd / p.credits).toFixed(2)}`;
+const PRICE_LINE = `You can buy ${PACKS.map((p) => `${p.credits} credits for $${p.usd}`).join(', ').replace(/, ([^,]*)$/, ' or $1')}. Credits do not expire.`;
 
 /** Sent when somebody signs up, and when the owner presses "Email sign-in steps". */
 export function sendWelcome(c) {
@@ -26,7 +28,7 @@ export function sendWelcome(c) {
       { title: 'Send your review link to your customers', text: 'Now you are ready for reviews. Copy this link and send it on WhatsApp or by email. The same link works for everybody.', url: link(c) },
       { title: 'Approve the reviews you receive', text: 'We email you each time a review arrives. Sign in, read it and press “Approve”. It then appears on your website by itself.' },
     ],
-    after: state === 'trial' ? [`Your first ${TRIAL} reviews are free, with no time limit. You only pay if you want more.`] : [],
+    after: state === 'trial' ? [`You have ${count(c.credits, 'free credit')}, with no time limit. Each review you approve uses 1 credit, and you only pay if you want more.`] : [],
     footer: `Stuck on any step? Reply to this email or write to ${ownerEmail()}.` });
 }
 
@@ -61,35 +63,29 @@ const TIPS = [
     button: { label: 'Open my account', url: HOME },
   }) },
   { day: 14, plans: true, make: (c) => ({
-    subject: 'What you get when you upgrade', heading: `Ready for more than ${TRIAL} reviews?`,
-    lines: [`You have used ${Math.min(c.used, TRIAL)} of your ${TRIAL} free reviews. When you want more room, there are two plans:`],
-    steps: [
-      { title: `Starter: $${starter.usd} a month`, text: `Up to ${starter.limit.toLocaleString('en-GB')} reviews.` },
-      { title: `Unlimited: $${unlimited.usd} a month`, text: 'No limit on reviews.' },
-    ],
-    after: ['Your link, your code and your reviews all stay the same. You pay with mobile money or a card, and nothing renews by itself.',
-      ...(c.used < TRIAL ? ['Still happy with the free reviews? Keep using them. They do not run out with time.'] : [])],
-    button: { label: 'See my plans', url: PRICES },
+    subject: 'How credits work', heading: 'How credits work',
+    lines: [`You have ${count(c.credits, 'free credit')} left. Each review you approve uses 1 credit. When you want more, there are three packs:`],
+    steps: PACKS.map((p) => ({ title: `${p.credits} credits for $${p.usd}`, text: `${each(p)} for each review.` })),
+    after: ['You pay once, with mobile money or a card. There is no monthly payment, credits do not expire, and the reviews on your website stay there.'],
+    button: { label: 'Buy credits', url: PRICES },
   }) },
   { day: 24, plans: true, make: () => ({
-    subject: 'Pay for 10 months, get 12', heading: 'Two months free when you pay yearly',
-    lines: [`Starter is $${starter.year} a year instead of $${starter.usd * 12}. Unlimited is $${unlimited.year} instead of $${unlimited.usd * 12}.`,
-      'Is something stopping you? Reply and tell us. A person reads every answer.',
-      'This is the last of our regular tips. Your free account stays open.'],
-    button: { label: 'See my plans', url: PRICES },
+    subject: 'Is something stopping you?', heading: 'Is something stopping you?',
+    lines: ['If you are not sure about anything, reply and tell us. A person reads every answer.',
+      `If you plan to collect many reviews, the pack of ${big.credits} costs the least: ${each(big)} for each review instead of ${each(small)}.`,
+      'This is the last of our regular tips. Your account stays open.'],
+    button: { label: 'Open my account', url: HOME },
   }) },
 ];
 const USED = {
-  1: (c) => ({ subject: `${count(TRIAL - c.used, 'free review')} left`, heading: `You have ${count(TRIAL - c.used, 'free review')} left`,
-    lines: [`You have used ${c.used} of your ${TRIAL} free reviews. Well done, your customers are talking about you.`,
-      `With Starter you can have up to ${starter.limit.toLocaleString('en-GB')} reviews for $${starter.usd} a month. If you upgrade now, there is no gap when the free ones are used.`],
-    button: { label: 'See my plans', url: PRICES } }),
-  2: (c) => ({ subject: 'You have used your free reviews', heading: `All ${TRIAL} free reviews are used`,
-    lines: [c.waiting ? `${count(c.waiting, 'new review')} ${c.waiting === 1 ? 'is' : 'are'} waiting for you. Choose a plan to approve ${c.waiting === 1 ? 'it' : 'them'}.`
-      : 'New reviews can still arrive, but you need a plan to approve them.',
-      'The reviews already on your website stay there. Nothing is removed.',
-      `Starter is $${starter.usd} a month for up to ${starter.limit.toLocaleString('en-GB')} reviews, and Unlimited is $${unlimited.usd} a month.`],
-    button: { label: 'Choose a plan', url: PRICES } }),
+  1: (c) => ({ subject: `${count(c.credits, 'credit')} left`, heading: `You have ${count(c.credits, 'credit')} left`,
+    lines: ['Well done, your customers are talking about you.', `${PRICE_LINE} If you add some now, there is no gap when these are used.`],
+    button: { label: 'Buy credits', url: PRICES } }),
+  2: (c) => ({ subject: 'You have used all your credits', heading: 'You have used all your credits',
+    lines: [c.waiting ? `${count(c.waiting, 'new review')} ${c.waiting === 1 ? 'is' : 'are'} waiting for you. Buy credits to approve ${c.waiting === 1 ? 'it' : 'them'}.`
+      : 'New reviews can still arrive, but you need credits to approve them.',
+      'The reviews already on your website stay there. Nothing is removed.', PRICE_LINE],
+    button: { label: 'Buy credits', url: PRICES } }),
 };
 
 /** Proves that a stop link came from our own email. */
@@ -98,35 +94,35 @@ export const stopKey = (id) => crypto.createHmac('sha256', process.env.CRON_SECR
 function send(c, m) {
   const q = `?c=${c.id}&k=${stopKey(c.id)}`;
   return sendEmail({ ...m, to: c.email, replyTo: ownerEmail(), lines: [`Hello ${c.name},`, ...m.lines],
-    footer: 'You get these tips because you started a free Conversing Reviews account with Conversing AI.',
+    footer: 'You get this email because your business uses Conversing Reviews by Conversing AI.',
     stop: `${HOME}/emails${q}`, stopNow: `${SITE}/api/client-reviews-emails${q}` });
 }
 
 /** Once a day. Returns how many were sent. */
 export async function sendTips() {
-  const rows = await sql`select c.id, c.slug, c.name, c.email, c.tip, c.used_notice, extract(epoch from now() - c.created_at)::float8 / 86400 as age,
+  const rows = await sql`select c.id, c.slug, c.name, c.email, c.credits, c.bought, c.tip, c.used_notice, extract(epoch from now() - c.created_at)::float8 / 86400 as age,
       extract(epoch from now() - c.tip_at)::float8 / 86400 as since,
-      count(r.id)::int as total, count(r.id) filter (where r.status = 'new')::int as waiting, count(r.id) filter (where r.status <> 'new')::int as used
+      count(r.id)::int as total, count(r.id) filter (where r.status = 'new')::int as waiting
     from clients c left join reviews r on r.client_id = c.id
-    where c.active and not c.free and c.paid_until is null and not c.tips_off and c.created_at < now() - interval '1 hour'
-      and (c.tip < ${TIPS.length} or c.used_notice < 2)
+    where c.active and not c.free and not c.tips_off and c.created_at < now() - interval '1 hour'
+      and ((c.bought = 0 and c.tip < ${TIPS.length}) or c.used_notice < 2)
     group by c.id order by c.tip_at nulls first, c.created_at limit 500`;
-  const { ready } = await planList();
+  const { ready } = await packList();
   let sent = 0;
   for (const c of rows) {
     if (sent >= 60) break;                                        // the rest go tomorrow
-    const level = !ready ? 0 : c.used >= TRIAL ? 2 : c.used >= TRIAL - 5 ? 1 : 0;
+    const level = !ready ? 0 : !c.credits ? 2 : c.credits <= (c.bought ? 5 : 2) ? 1 : 0;
     let m, tip = c.tip, notice = c.used_notice;
     if (level > notice && (c.since === null || c.since > 0.5)) {
       m = USED[level](c);
       notice = level;
-    } else if (c.since === null || c.since > 2.5) {               // the daily job does not run at exactly the same minute
+    } else if (!c.bought && (c.since === null || c.since > 2.5)) {               // the daily job does not run at exactly the same minute
       while (!m && tip < TIPS.length && c.age >= TIPS[tip].day && (ready || !TIPS[tip].plans)) m = TIPS[tip++].make(c);
     }
     if (!m) continue;
     /* Take it first, so two runs cannot both send it, and nobody who has just paid or stopped gets it. */
     const [mine] = await sql`update clients set tip = ${tip}, used_notice = ${notice}, tip_at = now()
-      where id = ${c.id} and tip = ${c.tip} and used_notice = ${c.used_notice} and not tips_off and paid_until is null and active and not free returning id`;
+      where id = ${c.id} and tip = ${c.tip} and used_notice = ${c.used_notice} and not tips_off and bought = ${c.bought} and active and not free returning id`;
     if (!mine) continue;
     if (await send(c, m)) sent++;
     else await sql`update clients set tip = ${c.tip}, used_notice = ${c.used_notice}, tip_at = case when ${c.since === null} then null else now() - interval '3 days' end where id = ${c.id} and tip = ${tip} and used_notice = ${notice}`;

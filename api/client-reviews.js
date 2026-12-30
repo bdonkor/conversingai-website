@@ -1,14 +1,14 @@
 /* /api/client-reviews: what visitors use, on any website.
  *   GET ?c=<client>       approved reviews, newest first, 60 at a time (&from=60 for the next ones)
- *   GET ?plans            the plans and today's prices
+ *   GET ?plans            the credit packs and today's prices
  *   GET ?photo=<id>       photo on an approved review
  *   GET ?logo=<client>    the client's logo
  *   POST                  a customer sends a review from /r/<client>
- * A client who is switched off or has not paid looks the same as one who does not exist.
+ * A client who is switched off looks the same as one who does not exist.
  */
 import { sql, json, isUuid, isSlug, clean, sameSite, siteUrl, rateLimited, readImage, imageResponse, textOn } from './_client-reviews-shared.js';
 import { sendEmail } from './_client-reviews-email.js';
-import { planList } from './_client-reviews-billing.js';
+import { packList } from './_client-reviews-billing.js';
 
 const OPEN = { 'Access-Control-Allow-Origin': '*' };   // public data, read by the clients' own websites
 
@@ -16,7 +16,7 @@ export async function GET(request) {
   const q = new URL(request.url).searchParams;
   const missing = () => json(404, { ok: false, error: 'not_found' }, OPEN);
   try {
-    if (q.has('plans')) return json(200, { ok: true, ...await planList() }, { 'Cache-Control': 'public, max-age=0, s-maxage=60' });
+    if (q.has('plans')) return json(200, { ok: true, ...await packList() }, { 'Cache-Control': 'public, max-age=0, s-maxage=60' });
     if (q.has('photo')) {
       if (!isUuid(q.get('photo'))) return missing();
       const [row] = await sql`select encode(r.photo, 'base64') as image, r.photo_type as type
