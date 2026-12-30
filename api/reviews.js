@@ -32,10 +32,11 @@ export async function GET(request) {
       if (row.status !== 'sent') return json(200, { ok: true, done: true });
       return json(200, { ok: true, done: false, name: row.client_name, business: row.business, website: row.website, work: row.work });
     }
-    const reviews = await sql`select id, name, role, business, website, work, kind, rating, body, submitted_at,
-        photo is not null as photo
+    const rows = await sql`select id, name, role, business, website, work, kind, rating, body, submitted_at,
+        photo is not null as photo, count(*) over ()::int as total, avg(rating) over ()::float8 as average
       from reviews where status = 'live' order by submitted_at desc limit 60`;
-    return json(200, { ok: true, reviews }, { 'Cache-Control': 'public, max-age=0, s-maxage=20' });
+    const { total = 0, average = null } = rows[0] || {}, reviews = rows.map(({ total: t, average: a, ...r }) => r);
+    return json(200, { ok: true, total, average, reviews }, { 'Cache-Control': 'public, max-age=0, s-maxage=20' });
   } catch (err) {
     console.error('reviews GET failed:', err?.message);
     return json(500, { ok: false, error: 'server' });

@@ -39,12 +39,18 @@
 .hero-split .hero-social-proof { align-items: flex-start; text-align: left; max-width: 33rem; padding-top: 1.1rem; border-top: 1px solid rgba(18, 34, 74, 0.16); }
 .hero-split .social-proof-text { color: #000 !important; text-shadow: none; text-align: left; }
 /* "See the work" carries on straight after the sentence */
-/* the logos of sites we built, beside one line of proof */
+/* the average score of our reviews; its space is kept while it loads */
 .hero-split .hero-social-proof { display: flex; flex-direction: row; align-items: center; gap: 0.5rem 0.9rem; line-height: 1.5; }
-.sp-logos { flex: none; width: 148px; height: 36px; }
+#hero-score:not(.ready) { visibility: hidden; }
+#hero-score[hidden] { display: none; }
+.score-num { color: #12224a; font-size: 2.7rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
+.score-stars { position: relative; width: max-content; }
+.score-stars span { display: flex; }
+.score-stars svg { flex: none; width: 1.45rem; height: 1.45rem; margin-right: 0.1rem; fill: #dfe3ee; stroke: #8f9bb8; stroke-width: 1.3; stroke-linejoin: round; }
+.score-stars .score-on { position: absolute; inset: 0 auto 0 0; overflow: hidden; }
+.score-on svg { fill: #ffc400; stroke: #d99a00; }
 .hero-split .social-proof-text { margin: 0; font-size: 0.87rem; }
-.social-proof-text strong { display: block; font-size: 1rem; font-weight: 700; }
-@media (max-width: 600px) { .hero-split .hero-social-proof { flex-wrap: wrap; } }
+.hero-split .score-side .social-proof-text { margin-top: 0.2rem; font-size: 0.95rem; line-height: 1.4; text-align: left; }
 .hero-split .social-proof-link { display: inline; margin: 0; padding: 0; font-size: inherit; white-space: nowrap; color: #1a4bff !important; }
 
 /* ----------------------------------------------------- right: the scene */
@@ -202,7 +208,7 @@
   .hero-split .hero-title, .hero-split .social-proof-text { text-align: center; }
   .hero-split .hero-subtitle { text-align: center; text-wrap: balance; }
   .hero-split .hero-buttons { justify-content: center; }
-  .hero-split .hero-social-proof { width: 100%; flex-direction: column; text-align: center; }
+  .hero-split .hero-social-proof { width: 100%; justify-content: center; }
 }
 /* touch screens keep "hover" on after a tap, which left this button filled in */
 @media (hover: none) {

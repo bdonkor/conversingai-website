@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="./css/home.css?v=20261230a">
   <link rel="stylesheet" href="./css/site-refresh.css?v=20261228a">
   <link rel="stylesheet" href="./css/agent-cards.css?v=20261226a">
-  <link rel="stylesheet" href="./css/hero-scene.css?v=20261230b">
+  <link rel="stylesheet" href="./css/hero-scene.css?v=20261230c">
   <link rel="stylesheet" href="./css/reviews.css?v=20261228a">
   <link rel="stylesheet" href="./css/chat-widget.css?v=20261230b">
 
@@ -261,9 +261,11 @@
           </div>
           <p class="hero-fade-in hero-note" style="animation-delay:0.35s;">Free quote. No obligation.</p>
 
-          <div class="hero-social-proof hero-fade-in" style="animation-delay: 0.4s;">
-            <img class="sp-logos" src="./images/portfolio/built-logos.webp" alt="Logos of Hydrocom, AnyStudents, Yourcountant, Fabri Manager and SchoolSpec" width="148" height="36" decoding="async">
-            <p class="social-proof-text"><strong>Real brands are live on what we built</strong><span>Hydrocom, AnyStudents and more. <a href="#our-work" class="social-proof-link">See the work &rarr;</a></span></p>
+          <!-- the average of all approved reviews: js/reviews.js fills it in and shows it -->
+          <div class="hero-social-proof hero-fade-in" id="hero-score" style="animation-delay: 0.4s;">
+            <strong class="score-num" aria-hidden="true">5.0</strong>
+            <div class="score-side"><div class="score-stars" role="img"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></span><span class="score-on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></span></div>
+              <p class="social-proof-text"><span class="score-from">from 4 reviews.</span> <a href="#reviews" class="social-proof-link">Read the reviews &rarr;</a></p></div>
           </div>
         </div>
 
@@ -825,7 +827,7 @@
   <script src="./js/home.js?v=20261025" defer></script>
   <script src="./js/hero-scene.js?v=20261227b" defer></script>
   <script src="./js/uc-typing.js?v=20261230b" defer></script>
-  <script src="./js/reviews.js?v=20261228a" defer></script>
+  <script src="./js/reviews.js?v=20261230a" defer></script>
   <script src="./js/analytics.js?v=20261230b" defer></script>
   <script src="./js/chat-widget.js?v=20261222d" defer></script>
 </body>

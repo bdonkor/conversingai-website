@@ -104,7 +104,21 @@
     });
   }
 
+  /* The score in the homepage hero. Rounded down, so it never looks better than it is. */
+  const score = document.getElementById('hero-score');
+  function showScore(d) {
+    if (!score) return;
+    if (!d.average) { score.hidden = true; return; }
+    const n = (Math.floor(d.average * 10 + 1e-6) / 10).toFixed(1);
+    score.querySelector('.score-num').textContent = n;
+    score.querySelector('.score-stars').setAttribute('aria-label', `${n} out of 5 stars`);
+    score.querySelector('.score-on').style.width = n * 20 + '%';
+    score.querySelector('.score-from').textContent = `from ${d.total} review${d.total === 1 ? '' : 's'}.`;
+    score.classList.add('ready');
+  }
+
   fetch('/api/reviews').then((r) => r.json()).then((d) => {
+    showScore(d);
     if (!d.ok || !d.reviews.length) return;
     const cards = d.reviews.map(plain ? row : card);
     const grid = section.querySelector('.rv-grid, .rv-list');
@@ -124,5 +138,5 @@
     const all = [...grid.querySelectorAll('.rv-card')];
     trim(all);
     if (document.fonts) document.fonts.ready.then(() => trim(all));
-  }).catch(() => {});
+  }).catch(() => { if (score && !score.classList.contains('ready')) score.hidden = true; });
 })();
