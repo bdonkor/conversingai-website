@@ -248,7 +248,7 @@
     $('inv-number').textContent = `Invoice ${i.number}`;
     $('inv-dates').textContent = `Issued ${date(i.issued_at)}. Please pay by ${date(i.due_at)}.`;
     $('inv-to').replaceChildren(i.name, el('br'), i.email);
-    $('inv-item').textContent = `Customer reviews, ${plan.name} plan, one ${i.period}`;
+    $('inv-item').textContent = `Conversing Reviews, ${plan.name} plan, one ${i.period}`;
     $('inv-usd').textContent = `$${i.usd}`;
     $('inv-total').textContent = `$${i.usd}` + (ghs ? ` (GH₵${ghs.toLocaleString('en-GB')})` : '');
     $('inv-note').textContent = 'You pay in cedis at the rate on the day you pay, by mobile money or card.' + (b.ready ? '' : ' Online payment is not available right now. Please contact us to pay.');

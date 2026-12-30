@@ -98,7 +98,7 @@ export const stopKey = (id) => crypto.createHmac('sha256', process.env.CRON_SECR
 function send(c, m) {
   const q = `?c=${c.id}&k=${stopKey(c.id)}`;
   return sendEmail({ ...m, to: c.email, replyTo: ownerEmail(), lines: [`Hello ${c.name},`, ...m.lines],
-    footer: 'You get these tips because you started a free Customer Reviews account with Conversing AI.',
+    footer: 'You get these tips because you started a free Conversing Reviews account with Conversing AI.',
     stop: `${HOME}/emails${q}`, stopNow: `${SITE}/api/client-reviews-emails${q}` });
 }
 

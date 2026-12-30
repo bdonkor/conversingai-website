@@ -85,7 +85,7 @@ export async function POST(request) {
     lines: [`${r.name}${r.business ? ' from ' + r.business : ''} gave you ${r.rating} out of 5 stars.`, `"${r.body}"`,
       'It is not on your website yet. Sign in to approve it or keep it hidden.'],
     button: { label: 'Read and approve', url: siteUrl(request) + '/client-reviews' },
-    footer: 'You get this email because your website shows customer reviews with Conversing AI.',
+    footer: 'You get this email because your business uses Conversing Reviews by Conversing AI.',
   });
   return json(200, { ok: true });
 }

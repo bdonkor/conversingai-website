@@ -35,7 +35,7 @@ export async function GET(request) {
       const plan = i && (await planList()).plans.find((p) => p.id === i.plan);
       const [heading, ...lines] = words[c.stage](c, i, plan && (i.period === 'year' ? plan.ghsYear : plan.ghs));
       const ok = await sendEmail({ to: c.email, subject: heading, heading, lines: [`Hello ${c.name},`, ...lines],
-        button: { label: i ? 'Pay the invoice' : 'Renew my plan', url: SITE + '/client-reviews' }, footer: 'You get this email because your website shows customer reviews with Conversing AI.' });
+        button: { label: i ? 'Pay the invoice' : 'Renew my plan', url: SITE + '/client-reviews' }, footer: 'You get this email because your business uses Conversing Reviews by Conversing AI.' });
       if (ok) emails++;
       else await sql`update clients set notice = ${c.stage - 1} where id = ${c.id} and notice = ${c.stage}`;
     }
