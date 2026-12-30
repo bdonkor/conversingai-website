@@ -195,3 +195,16 @@
   .hs *, .hs { animation: none !important; transition: none !important; }
   .hs { opacity: 1; transform: none; }
 }
+
+/* phones and tablets, where the picture sits below the words: centre the words */
+@media (max-width: 960px) {
+  .hero-split .hero-text { align-items: center; text-align: center; }
+  .hero-split .hero-title, .hero-split .social-proof-text { text-align: center; }
+  .hero-split .hero-subtitle { text-align: center; text-wrap: balance; }
+  .hero-split .hero-buttons { justify-content: center; }
+  .hero-split .hero-social-proof { width: 100%; flex-direction: column; text-align: center; }
+}
+/* touch screens keep "hover" on after a tap, which left this button filled in */
+@media (hover: none) {
+  .hero-split .hero-buttons .btn-outline.btn-lg:hover { background: transparent !important; color: #12224a !important; }
+}
