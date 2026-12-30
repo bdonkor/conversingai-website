@@ -148,9 +148,23 @@
     width = root.offsetWidth;
     evenHeights();
   }
-  onSize();
-  window.addEventListener('resize', onSize);
-  window.addEventListener('load', evenHeights);
+  /* Measuring lays the whole page out, so it waits until the section is
+   * getting close instead of slowing down the first view. */
+  function startSizing() {
+    onSize();
+    window.addEventListener('resize', onSize);
+    if (document.readyState !== 'complete') window.addEventListener('load', evenHeights);
+  }
+  if ('IntersectionObserver' in window) {
+    var near = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      near.disconnect();
+      startSizing();
+    }, { rootMargin: '900px 0px' });
+    near.observe(root);
+  } else {
+    startSizing();
+  }
 
   function active() { return root.querySelector('.uc-panel.is-active'); }
 

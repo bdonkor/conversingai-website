@@ -10,13 +10,12 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./images/favicon-192.png">
   <link rel="apple-touch-icon" href="./images/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/style.css?v=20261202">
-  <link rel="stylesheet" href="./css/portfolio.css?v=20261104">
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin.woff2" crossorigin>
+  <style>@font-face{font-family:Inter;font-style:normal;font-weight:400 900;font-display:swap;src:url(/fonts/inter-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:Inter;font-style:normal;font-weight:400 900;font-display:swap;src:url(/fonts/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+  <link rel="stylesheet" href="./css/style.css?v=20261230a">
+  <link rel="stylesheet" href="./css/portfolio.css?v=20261230a">
   <link rel="stylesheet" href="./css/home.css?v=20261104e">
-  <link rel="stylesheet" href="./css/chat-widget.css?v=20261223a">
+  <link rel="stylesheet" href="./css/chat-widget.css?v=20261230b">
   <link rel="canonical" href="https://conversingai.com/ai-receptionist-plans">
 
   <meta property="og:type" content="website">
@@ -28,10 +27,10 @@
   <meta name="twitter:title" content="AI Receptionist Plans &mdash; Conversing AI">
   <meta name="twitter:description" content="AI Receptionist subscription plans. Every plan answers calls 24/7, books appointments and passes the details to you.">
   <meta name="twitter:image" content="https://conversingai.com/images/og-website-development.png">
-  <link rel="stylesheet" href="./css/receptionist-plans.css?v=20261226a">
+  <link rel="stylesheet" href="./css/receptionist-plans.css?v=20261230a">
 
   <!-- Google tag (gtag.js) -->
-  <!-- GA4 bootstrap. The tag itself is fetched on idle by js/analytics.js?v=20261104e,
+  <!-- GA4 bootstrap. The tag itself is fetched on idle by js/analytics.js?v=20261230b,
        which keeps 200ms of third-party script off the critical path.
        Consent defaults to denied until the visitor chooses. -->
   <script>
@@ -255,7 +254,7 @@
               <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Memory</li>
             </ul>
             <a href="https://paystack.shop/pay/30call-plan" target="_blank" rel="noopener" class="plan-cta plan-cta-secondary">Subscribe</a>
-            <p style="font-size: 0.65rem; color: var(--slate-500); margin-top: 0.75rem; text-align: center; width: 100%;">You are paying the equivalent in Ghana cedis</p>
+            <p style="font-size: 0.75rem; color: var(--slate-500); margin-top: 0.75rem; text-align: center; width: 100%;">You are paying the equivalent in Ghana cedis</p>
           </div>
 
           <!-- PREMIUM (popular) -->
@@ -282,7 +281,7 @@
               <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Memory</li>
             </ul>
             <a href="https://paystack.shop/pay/90call-plan" target="_blank" rel="noopener" class="plan-cta plan-cta-primary">Subscribe</a>
-            <p style="font-size: 0.65rem; color: var(--slate-500); margin-top: 0.75rem; text-align: center; width: 100%;">You are paying the equivalent in Ghana cedis</p>
+            <p style="font-size: 0.75rem; color: var(--slate-500); margin-top: 0.75rem; text-align: center; width: 100%;">You are paying the equivalent in Ghana cedis</p>
           </div>
 
           <!-- PRO -->
@@ -308,7 +307,7 @@
               <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Memory</li>
             </ul>
             <a href="https://paystack.shop/pay/300call-plan" target="_blank" rel="noopener" class="plan-cta plan-cta-secondary">Subscribe</a>
-            <p style="font-size: 0.65rem; color: var(--slate-500); margin-top: 0.75rem; text-align: center; width: 100%;">You are paying the equivalent in Ghana cedis</p>
+            <p style="font-size: 0.75rem; color: var(--slate-500); margin-top: 0.75rem; text-align: center; width: 100%;">You are paying the equivalent in Ghana cedis</p>
           </div>
 
           <!-- SCALE -->
@@ -334,7 +333,7 @@
               <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Memory</li>
             </ul>
             <a href="https://paystack.shop/pay/600call-plan" target="_blank" rel="noopener" class="plan-cta plan-cta-secondary">Subscribe</a>
-            <p style="font-size: 0.65rem; color: var(--slate-500); margin-top: 0.75rem; text-align: center; width: 100%;">You are paying the equivalent in Ghana cedis</p>
+            <p style="font-size: 0.75rem; color: var(--slate-500); margin-top: 0.75rem; text-align: center; width: 100%;">You are paying the equivalent in Ghana cedis</p>
           </div>
 
         </div>
@@ -433,7 +432,7 @@
     </div>
   </footer>
 
-  <script src="./js/main.js" defer></script>
+  <script src="./js/main.js?v=20261230a" defer></script>
   <script>
     (function() {
       const monthlyLabel = document.getElementById('monthly-label');
@@ -479,8 +478,8 @@
   </script>
 
   <script src="./js/letters-popup.js?v=20260717off" defer></script>
-  <script src="./js/site-config.js?v=20261026c" defer></script>
-  <script src="./js/analytics.js?v=20261104e" defer></script>
+  <script src="./js/site-config.js?v=20261230a" defer></script>
+  <script src="./js/analytics.js?v=20261230b" defer></script>
   <script src="./js/chat-widget.js?v=20261222d" defer></script>
 </body>
 

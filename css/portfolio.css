@@ -95,13 +95,24 @@
   height: 0.4rem;
   border-radius: 50%;
   background: #4ade80;
-  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6);
+  position: relative;
+  isolation: isolate;
+}
+/* a ring that grows and fades. Only transform and opacity move, so phones do no repainting */
+.pf-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgb(74, 222, 128);
+  opacity: 0;
+  z-index: -1;
   animation: pfpulse 2.2s infinite;
 }
 @keyframes pfpulse {
-  0%   { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55); }
-  70%  { box-shadow: 0 0 0 0.45rem rgba(74, 222, 128, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+  0%   { transform: scale(1); opacity: 0.55; }
+  70%  { transform: scale(3.25); opacity: 0; }
+  100% { transform: scale(1); opacity: 0; }
 }
 
 /* -------------------------------------------------------------- body */
@@ -197,7 +208,7 @@
 .ch-waitlist a { color: var(--blue-400); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pf-pulse { animation: none; }
+  .pf-pulse::after { animation: none; }
   .pf-card:hover, .ag-card:hover { transform: none; }
 }
 

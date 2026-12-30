@@ -66,6 +66,7 @@
 .hs-link { opacity: 0; transition: opacity .5s ease 1.9s; }
 .s2 .hs-link { opacity: 1; }
 .hs:not(.s2) .hs-link { transition-delay: 0s; }
+.hs:not(.s2) .hs-link * { animation-play-state: paused; }
 .hs-beam { stroke: #1a4bff; stroke-width: 2.5; stroke-dasharray: 4 6; stroke-linecap: round; animation: hsFlow 1s linear infinite; }
 .hs-dash { animation: hsFlow 2.4s linear infinite; }
 .hs-float { animation: hsFloat 4s ease-in-out infinite; }

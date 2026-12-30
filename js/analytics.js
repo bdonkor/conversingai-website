@@ -174,8 +174,8 @@
     });
   }
 
-  // Fetch the GA4 tag only once the browser is idle, so 200ms of
-  // third-party script stays off the critical rendering path.
+  // Fetch the GA4 tag at the visitor's first touch, scroll or key press, or
+  // 5 seconds after the page has loaded, so it never competes with the page.
   function loadGaTag() {
     if (!window.__GA_ID || document.getElementById('ga-tag')) return;
     var s = document.createElement('script');
@@ -184,8 +184,12 @@
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.__GA_ID;
     document.head.appendChild(s);
   }
-  if ('requestIdleCallback' in window) requestIdleCallback(loadGaTag, { timeout: 4000 });
-  else setTimeout(loadGaTag, 2500);
+  ['pointerdown', 'scroll', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, loadGaTag, { once: true, passive: true });
+  });
+  function gaSoon() { setTimeout(loadGaTag, 5000); }
+  if (document.readyState === 'complete') gaSoon();
+  else window.addEventListener('load', gaSoon);
 
   /* Whether to ask at all is config, not code: analytics.consentRequired in
      config/site.json. The config arrives by fetch, so this waits for the

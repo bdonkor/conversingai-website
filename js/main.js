@@ -9,6 +9,16 @@ document.addEventListener('DOMContentLoaded', function () {
   const mobileMenu = document.querySelector('.mobile-menu');
 
   if (mobileToggle && mobileMenu) {
+    // it is a div, so tell screen readers and keyboards that it is a button
+    mobileToggle.setAttribute('role', 'button');
+    mobileToggle.tabIndex = 0;
+    mobileToggle.setAttribute('aria-expanded', 'false');
+    new MutationObserver(function () {
+      mobileToggle.setAttribute('aria-expanded', String(mobileMenu.classList.contains('active')));
+    }).observe(mobileMenu, { attributes: true, attributeFilter: ['class'] });
+    mobileToggle.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mobileToggle.click(); }
+    });
     mobileToggle.addEventListener('click', function () {
       mobileToggle.classList.toggle('active');
       mobileMenu.classList.toggle('active');
@@ -79,6 +89,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
       fadeEls.forEach(function (el) { observer.observe(el); });
     }
+  }
+
+  /* ---------- REST MOVING EFFECTS THAT NOBODY CAN SEE ---------- */
+  if ('IntersectionObserver' in window) {
+    const rest = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.target.classList.toggle('is-off-screen', !e.isIntersecting); });
+    }, { rootMargin: '150px 0px' });
+    document.querySelectorAll('main section, body > section, body > footer').forEach(function (el) { rest.observe(el); });
   }
 
   /* ---------- MOBILE DROPDOWN TOGGLE ---------- */

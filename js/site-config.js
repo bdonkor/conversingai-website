@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  var CONFIG_URL = './config/site.json';
+  var CONFIG_URL = '/config/site.json';
 
   // Set the copyright year immediately; it needs no network.
   function setYear() {

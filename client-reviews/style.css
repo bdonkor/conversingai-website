@@ -251,3 +251,4 @@ a.brand { text-decoration: none; }
 .home:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 .home span + span { display: none; }
 @media (max-width: 34rem) { .home span { display: none; } .home span + span { display: inline; } .top { gap: 0.8rem; } .top .btn { padding-inline: 0.8rem; white-space: nowrap; } .top .brand { gap: 0.5rem; font-size: 1rem; line-height: 1.15; } .top .brand img { width: 2.5rem; } }
+@media (max-width: 23rem) { .top { gap: 0.5rem; padding-inline: 0.75rem; } .top .btn { padding-inline: 0.6rem; font-size: 0.9rem; } .top .brand { font-size: 0.9rem; } .top .brand img { width: 2.1rem; } .home { font-size: 0.9rem; } }

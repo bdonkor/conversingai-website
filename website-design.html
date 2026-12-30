@@ -10,14 +10,12 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./images/favicon-192.png">
   <link rel="apple-touch-icon" href="./images/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="./css/style.css?v=20261202">
-  <link rel="stylesheet" href="./css/portfolio.css?v=20261104">
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin.woff2" crossorigin>
+  <style>@font-face{font-family:Inter;font-style:normal;font-weight:400 900;font-display:swap;src:url(/fonts/inter-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:Inter;font-style:normal;font-weight:400 900;font-display:swap;src:url(/fonts/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+  <link rel="stylesheet" href="./css/style.css?v=20261230a">
+  <link rel="stylesheet" href="./css/portfolio.css?v=20261230a">
   <link rel="stylesheet" href="./css/home.css?v=20261104e">
-  <link rel="stylesheet" href="./css/chat-widget.css?v=20261223a">
+  <link rel="stylesheet" href="./css/chat-widget.css?v=20261230b">
   <link rel="stylesheet" href="./css/pages.css">
   <link rel="canonical" href="https://conversingai.com/website-design">
 
@@ -36,7 +34,7 @@
   <meta property="twitter:image" content="https://conversingai.com/images/conversing-ai-logo.png">
 
   <!-- Google tag (gtag.js) -->
-  <!-- GA4 bootstrap. The tag itself is fetched on idle by js/analytics.js?v=20261104e,
+  <!-- GA4 bootstrap. The tag itself is fetched on idle by js/analytics.js?v=20261230b,
        which keeps 200ms of third-party script off the critical path.
        Consent defaults to denied until the visitor chooses. -->
   <script>
@@ -304,7 +302,7 @@
           <div class="hero-fade-in" style="animation-delay: 0.4s; position:relative; width:100%; max-width:46rem;">
             <div style="position:absolute; inset:-1rem; background:var(--blue-600); border-radius:3rem; filter:blur(40px); opacity:0.15; z-index:0;"></div>
             <div style="position:relative; z-index:1;">
-              <img loading="eager" decoding="async" src="./images/team-planning-business-automate.webp" alt="Conversing AI team building premium, conversion-focused websites for clients"
+              <img loading="eager" decoding="async" fetchpriority="high" src="./images/team-planning-business-automate.webp" srcset="./images/team-planning-business-automate-720.webp 720w, ./images/team-planning-business-automate.webp 1472w" sizes="(max-width: 768px) 90vw, 560px" alt="Conversing AI team building premium, conversion-focused websites for clients"
                 style="width:100%; height:auto; border-radius:1.5rem; box-shadow:0 20px 40px rgba(0,0,0,0.4); border:1px solid rgba(59,130,246,0.3); display:block;" width="1472" height="776">
             </div>
           </div>
@@ -576,7 +574,7 @@
           .wd-steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); gap:1.75rem; max-width:62rem; margin:2.5rem auto 0; }
           .wd-step { text-align:center; padding:0 0.5rem; }
           .wd-step-num { width:2.75rem; height:2.75rem; border-radius:50%; background:var(--blue-600); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; font-size:1.05rem; }
-          .wd-step h4 { font-size:1.05rem; font-weight:700; margin-bottom:0.4rem; }
+          .wd-step h3 { font-size:1.05rem; font-weight:700; margin-bottom:0.4rem; }
           .wd-step p { color:var(--muted); font-size:0.9rem; line-height:1.6; }
         </style>
         <div class="wd-grid">
@@ -607,10 +605,10 @@
           <p class="fade-up" style="max-width:40rem;margin:1rem auto 0;color:var(--muted);text-align:center;line-height:1.7;">A simple, transparent process &mdash; from the first conversation to a site that grows your business.</p>
         </div>
         <div class="wd-steps">
-          <div class="wd-step fade-up"><div class="wd-step-num">1</div><h4>Discover</h4><p>We learn your goals, your audience, and what success looks like for you.</p></div>
-          <div class="wd-step fade-up"><div class="wd-step-num">2</div><h4>Design</h4><p>A custom, on-brand design built to impress visitors and win their trust.</p></div>
-          <div class="wd-step fade-up"><div class="wd-step-num">3</div><h4>Build &amp; Launch</h4><p>Fast, responsive, SEO-ready development &mdash; tested, then launched.</p></div>
-          <div class="wd-step fade-up"><div class="wd-step-num">4</div><h4>Grow</h4><p>We monitor and optimize over time so your site keeps converting.</p></div>
+          <div class="wd-step fade-up"><div class="wd-step-num">1</div><h3>Discover</h3><p>We learn your goals, your audience, and what success looks like for you.</p></div>
+          <div class="wd-step fade-up"><div class="wd-step-num">2</div><h3>Design</h3><p>A custom, on-brand design built to impress visitors and win their trust.</p></div>
+          <div class="wd-step fade-up"><div class="wd-step-num">3</div><h3>Build &amp; Launch</h3><p>Fast, responsive, SEO-ready development &mdash; tested, then launched.</p></div>
+          <div class="wd-step fade-up"><div class="wd-step-num">4</div><h3>Grow</h3><p>We monitor and optimize over time so your site keeps converting.</p></div>
         </div>
       </div>
     </section>
@@ -766,12 +764,12 @@
     </div>
   </footer>
 
-  <script src="./js/main.js" defer></script>
+  <script src="./js/main.js?v=20261230a" defer></script>
 
   <script src="./js/letters-popup.js?v=20260717off" defer></script>
-  <script src="./js/site-config.js?v=20261026c" defer></script>
+  <script src="./js/site-config.js?v=20261230a" defer></script>
   <script src="./js/portfolio.js?v=20261025" defer></script>
-  <script src="./js/analytics.js?v=20261104e" defer></script>
+  <script src="./js/analytics.js?v=20261230b" defer></script>
   <script src="./js/chat-widget.js?v=20261222d" defer></script>
 </body>
 

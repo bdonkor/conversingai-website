@@ -2086,3 +2086,6 @@ body {
 
   .footer-contact-item a { display: inline-block; padding: 0.15rem 0; min-height: 1.5rem; }
 }
+
+/* moving effects rest while their section is off the screen (js/main.js adds the class) */
+.is-off-screen, .is-off-screen *, .is-off-screen *::before, .is-off-screen *::after { animation-play-state: paused !important; }

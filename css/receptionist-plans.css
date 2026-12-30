@@ -67,7 +67,7 @@
   transform: translateX(-50%);
   background: linear-gradient(90deg, var(--blue-600), var(--blue-500));
   color: white;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 800;
   padding: 0.4rem 1rem;
   border-radius: 9999px;
