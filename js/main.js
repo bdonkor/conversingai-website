@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', function () {
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.08, rootMargin: '-30px 0px' });
+      }, { threshold: 0, rootMargin: '-30px 0px' });
 
       fadeEls.forEach(function (el) { observer.observe(el); });
     }
