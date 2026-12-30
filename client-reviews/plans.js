@@ -44,6 +44,8 @@
       if ($('prove').hidden) $('signup').elements.name.focus({ preventScroll: true });
     };
   });
+  /* A link to /client-reviews/plans#join opens the free sign-up straight away. */
+  if (location.hash === '#join') document.querySelector('[data-pack="free"]').click();
   $('signup').onsubmit = async (e) => {
     e.preventDefault();
     const f = e.target.elements;
